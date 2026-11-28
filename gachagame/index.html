@@ -185,18 +185,18 @@
   </div>
 
   <!-- 角色详情模态 -->
-  <div id="characterDetailModal" class="fixed inset-0 bg-black/90 flex items-center justify-center z-[99999] hidden">
-    <div class="bg-zinc-900 rounded-3xl p-8 max-w-2xl w-full mx-4">
+  <div id="characterDetailModal" class="detail-modal fixed inset-0 hidden items-center justify-center z-[99999]">
+    <div class="detail-dialog bg-zinc-900 rounded-3xl p-8 max-w-2xl w-full mx-4">
       <div id="characterDetailContent"></div>
-      <button onclick="document.getElementById('characterDetailModal').classList.add('hidden')" class="mt-6 w-full py-3 bg-zinc-700 hover:bg-zinc-600 rounded-2xl font-bold">关闭</button>
+      <button onclick="window.hideModal()" class="mt-6 w-full py-3 bg-zinc-700 hover:bg-zinc-600 rounded-2xl font-bold">关闭</button>
     </div>
   </div>
 
   <!-- 武器详情模态 -->
-  <div id="weaponDetailModal" class="fixed inset-0 bg-black/90 flex items-center justify-center z-[99999] hidden">
-    <div class="bg-zinc-900 rounded-3xl p-8 max-w-2xl w-full mx-4">
+  <div id="weaponDetailModal" class="detail-modal fixed inset-0 hidden items-center justify-center z-[99999]">
+    <div class="detail-dialog bg-zinc-900 rounded-3xl p-8 max-w-2xl w-full mx-4">
       <div id="weaponDetailContent"></div>
-      <button onclick="document.getElementById('weaponDetailModal').classList.add('hidden')" class="mt-6 w-full py-3 bg-zinc-700 hover:bg-zinc-600 rounded-2xl font-bold">关闭</button>
+      <button onclick="window.hideModal()" class="mt-6 w-full py-3 bg-zinc-700 hover:bg-zinc-600 rounded-2xl font-bold">关闭</button>
     </div>
   </div>
 

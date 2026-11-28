@@ -39,9 +39,8 @@ window.onload = () => {
   console.log("%c🎉 抽卡养成大冒险 已完整加载！", "color:#eab308; font-size:18px; font-weight:bold");
 };
 
-window.addEventListener('beforeunload', () => {
-  localStorage.removeItem("gachaGame");// 必要，初始化
-  window.saveGame();
+window.addEventListener("beforeunload", () => {
+  if (!window.isResettingGame) window.saveGame();
 });
 
 window.switchTab = switchTab;

@@ -164,11 +164,10 @@ function hideDrawModal() {
 }
 
 function resetGame() {
-  if (confirm("⚠️ 确定要初始化网页吗？\n\n所有存档、角色、材料、商店等级等数据将被永久清除！\n此操作不可撤销！")) {
-    localStorage.removeItem("gachaGame");
-    alert("✅ 网页已初始化！即将刷新页面...");
-    setTimeout(() => location.reload(), 600);
-  }
+  if (!confirm("确定初始化网页吗？\n\n这会删除本地全部存档（抽卡记录、角色、武器和材料），且无法撤销。")) return;
+  window.isResettingGame = true;
+  localStorage.removeItem("gachaGame");
+  window.location.reload();
 }
 
 function setDrawPool(type) {

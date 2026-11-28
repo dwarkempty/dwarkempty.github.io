@@ -40,10 +40,17 @@ function saveGame() {
 function loadGame() {
   const saved = localStorage.getItem("gachaGame");
   if (saved) {
-    let data = JSON.parse(saved);
-    player = { ...player, ...data };
+    try {
+      const data = JSON.parse(saved);
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        player = { ...player, ...data };
+      }
+    } catch (error) {
+      localStorage.removeItem("gachaGame");
+      console.warn("存档无法读取，已使用默认状态", error);
+    }
   }
-  
+
   if (!player.charSsrPity) player.charSsrPity = 0;
   if (!player.charUrPity) player.charUrPity = 0;
   if (!player.weaponSsrPity) player.weaponSsrPity = 0;

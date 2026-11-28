@@ -25,10 +25,17 @@ function renderAlbum() {
           ${owned ? `<div class="text-emerald-400 text-sm">已获得 ×${count}</div>` : `<div class="text-gray-500 text-sm">未解锁</div>`}
         </div>
       `;
-      if (owned) div.onclick = () => {
-        const item = player.owned.find(o => o.charId === char.id);
-        if (item) window.showCharacterDetail(player.owned.indexOf(item));
-      };
+      if (owned) {
+        div.setAttribute("role", "button");
+        div.tabIndex = 0;
+        div.onclick = () => window.showCharacterDetailById(player.owned.find(o => o.charId === char.id)?.id);
+        div.onkeydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            div.click();
+          }
+        };
+      }
       grid.appendChild(div);
     });
   } else if (currentAlbumTab === 1) {
@@ -45,10 +52,17 @@ function renderAlbum() {
           ${owned ? `<div class="text-emerald-400 text-sm">已获得 ×${count}</div>` : `<div class="text-gray-500 text-sm">未解锁</div>`}
         </div>
       `;
-      if (owned) div.onclick = () => {
-        const item = player.weapons.find(w => w.weaponId === weapon.id);
-        if (item) window.showWeaponDetail(player.weapons.indexOf(item));
-      };
+      if (owned) {
+        div.setAttribute("role", "button");
+        div.tabIndex = 0;
+        div.onclick = () => window.showWeaponDetailById(player.weapons.find(w => w.weaponId === weapon.id)?.id);
+        div.onkeydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            div.click();
+          }
+        };
+      }
       grid.appendChild(div);
     });
   } else if (currentAlbumTab === 2) {

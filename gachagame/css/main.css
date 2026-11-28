@@ -203,8 +203,149 @@
   transition: all 0.5s cubic-bezier(0.23, 1.0, 0.32, 1);
 }
 .inventory-card:hover {
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1),
               0 8px 10px -6px rgb(0 0 0 / 0.1),
-              0 0 0 1px rgba(163, 163, 163, 0.2);
+              0 0 0 1px rgba(255, 194, 221, 0.42);
   transform: translateY(-6px) scale(1.02);
+}
+
+/* Site-wide visual language: soft glass, rose accents, and readable controls. */
+body {
+  background:
+    linear-gradient(135deg, rgba(16, 12, 28, .9), rgba(40, 20, 48, .78)),
+    url("../../dwarkempty/images/profile-background.png") center / cover fixed,
+    #17141d;
+  color: #f8f2f7;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(circle at 80% 0%, rgba(255, 194, 221, .14), transparent 32%);
+}
+
+body > .max-w-7xl:first-child,
+body > .max-w-7xl:nth-of-type(2) > div,
+#panel0 > .flex,
+#panel1 > .flex {
+  border-color: rgba(255, 220, 239, .18) !important;
+}
+
+body > .max-w-7xl:first-child {
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(255, 220, 239, .2);
+  border-radius: 8px;
+  background: rgba(19, 16, 27, .74);
+  backdrop-filter: blur(12px);
+}
+
+#panel0, #panel1, #panel2, #panel3 {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 220, 239, .2);
+  border-radius: 8px;
+  background: rgba(19, 16, 27, .64);
+  backdrop-filter: blur(10px);
+}
+
+#panel0 > .flex:first-child,
+#panel1 > .flex:first-child,
+#panel3 > .flex:first-child {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.tab-btn, .inv-tab, .album-tab {
+  min-height: 44px;
+  border-radius: 6px !important;
+  border: 1px solid rgba(255, 220, 239, .18);
+  background-color: rgba(19, 16, 27, .76);
+  color: #f8f2f7;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.tab-btn:hover, .inv-tab:hover, .album-tab:hover {
+  border-color: rgba(255, 194, 221, .55);
+  transform: translateY(-1px);
+}
+
+#inventory > div,
+#albumGrid > div,
+#explorationGrid > div {
+  border-width: 1px !important;
+  border-radius: 8px !important;
+  background-color: rgba(24, 20, 32, .86) !important;
+}
+
+#inventory > div:focus-visible,
+#albumGrid > div:focus-visible {
+  outline: 3px solid #ffc2dd;
+  outline-offset: 3px;
+}
+
+button:not(.hidden), select, input[type="file"]::file-selector-button {
+  min-height: 40px;
+  border: 1px solid rgba(255, 220, 239, .22);
+  border-radius: 6px !important;
+  background-color: rgba(32, 25, 42, .92);
+  color: #f8f2f7;
+}
+
+.hidden { display: none !important; }
+
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid #ffc2dd;
+  outline-offset: 2px;
+}
+
+.detail-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  padding: 1rem;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 6, 15, .8);
+  backdrop-filter: blur(8px);
+}
+
+.detail-modal:not(.hidden) { display: flex; }
+.detail-modal.hidden { display: none !important; }
+.detail-dialog {
+  max-height: min(90vh, 900px);
+  overflow-y: auto;
+  border: 1px solid rgba(255, 194, 221, .42);
+  border-radius: 8px !important;
+  background: rgba(25, 20, 34, .98) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
+}
+
+@media (max-width: 760px) {
+  body > .max-w-7xl:first-child { align-items: flex-start; gap: .75rem; }
+  body > .max-w-7xl:first-child > div:first-child { align-items: flex-start; flex-direction: column; gap: .75rem; }
+  body > .max-w-7xl:first-child > div:first-child > div { width: 100%; justify-content: space-between; gap: .5rem; }
+  body > .max-w-7xl:first-child > div:first-child > div > div { gap: .35rem; }
+  body > .max-w-7xl:first-child span.text-3xl { font-size: 1.35rem; }
+  #panel0, #panel1, #panel2, #panel3 { padding: .75rem; }
+  #panel0 > .flex:first-child > div { flex-wrap: wrap; gap: .5rem; }
+  #panel0 button, #panel1 button, #panel3 button { padding-left: .85rem; padding-right: .85rem; }
+}
+
+.tab-btn.active,
+.inv-tab.active,
+.album-tab.active {
+  background: linear-gradient(135deg, #d86caa, #7f6bc7) !important;
+  border-color: rgba(255, 220, 239, .5) !important;
+  color: #fff !important;
+  box-shadow: 0 0 24px rgba(216, 108, 170, .28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

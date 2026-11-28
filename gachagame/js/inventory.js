@@ -131,11 +131,16 @@ function showCharacterDetail(index) {
   let equippedItem = null;
   if (item.equippedWeapon) equippedItem = player.weapons.find(w => w.id === item.equippedWeapon);
   const equippedName = equippedItem ? window.getWeaponData(equippedItem.weaponId).name : "无武器";
+  const stats = window.calculateStats(item, char, equippedItem);
+  const starHTML = Array.from({ length: 5 }, (_, i) =>
+    `<span class="${i < item.stars ? `star-${Math.min(i + 1, 5)}` : "text-gray-500"}">★</span>`
+  ).join("");
 
   const modal = document.getElementById("characterDetailModal");
   const content = document.getElementById("characterDetailContent");
-  if (!modal || !content) return alert("详情弹窗加载失败");
+  if (!item || !char || !modal || !content) return;
 
+  modal.classList.add("modal-pop");
   modal.classList.remove("hidden");
   content.innerHTML = `
     <div class="flex flex-col lg:flex-row gap-6">
@@ -246,7 +251,7 @@ function showCharacterDetail(index) {
     </div>
   `;
 
-  document.getElementById("modal").classList.remove("hidden");
+  modal.classList.remove("hidden");
 }
 
 function showCharacterLore(index) {
@@ -298,8 +303,9 @@ function showWeaponDetail(index) {
 
   const modal = document.getElementById("weaponDetailModal");
   const content = document.getElementById("weaponDetailContent");
-  if (!modal || !content) return alert("详情弹窗加载失败");
+  if (!item || !weapon || !modal || !content) return;
 
+  modal.classList.add("modal-pop");
   modal.classList.remove("hidden");
   content.innerHTML = `
     <div class="flex flex-col lg:flex-row gap-6">
@@ -355,7 +361,7 @@ function showWeaponDetail(index) {
       <button onclick="window.hideModal()" class="text-gray-400 text-lg btn-hover">关闭</button>
     </div>
   `;
-  document.getElementById("modal").classList.remove("hidden");
+  modal.classList.remove("hidden");
 }
 
 function equipWeapon() {
@@ -483,7 +489,8 @@ function performStarUpgrade(ownedIndex, btn) {
 }
 
 function hideModal() {
-  document.getElementById("modal").classList.add("hidden");
+  const modalId = currentModalType === "char" ? "characterDetailModal" : "weaponDetailModal";
+  document.getElementById(modalId)?.classList.add("hidden");
   currentModalIndex = null;
   currentModalType = "char";
   window.renderInventory();

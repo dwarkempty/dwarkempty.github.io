@@ -132,12 +132,13 @@
   </div>
 
   <!-- 抽卡结果 Modal -->
-  <div id="drawModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[9999]">
-    <div class="bg-zinc-900 rounded-3xl max-w-5xl w-full mx-4 p-8">
-      <div id="drawTitle" class="text-4xl font-bold text-center mb-8"></div>
-      <div id="drawResults" class="flex flex-wrap justify-center gap-6"></div>
-      <div class="text-center mt-10">
-        <button onclick="hideDrawModal()" class="px-12 py-6 bg-emerald-600 hover:bg-emerald-500 text-2xl font-bold rounded-3xl">返回游戏</button>
+  <div id="drawModal" class="draw-modal hidden fixed inset-0 z-[99999]" aria-labelledby="drawTitle" aria-modal="true" role="dialog">
+    <div class="draw-dialog">
+      <div id="drawTitle" class="draw-title"></div>
+      <div id="drawResults" class="draw-results"></div>
+      <div class="draw-actions">
+        <button id="skipDrawReveal" class="draw-skip">跳过动画</button>
+        <button onclick="window.hideDrawModal()" class="draw-close">返回游戏</button>
       </div>
     </div>
   </div>
@@ -217,47 +218,61 @@
 
   <!-- 赌博模态 -->
   <div id="gamblingModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999] hidden">
-    <div class="bg-zinc-900 rounded-3xl p-8 max-w-4xl w-full mx-4">
+    <div class="game-dialog bg-zinc-900 rounded-3xl p-8 max-w-4xl w-full mx-4">
       <div class="flex justify-between items-center mb-6">
         <h3 class="text-3xl font-bold">🎰 赌博</h3>
-        <button onclick="document.getElementById('gamblingModal').classList.add('hidden')" class="text-4xl text-gray-400 hover:text-white">×</button>
+        <button onclick="window.hideGambling()" class="text-4xl text-gray-400 hover:text-white">×</button>
       </div>
       <div class="flex gap-4 mb-6">
         <button onclick="window.switchGamblingTab(0)" class="gambling-tab active flex-1 py-3 rounded-2xl font-bold">老虎机</button>
         <button onclick="window.switchGamblingTab(1)" class="gambling-tab flex-1 py-3 rounded-2xl font-bold">21点</button>
         <button onclick="window.switchGamblingTab(2)" class="gambling-tab flex-1 py-3 rounded-2xl font-bold">硬币翻转</button>
       </div>
-      <div id="slotPanel">
-        <div class="text-center py-12 text-zinc-400">
-          <div class="text-6xl mb-4">🎰</div>
-          <div class="text-xl">老虎机功能暂时简化<br>点击下方“开始”按钮测试</div>
-          <button onclick="alert('老虎机功能开发中，敬请期待！')" class="mt-6 px-8 py-3 bg-orange-600 hover:bg-orange-700 rounded-2xl font-bold">开始转动</button>
+      <div id="slotPanel" class="game-panel">
+        <p class="game-kicker">LUCKY REELS</p>
+        <h4>命运转轴</h4>
+        <div class="slot-machine" aria-label="老虎机转轴">
+          <div class="slot-reel" id="slotReel0">✦</div>
+          <div class="slot-reel" id="slotReel1">✧</div>
+          <div class="slot-reel" id="slotReel2">☾</div>
+        </div>
+        <p class="game-hint">三连同图奖励最高，任意两枚相同也有返还。</p>
+        <div id="gamblingResult" class="game-result" aria-live="polite">选择下注金额后开始转动</div>
+        <button id="spinSlotsBtn" onclick="window.spinSlots()" class="game-action">开始转动</button>
+      </div>
+      <div id="blackjackPanel" class="game-panel hidden">
+        <p class="game-kicker">BLACKJACK</p>
+        <h4>21 点</h4>
+        <div class="blackjack-table">
+          <section><h5>庄家 <span id="dealerScore">等待开局</span></h5><div id="dealerCards" class="playing-cards"></div></section>
+          <section><h5>玩家 <span id="playerScore">等待开局</span></h5><div id="playerCards" class="playing-cards"></div></section>
+        </div>
+        <p id="blackjackBetInfo" class="game-hint">庄家停牌规则：17 点停牌</p>
+        <div id="blackjackResult" class="game-result" aria-live="polite">押注后开始一局</div>
+        <div class="game-actions">
+          <button id="startBlackjackBtn" onclick="window.startBlackjack()" class="game-action">发牌</button>
+          <button id="hitBtn" onclick="window.hitBlackjack()" class="game-action secondary" disabled>要牌</button>
+          <button id="standBtn" onclick="window.standBlackjack()" class="game-action secondary" disabled>停牌</button>
         </div>
       </div>
-      <div id="blackjackPanel" class="hidden">
-        <div class="text-center py-12 text-zinc-400">
-          <div class="text-6xl mb-4">🃏</div>
-          <div class="text-xl">21点功能暂时简化</div>
-          <button onclick="alert('21点功能开发中！')" class="mt-6 px-8 py-3 bg-purple-600 hover:bg-purple-700 rounded-2xl font-bold">开始游戏</button>
+      <div id="coinFlipPanel" class="game-panel hidden">
+        <p class="game-kicker">DOUBLE OR NOTHING</p>
+        <h4>硬币翻转</h4>
+        <div id="coinDisplay" class="coin-display" aria-live="polite">✦</div>
+        <p id="coinStreak" class="game-hint">连胜：0 · 最高返还 5 倍</p>
+        <div id="coinResult" class="game-result" aria-live="polite">选择正面或反面</div>
+        <div class="game-actions coin-actions">
+          <button onclick="window.coinFlip('heads')" class="game-action">正面</button>
+          <button onclick="window.coinFlip('tails')" class="game-action secondary">反面</button>
         </div>
       </div>
-      <div id="coinFlipPanel" class="hidden">
-        <div class="text-center py-8">
-          <div class="text-6xl mb-4">🪙</div>
-          <div class="text-2xl font-bold mb-4">硬币翻转（连胜加倍）</div>
-          <div class="flex justify-center gap-4">
-            <button onclick="window.coinFlip('heads')" class="px-8 py-4 bg-yellow-500 hover:bg-yellow-600 rounded-2xl font-bold text-xl">正面</button>
-            <button onclick="window.coinFlip('tails')" class="px-8 py-4 bg-yellow-500 hover:bg-yellow-600 rounded-2xl font-bold text-xl">反面</button>
-          </div>
-        </div>
-      </div>
-      <div class="mt-6">
-        <div class="text-sm text-gray-400 mb-2">下注金额</div>
-        <input type="number" id="betAmount" value="1000" class="bg-zinc-800 px-4 py-3 rounded-2xl w-full text-xl">
-        <div class="flex gap-2 mt-3">
-          <button onclick="window.selectCurrency(0)" class="currency-btn active flex-1 py-2 rounded-2xl">耀星</button>
-          <button onclick="window.selectCurrency(1)" class="currency-btn flex-1 py-2 rounded-2xl">金币</button>
-          <button onclick="window.selectCurrency(2)" class="currency-btn flex-1 py-2 rounded-2xl">强化石</button>
+      <div class="bet-controls">
+        <label for="betAmount">下注金额</label>
+        <input type="number" id="betAmount" value="100" min="1" step="1">
+        <div class="currency-select" role="group" aria-label="下注货币">
+          <button onclick="window.selectCurrency(0)" class="currency-btn active">耀星 <small id="currencyBalance0">1000</small></button>
+          <button onclick="window.selectCurrency(1)" class="currency-btn">金币 <small id="currencyBalance1">0</small></button>
+          <button onclick="window.selectCurrency(2)" class="currency-btn">强化石 <small id="currencyBalance2">0</small></button>
         </div>
       </div>
     </div>

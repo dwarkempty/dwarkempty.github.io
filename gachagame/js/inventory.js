@@ -140,19 +140,22 @@ function showCharacterDetail(index) {
   const content = document.getElementById("characterDetailContent");
   if (!item || !char || !modal || !content) return;
 
-  modal.classList.add("modal-pop");
   modal.classList.remove("hidden");
   content.innerHTML = `
-    <div class="flex flex-col lg:flex-row gap-6">
-      <div class="flex-1 flex flex-col">
-        <div class="border-4 border-orange-500 rounded-3xl p-4 bg-gray-950 flex-1 flex items-center justify-center relative">
-          <img src="${char.image}" class="character-img w-full max-h-[420px] rounded-2xl" style="filter: drop-shadow(0 15px 25px rgba(249,115,22,0.5));">
+    <div class="detail-layout">
+      <section class="detail-visual">
+        <div class="detail-image-wrap rarity-${char.rarity.toLowerCase()}">
+          <img src="${char.image}" alt="${char.name}" class="detail-character-image">
         </div>
-        
-        <div class="mt-4 border-4 border-orange-500 rounded-3xl p-4 bg-gray-950">
-          <div class="text-center text-lg font-bold mb-3">装备武器</div>
-          <div class="bg-gray-800 rounded-2xl p-3 text-center text-base mb-3">${equippedName}</div>
-          <select id="equipSelect" class="w-full bg-gray-800 text-white py-3 px-4 rounded-2xl mb-3">
+        <div class="detail-identity">
+          <span class="detail-rarity rarity-${char.rarity.toLowerCase()}">${char.rarity}</span>
+          <h2>${char.name}</h2>
+          <p>${char.category} · ${stats.attribute}</p>
+        </div>
+        <section class="detail-equipment">
+          <h3>装备武器</h3>
+          <p class="equipped-name">${equippedName}</p>
+          <select id="equipSelect" aria-label="选择要装备的武器">
             <option value="">无武器</option>
             ${player.weapons.map(w => {
               const wp = window.getWeaponData(w.weaponId);
@@ -161,97 +164,35 @@ function showCharacterDetail(index) {
               return canEquip && !isEquipped ? `<option value="${w.id}">${wp.name} (${wp.rarity})</option>` : '';
             }).join('')}
           </select>
-          <button onclick="window.equipWeapon()" class="w-full bg-teal-600 hover:bg-teal-700 py-4 rounded-2xl text-xl font-bold btn-hover">更换/装备武器</button>
+          <button onclick="window.equipWeapon()" class="detail-action secondary">更换/装备武器</button>
+        </section>
+        <button onclick="window.showCharacterLore(${index})" class="detail-action lore-action">详细描述</button>
+      </section>
+      <section class="detail-data">
+        <div class="detail-title-row"><div><p>角色详情</p><h2>${char.name}</h2></div><span class="detail-level">Lv.${item.level}</span></div>
+        <div class="detail-stars" aria-label="${item.stars} 星">${starHTML}<small>${item.stars}/5</small></div>
+        <div class="detail-stat-grid">
+          <div><small>生命值</small><strong>${stats.hp}</strong></div>
+          <div><small>攻击力</small><strong>${stats.atk}</strong></div>
+          <div><small>防御力</small><strong>${stats.def}</strong></div>
+          <div><small>速度</small><strong>${stats.spd}</strong></div>
+          <div><small>暴击率</small><strong>${(stats.critRate*100).toFixed(0)}%</strong></div>
+          <div><small>暴击伤害</small><strong>${(stats.critDamage*100).toFixed(0)}%</strong></div>
+          <div><small>穿透值</small><strong>${stats.penFixed}</strong></div>
+          <div><small>穿透率</small><strong>${(stats.penRate*100).toFixed(0)}%</strong></div>
+          <div><small>护盾强度</small><strong>${stats.shieldStr.toFixed(1)}</strong></div>
+          <div><small>治疗加成</small><strong>${(stats.healBonus*100).toFixed(0)}%</strong></div>
+          <div><small>受治疗加成</small><strong>${(stats.recvHealBonus*100).toFixed(0)}%</strong></div>
         </div>
-
-        <!-- 新增：可点击的“详细描述”按钮 -->
-        <div class="mt-4 border-4 border-orange-500 rounded-3xl p-5 bg-gray-950">
-          <button onclick="window.showCharacterLore(${index})" 
-                  class="w-full py-4 text-xl font-bold bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 rounded-2xl btn-hover flex items-center justify-center gap-2">
-            <i class="fas fa-book-open"></i> 详细描述
-          </button>
+        <div class="detail-actions">
+          <button onclick="window.levelUp()" class="detail-action" ${item.level >= 100 ? "disabled" : ""}>${item.level >= 100 ? "已满级" : `升级到 Lv.${item.level + 1} · ${item.level * 30} 金币`}</button>
+          <button onclick="window.starUp()" class="detail-action secondary" ${item.stars >= 5 ? "disabled" : ""}>升星到 ★${Math.min(item.stars + 1, 5)}</button>
         </div>
-      </div>
-
-      <div class="flex-1">
-        <div class="grid grid-cols-3 gap-3">
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">等级</div>
-            <div class="text-4xl font-bold">${item.level}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">星级</div>
-            <div class="text-4xl font-bold flex items-center justify-center gap-1">${starHTML}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">属性</div>
-            <div class="text-2xl font-bold text-purple-400">${stats.attribute}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">生命值</div>
-            <div class="text-3xl font-bold">${stats.hp}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">攻击力</div>
-            <div class="text-3xl font-bold">${stats.atk}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">防御力</div>
-            <div class="text-3xl font-bold">${stats.def}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">暴击率</div>
-            <div class="text-3xl font-bold">${(stats.critRate*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">暴击伤害</div>
-            <div class="text-3xl font-bold">${(stats.critDamage*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">速度</div>
-            <div class="text-3xl font-bold">${stats.spd}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">穿透值</div>
-            <div class="text-3xl font-bold">${stats.penFixed}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">穿透率</div>
-            <div class="text-3xl font-bold">${(stats.penRate*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">护盾强度</div>
-            <div class="text-3xl font-bold">${stats.shieldStr.toFixed(1)}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center col-span-1">
-            <div class="text-sm text-orange-400">治疗加成</div>
-            <div class="text-3xl font-bold">${(stats.healBonus*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center col-span-1">
-            <div class="text-sm text-orange-400">受治疗加成</div>
-            <div class="text-3xl font-bold">${(stats.recvHealBonus*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center col-span-1">
-            <div class="text-sm text-orange-400">治疗/护盾</div>
-            <div class="text-xs text-gray-400">详见战斗</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3 mt-8">
-          <button onclick="window.levelUp()" class="btn-hover ${item.level >= 100 ? 'bg-gray-600 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'} py-5 rounded-3xl text-xl font-bold flex items-center justify-center gap-2">
-            <i class="fas fa-arrow-up"></i> ${item.level >= 100 ? '已满级' : `升级 Lv.${item.level} → ${item.level+1}（${item.level*30}金币）`}
-          </button>
-          <button onclick="window.starUp()" class="btn-hover bg-purple-600 hover:bg-purple-700 py-5 rounded-3xl text-xl font-bold flex items-center justify-center gap-2 ${item.stars >= 5 ? 'opacity-50 cursor-not-allowed' : ''}">
-            <i class="fas fa-star"></i> 升星 ★${item.stars} → ★${item.stars+1}
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="text-center mt-8">
-      <button onclick="window.hideModal()" class="text-gray-400 text-lg btn-hover">关闭</button>
+      </section>
     </div>
   `;
 
-  modal.classList.remove("hidden");
+  modal.querySelector(".detail-dialog")?.scrollTo(0, 0);
 }
 
 function showCharacterLore(index) {
@@ -305,63 +246,37 @@ function showWeaponDetail(index) {
   const content = document.getElementById("weaponDetailContent");
   if (!item || !weapon || !modal || !content) return;
 
-  modal.classList.add("modal-pop");
   modal.classList.remove("hidden");
   content.innerHTML = `
-    <div class="flex flex-col lg:flex-row gap-6">
-      <div class="flex-1 flex flex-col">
-        <div class="border-4 border-orange-500 rounded-3xl p-4 bg-gray-950 flex-1 flex items-center justify-center relative">
-          <img src="${weapon.image}" class="character-img w-full max-h-[420px] rounded-2xl" style="filter: drop-shadow(0 15px 25px rgba(249,115,22,0.5));">
+    <div class="detail-layout weapon-layout">
+      <section class="detail-visual">
+        <div class="detail-image-wrap rarity-${weapon.rarity.toLowerCase()}">
+          <img src="${weapon.image}" alt="${weapon.name}" class="detail-weapon-image">
         </div>
-      </div>
-      <div class="flex-1">
-        <div class="flex justify-between gap-3 mb-6">
-          <div class="flex-1 border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">等级</div>
-            <div class="text-4xl font-bold">Lv.${item.level}</div>
-          </div>
-          <div class="flex-1 border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">星级</div>
-            <div class="text-4xl font-bold flex items-center justify-center gap-1">${Array(5).fill(0).map((_,i)=>`<span class="${i < item.stars ? 'star-5' : 'text-gray-500'}">★</span>`).join('')}</div>
-          </div>
+        <div class="detail-identity">
+          <span class="detail-rarity rarity-${weapon.rarity.toLowerCase()}">${weapon.rarity}</span>
+          <h2>${weapon.name}</h2>
+          <p>${weapon.type}${weapon.owner ? ` · 专属武器` : " · 通用武器"}</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">攻击</div>
-            <div class="text-3xl font-bold">+${wStats.atk}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">暴击率</div>
-            <div class="text-3xl font-bold">+${(wStats.critRate*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">血量</div>
-            <div class="text-3xl font-bold">+${wStats.hp}</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">暴击伤害</div>
-            <div class="text-3xl font-bold">+${(wStats.critDamage*100).toFixed(0)}%</div>
-          </div>
-          <div class="stat-box border-4 border-orange-500 rounded-3xl p-4 text-center">
-            <div class="text-sm text-orange-400">防御</div>
-            <div class="text-3xl font-bold">+${wStats.def}</div>
-          </div>
+      </section>
+      <section class="detail-data">
+        <div class="detail-title-row"><div><p>武器详情</p><h2>${weapon.name}</h2></div><span class="detail-level">Lv.${item.level}</span></div>
+        <div class="detail-stars" aria-label="${item.stars} 星">${Array.from({ length: 5 }, (_, i) => `<span class="${i < item.stars ? `star-${Math.min(i + 1, 5)}` : "text-gray-500"}">★</span>`).join("")}<small>${item.stars}/5</small></div>
+        <div class="detail-stat-grid">
+          <div><small>攻击</small><strong>+${wStats.atk}</strong></div>
+          <div><small>生命值</small><strong>+${wStats.hp}</strong></div>
+          <div><small>防御</small><strong>+${wStats.def}</strong></div>
+          <div><small>暴击率</small><strong>+${(wStats.critRate * 100).toFixed(0)}%</strong></div>
+          <div><small>暴击伤害</small><strong>+${(wStats.critDamage * 100).toFixed(0)}%</strong></div>
         </div>
-        <div class="grid grid-cols-2 gap-3 mt-8">
-          <button onclick="window.levelUp()" class="btn-hover bg-blue-600 hover:bg-blue-700 py-5 rounded-3xl text-xl font-bold flex items-center justify-center gap-2">
-            <i class="fas fa-arrow-up"></i> 升级 Lv.${item.level} → ${item.level+1}（${item.level*30}金币）
-          </button>
-          <button onclick="window.starUp()" class="btn-hover bg-purple-600 hover:bg-purple-700 py-5 rounded-3xl text-xl font-bold flex items-center justify-center gap-2 ${item.stars >= 5 ? 'opacity-50 cursor-not-allowed' : ''}">
-            <i class="fas fa-star"></i> 升星 ★${item.stars} → ★${item.stars+1}
-          </button>
+        <div class="detail-actions">
+          <button onclick="window.levelUp()" class="detail-action" ${item.level >= 100 ? "disabled" : ""}>${item.level >= 100 ? "已满级" : `升级到 Lv.${item.level + 1} · ${item.level * 30} 金币`}</button>
+          <button onclick="window.starUp()" class="detail-action secondary" ${item.stars >= 5 ? "disabled" : ""}>升星到 ★${Math.min(item.stars + 1, 5)}</button>
         </div>
-      </div>
-    </div>
-    <div class="text-center mt-8">
-      <button onclick="window.hideModal()" class="text-gray-400 text-lg btn-hover">关闭</button>
+      </section>
     </div>
   `;
-  modal.classList.remove("hidden");
+  modal.querySelector(".detail-dialog")?.scrollTo(0, 0);
 }
 
 function equipWeapon() {

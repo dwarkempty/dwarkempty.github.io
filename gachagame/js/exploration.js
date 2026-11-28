@@ -8,17 +8,23 @@ let mineRows = 0, mineCols = 0, mineCount = 0;
 let minesweeperGameOver = false;
 let minesweeperReward = 0;
 
-// 赌博全局
+// Gambling state is kept in memory; only currency balances are persisted.
 let currentGamblingTab = 0;
 let currentBetCurrency = 0; // 0=耀星 1=金币 2=强化石
-let currentBetAmount = 1000;
+let currentBetAmount = 100;
+let slotBusy = false;
+let coinBusy = false;
+let coinFlipStreak = 0;
+let slotSpinTimers = [];
 
-// 21点全局
+// Blackjack round state.
 let blackjackDeck = [];
 let playerHand = [];
 let dealerHand = [];
 let blackjackBet = 0;
 let blackjackBetCurrency = 0;
+let blackjackRoundActive = false;
+let blackjackRoundSettled = true;
 
 function getYaoXing() {  // 原 getDiamonds
   if (Date.now() < diamondCooldownEnd) return;
@@ -86,88 +92,187 @@ function getReinforceStone() {  // 原 getMagicPotion
   }, 1000);
 }
 
-// ==================== 赌博 ====================
+// ==================== Gambling ====================
+const BET_RULES = [
+  { field: "yaoXing", label: "耀星", min: 100, max: 5000 },
+  { field: "gold", label: "金币", min: 1000, max: 50000 },
+  { field: "reinforceStone", label: "强化石", min: 5, max: 100 }
+];
+const SLOT_SYMBOLS = ["💎", "🃏", "🔥", "🌟", "⚡", "🧊", "7️⃣", "☠️"];
+
+function updateCurrencyDisplay() {
+  ["yaoXing", "gold", "reinforceStone"].forEach((field, index) => {
+    const balance = document.getElementById(field);
+    const betBalance = document.getElementById(`currencyBalance${index}`);
+    if (balance) balance.textContent = player[field];
+    if (betBalance) betBalance.textContent = player[field];
+  });
+}
+
+function getBet() {
+  const rule = BET_RULES[currentBetCurrency];
+  const bet = Number(document.getElementById("betAmount").value);
+  if (!Number.isSafeInteger(bet) || bet < rule.min || bet > rule.max) {
+    return { error: `下注范围：${rule.min}–${rule.max} ${rule.label}` };
+  }
+  if (player[rule.field] < bet) return { error: `${rule.label}余额不足` };
+  return { bet, ...rule };
+}
+
+function setBetBusy(busy) {
+  const controls = document.querySelectorAll("#betAmount, .currency-btn, #spinSlotsBtn, #startBlackjackBtn, #hitBtn, #standBtn, .coin-actions button");
+  controls.forEach(control => { control.disabled = busy; });
+}
+
+function updateGameResult(elementId, message, type = "neutral") {
+  const result = document.getElementById(elementId);
+  if (!result) return;
+  result.textContent = message;
+  result.dataset.state = type;
+}
+
 function openGambling() {
   document.getElementById("gamblingModal").classList.remove("hidden");
+  updateCurrencyDisplay();
+  selectCurrency(currentBetCurrency);
   window.switchGamblingTab(0);
 }
 
 function hideGambling() {
+  if (slotBusy) clearSlotTimers();
+  if (coinBusy) {
+    coinBusy = false;
+    setBetBusy(false);
+  }
   document.getElementById("gamblingModal").classList.add("hidden");
 }
 
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !document.getElementById("gamblingModal").classList.contains("hidden")) {
+    hideGambling();
+  }
+});
+
 function switchGamblingTab(n) {
+  if (!Number.isInteger(n) || n < 0 || n > 2) return;
   currentGamblingTab = n;
-  document.querySelectorAll('.gambling-tab').forEach((b, i) => b.classList.toggle('active', i === n));
+  document.querySelectorAll(".gambling-tab").forEach((button, index) => {
+    const active = index === n;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  if (n !== 0 && slotBusy) clearSlotTimers();
   document.getElementById("slotPanel").classList.toggle("hidden", n !== 0);
   document.getElementById("blackjackPanel").classList.toggle("hidden", n !== 1);
+  document.getElementById("coinFlipPanel").classList.toggle("hidden", n !== 2);
+  updateCurrencyDisplay();
+  setBetBusy(slotBusy || coinBusy || blackjackRoundActive);
 }
 
 function selectCurrency(n) {
+  if (!Number.isInteger(n) || !BET_RULES[n] || slotBusy || coinBusy || blackjackRoundActive) return;
   currentBetCurrency = n;
-  document.querySelectorAll('.currency-btn').forEach((el, i) => el.classList.toggle('active', i === n));
-  const unit = n === 0 ? "耀星" : n === 1 ? "金币" : "强化石";
-  document.getElementById("betUnit").textContent = unit;
+  document.querySelectorAll(".currency-btn").forEach((button, index) => {
+    const active = index === n;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const betInput = document.getElementById("betAmount");
+  betInput.min = BET_RULES[n].min;
+  betInput.max = BET_RULES[n].max;
+  betInput.value = Math.max(BET_RULES[n].min, Math.min(Number(betInput.value) || BET_RULES[n].min, BET_RULES[n].max));
+}
+
+function debitBet(bet) {
+  player[bet.field] -= bet.bet;
+  updateCurrencyDisplay();
+  window.saveGame();
+}
+
+function creditBet(bet, amount) {
+  player[bet.field] += amount;
+  updateCurrencyDisplay();
+  window.saveGame();
+}
+
+function clearSlotTimers() {
+  slotSpinTimers.forEach(timer => clearTimeout(timer));
+  slotSpinTimers = [];
+  if (!slotBusy) return;
+  slotBusy = false;
+  document.querySelectorAll(".slot-reel").forEach(reel => {
+    reel.classList.remove("is-spinning");
+    reel.textContent = reel.dataset.final || "✦";
+  });
+  const button = document.getElementById("spinSlotsBtn");
+  if (button) button.textContent = "再转一次";
+  updateGameResult("gamblingResult", "转轴停止，本局下注已结算。", "neutral");
+  setBetBusy(false);
 }
 
 function spinSlots() {
-  const bet = parseInt(document.getElementById("betAmount").value);
-  let maxBet = currentBetCurrency === 0 ? 5000 : currentBetCurrency === 1 ? 50000 : 100;
-  let minBet = currentBetCurrency === 0 ? 100 : currentBetCurrency === 1 ? 1000 : 5;
-  if (bet < minBet || bet > maxBet) return alert(`下注金额必须在 ${minBet}~${maxBet} 之间！`);
+  if (slotBusy || blackjackRoundActive || coinBusy) return;
+  const bet = getBet();
+  if (bet.error) return updateGameResult("gamblingResult", bet.error, "error");
 
-  let costField = currentBetCurrency === 0 ? "yaoXing" : currentBetCurrency === 1 ? "gold" : "reinforceStone";
-  if (player[costField] < bet) return alert("余额不足！");
+  slotBusy = true;
+  setBetBusy(true);
+  debitBet(bet);
+  const results = Array.from({ length: 3 }, () => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]);
+  const reels = results.map((_, index) => document.getElementById(`slotReel${index}`));
+  const spinButton = document.getElementById("spinSlotsBtn");
+  if (spinButton) spinButton.textContent = "转轴中…";
+  reels.forEach((reel, index) => {
+    reel.classList.remove("is-stopped", "is-win");
+    reel.classList.add("is-spinning");
+    reel.dataset.final = results[index];
+    reel.textContent = "✦";
+  });
+  updateGameResult("gamblingResult", "转轴启动，逐个揭晓…", "pending");
 
-  player[costField] -= bet;
-  if (currentBetCurrency === 0) document.getElementById("yaoXing").textContent = player.yaoXing;
-  else if (currentBetCurrency === 1) document.getElementById("gold").textContent = player.gold;
-  else document.getElementById("reinforceStone").textContent = player.reinforceStone;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  results.forEach((symbol, index) => {
+    const timer = setTimeout(() => {
+      const reel = reels[index];
+      if (!reel?.isConnected) return;
+      reel.classList.remove("is-spinning");
+      reel.classList.add("is-stopped");
+      reel.textContent = symbol;
+      if (index !== results.length - 1) return;
+      const multiplier = getSlotMultiplier(results);
+      const payout = bet.bet * multiplier;
+      if (payout > 0) creditBet(bet, payout);
+      const outcome = multiplier === 0
+        ? (results.every(item => item === "☠️") ? `骷髅三连！损失 ${bet.bet} ${bet.label}` : `未中奖，损失 ${bet.bet} ${bet.label}`)
+        : `中奖 ×${multiplier}，返还 ${payout} ${bet.label}`;
+      reels.forEach(item => item?.classList.toggle("is-win", multiplier > 0 && item.textContent === item.dataset.final));
+      updateGameResult("gamblingResult", outcome, multiplier > 0 ? "win" : "lose");
+      if (spinButton) spinButton.textContent = "再转一次";
+      slotBusy = false;
+      setBetBusy(false);
+    }, reducedMotion ? 0 : 850 + index * 520);
+    slotSpinTimers.push(timer);
+  });
+}
 
-  const symbols = ["💎", "🃏", "🔥", "🌟", "⚡", "🧊", "7️⃣", "☠️"];
-  const reel1 = symbols[Math.floor(Math.random() * symbols.length)];
-  const reel2 = symbols[Math.floor(Math.random() * symbols.length)];
-  const reel3 = symbols[Math.floor(Math.random() * symbols.length)];
-
-  document.getElementById("slots").innerHTML = `${reel1} ${reel2} ${reel3}`;
-
-  let multiplier = 0;
-  if (reel1 === reel2 && reel2 === reel3) {
-    if (reel1 === "7️⃣") multiplier = 5;
-    else if (reel1 === "☠️") multiplier = 0;
-    else multiplier = 3;
-  } else if (reel1 === reel2 || reel2 === reel3 || reel1 === reel3) {
-    multiplier = 2;
+function getSlotMultiplier(results) {
+  if (results.every(symbol => symbol === results[0])) {
+    if (results[0] === "☠️") return 0;
+    return results[0] === "7️⃣" ? 5 : 3;
   }
-
-  let win = 0;
-  if (multiplier > 0) {
-    win = bet * multiplier;
-    let winField = currentBetCurrency === 0 ? "yaoXing" : currentBetCurrency === 1 ? "gold" : "reinforceStone";
-    player[winField] += win;
-    if (currentBetCurrency === 0) document.getElementById("yaoXing").textContent = player.yaoXing;
-    else if (currentBetCurrency === 1) document.getElementById("gold").textContent = player.gold;
-    else document.getElementById("reinforceStone").textContent = player.reinforceStone;
-    document.getElementById("gamblingResult").innerHTML = `<span class="text-green-400">🎉 中奖 ×${multiplier}！获得 ${win} ${currentBetCurrency === 0 ? "耀星" : currentBetCurrency === 1 ? "金币" : "强化石"}</span>`;
-  } else if (multiplier === 0) {
-    document.getElementById("gamblingResult").innerHTML = `<span class="text-red-400">💀 全清！损失全部下注</span>`;
-  } else {
-    document.getElementById("gamblingResult").innerHTML = `<span class="text-red-400">😢 未中奖</span>`;
-  }
-  window.saveGame();
+  return new Set(results).size < results.length ? 2 : 0;
 }
 
 // ==================== 21点 ====================
 function createDeck() {
-  const suits = ['♠', '♥', '♦', '♣'];
-  const values = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-  let deck = [];
-  for (let s of suits) {
-    for (let v of values) {
-      deck.push({suit: s, value: v});
-    }
+  const suits = ["♠", "♥", "♦", "♣"];
+  const values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+  const deck = suits.flatMap(suit => values.map(value => ({ suit, value })));
+  for (let index = deck.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
   }
-  return deck.sort(() => Math.random() - 0.5);
+  return deck;
 }
 
 function cardValue(card) {
@@ -192,105 +297,101 @@ function handScore(hand) {
 }
 
 function renderCard(card, isBack = false) {
-  if (isBack) {
-    return `<div class="card-back"></div>`;
-  }
-  if (!card || !card.value) {
-    return `<div class="w-16 h-24 bg-white text-black rounded-xl flex flex-col items-center justify-center shadow-lg text-3xl border border-gray-300">?</div>`;
-  }
-  return `<div class="w-16 h-24 bg-white text-black rounded-xl flex flex-col items-center justify-center shadow-lg text-3xl border border-gray-300">${card.value}<span class="text-4xl">${card.suit}</span></div>`;
+  if (isBack) return '<div class="playing-card card-back" aria-label="暗牌">✦</div>';
+  if (!card?.value) return '<div class="playing-card" aria-hidden="true">?</div>';
+  const red = card.suit === "♥" || card.suit === "♦";
+  return `<div class="playing-card ${red ? "is-red" : ""}" aria-label="${card.value}${card.suit}"><b>${card.value}</b><span>${card.suit}</span></div>`;
+}
+
+function revealDealerHand() {
+  document.getElementById("dealerCards").innerHTML = dealerHand.map(card => renderCard(card)).join("");
+  document.getElementById("dealerScore").textContent = `得分：${handScore(dealerHand)}`;
 }
 
 function startBlackjack() {
-  blackjackBet = parseInt(document.getElementById("betAmount").value) || 1000;
+  if (blackjackRoundActive || slotBusy || coinBusy) return;
+  const bet = getBet();
+  if (bet.error) return updateGameResult("blackjackResult", bet.error, "error");
+  blackjackBet = bet.bet;
   blackjackBetCurrency = currentBetCurrency;
-
-  let maxBet = blackjackBetCurrency === 0 ? 5000 : blackjackBetCurrency === 1 ? 50000 : 100;
-  let minBet = blackjackBetCurrency === 0 ? 100 : blackjackBetCurrency === 1 ? 1000 : 5;
-  if (blackjackBet < minBet || blackjackBet > maxBet) return alert(`下注金额必须在 ${minBet}~${maxBet} 之间！`);
-
-  let costField = blackjackBetCurrency === 0 ? "yaoXing" : blackjackBetCurrency === 1 ? "gold" : "reinforceStone";
-  if (player[costField] < blackjackBet) return alert("余额不足！");
-
-  player[costField] -= blackjackBet;
-  if (blackjackBetCurrency === 0) document.getElementById("yaoXing").textContent = player.yaoXing;
-  else if (blackjackBetCurrency === 1) document.getElementById("gold").textContent = player.gold;
-  else document.getElementById("reinforceStone").textContent = player.reinforceStone;
-
+  blackjackRoundSettled = false;
+  blackjackRoundActive = true;
+  debitBet(bet);
   blackjackDeck = createDeck();
   playerHand = [blackjackDeck.pop(), blackjackDeck.pop()];
   dealerHand = [blackjackDeck.pop(), blackjackDeck.pop()];
-
   document.getElementById("dealerCards").innerHTML = renderCard(dealerHand[0]) + renderCard(null, true);
-  document.getElementById("playerCards").innerHTML = playerHand.map(c => renderCard(c)).join('');
+  document.getElementById("playerCards").innerHTML = playerHand.map(card => renderCard(card)).join("");
   document.getElementById("playerScore").textContent = `得分：${handScore(playerHand)}`;
-  document.getElementById("dealerScore").textContent = `得分：${cardValue(dealerHand[0])} (隐藏一张)`;
-
-  const unit = blackjackBetCurrency === 0 ? "耀星" : blackjackBetCurrency === 1 ? "金币" : "强化石";
-  document.getElementById("blackjackBetInfo").innerHTML = `下注：${blackjackBet} ${unit}`;
-
-  document.getElementById("blackjackResult").innerHTML = "";
-
+  document.getElementById("dealerScore").textContent = `明牌：${cardValue(dealerHand[0])}`;
+  document.getElementById("blackjackBetInfo").textContent = `本局下注：${bet.bet} ${bet.label} · 庄家软17停牌`;
+  updateGameResult("blackjackResult", "请选择要牌或停牌", "pending");
   document.getElementById("hitBtn").disabled = false;
   document.getElementById("standBtn").disabled = false;
+  document.getElementById("startBlackjackBtn").disabled = true;
+  setBetBusy(true);
+
+  const playerNatural = handScore(playerHand) === 21;
+  const dealerNatural = handScore(dealerHand) === 21;
+  if (playerNatural || dealerNatural) {
+    revealDealerHand();
+    if (playerNatural && dealerNatural) endBlackjack("push");
+    else if (playerNatural) endBlackjack("natural");
+    else endBlackjack("lose");
+  }
 }
 
 function hitBlackjack() {
-  if (!blackjackDeck || blackjackDeck.length === 0) {
-    blackjackDeck = createDeck(); // 牌堆用完自动重洗
-  }
+  if (!blackjackRoundActive || blackjackRoundSettled) return;
+  if (!blackjackDeck.length) blackjackDeck = createDeck();
   playerHand.push(blackjackDeck.pop());
-  document.getElementById("playerCards").innerHTML = playerHand.map(c => renderCard(c)).join('');
+  document.getElementById("playerCards").innerHTML = playerHand.map(card => renderCard(card)).join("");
   const score = handScore(playerHand);
   document.getElementById("playerScore").textContent = `得分：${score}`;
   if (score > 21) {
-    endBlackjack(false);
+    revealDealerHand();
+    endBlackjack("lose");
+  } else if (score === 21) {
+    standBlackjack();
   }
 }
 
 function standBlackjack() {
-  document.getElementById("hitBtn").disabled = true;
-  document.getElementById("standBtn").disabled = true;
-
+  if (!blackjackRoundActive || blackjackRoundSettled) return;
   while (handScore(dealerHand) < 17) {
-    if (!blackjackDeck || blackjackDeck.length === 0) blackjackDeck = createDeck();
+    if (!blackjackDeck.length) blackjackDeck = createDeck();
     dealerHand.push(blackjackDeck.pop());
   }
-  document.getElementById("dealerCards").innerHTML = dealerHand.map(c => renderCard(c)).join('');
-  document.getElementById("dealerScore").textContent = `得分：${handScore(dealerHand)}`;
-
-  const playerScoreVal = handScore(playerHand);
-  const dealerScoreVal = handScore(dealerHand);
-
-  let win = false;
-  if (playerScoreVal > 21) win = false;
-  else if (dealerScoreVal > 21) win = true;
-  else if (playerScoreVal > dealerScoreVal) win = true;
-  else if (playerScoreVal === dealerScoreVal) win = false;
-  else win = false;
-
-  endBlackjack(win);
+  revealDealerHand();
+  const playerScore = handScore(playerHand);
+  const dealerScore = handScore(dealerHand);
+  if (dealerScore > 21 || playerScore > dealerScore) endBlackjack("win");
+  else if (playerScore === dealerScore) endBlackjack("push");
+  else endBlackjack("lose");
 }
 
-function endBlackjack(win) {
-  let payoutMultiplier = 2;
-  if (win) {
-    if (handScore(playerHand) === 21 && playerHand.length === 2) {
-      payoutMultiplier = 2.5;
-    }
-    let winAmount = Math.floor(blackjackBet * payoutMultiplier);
-    let winField = blackjackBetCurrency === 0 ? "yaoXing" : blackjackBetCurrency === 1 ? "gold" : "reinforceStone";
-    player[winField] += winAmount;
-
-    if (blackjackBetCurrency === 0) document.getElementById("yaoXing").textContent = player.yaoXing;
-    else if (blackjackBetCurrency === 1) document.getElementById("gold").textContent = player.gold;
-    else document.getElementById("reinforceStone").textContent = player.reinforceStone;
-
-    const unit = blackjackBetCurrency === 0 ? "耀星" : blackjackBetCurrency === 1 ? "金币" : "强化石";
-    document.getElementById("blackjackResult").innerHTML = `<span class="text-green-400">🎉 你赢了！获得 ${winAmount} ${unit}（2倍/2.5倍）</span>`;
+function endBlackjack(outcome) {
+  if (blackjackRoundSettled) return;
+  blackjackRoundSettled = true;
+  blackjackRoundActive = false;
+  const unit = BET_RULES[blackjackBetCurrency].label;
+  if (outcome === "push") {
+    player[BET_RULES[blackjackBetCurrency].field] += blackjackBet;
+    updateCurrencyDisplay();
+    updateGameResult("blackjackResult", `平局，退还 ${blackjackBet} ${unit}`, "push");
+  } else if (outcome === "win" || outcome === "natural") {
+    const multiplier = outcome === "natural" ? 2.5 : 2;
+    const payout = Math.floor(blackjackBet * multiplier);
+    player[BET_RULES[blackjackBetCurrency].field] += payout;
+    updateCurrencyDisplay();
+    updateGameResult("blackjackResult", `${outcome === "natural" ? "Blackjack！" : "胜出！"}返还 ${payout} ${unit}（${multiplier}×）`, "win");
   } else {
-    document.getElementById("blackjackResult").innerHTML = `<span class="text-red-400">😢 你输了</span>`;
+    updateGameResult("blackjackResult", `爆牌，损失 ${blackjackBet} ${unit}`, "lose");
   }
+  document.getElementById("hitBtn").disabled = true;
+  document.getElementById("standBtn").disabled = true;
+  document.getElementById("startBlackjackBtn").disabled = false;
+  setBetBusy(false);
   window.saveGame();
 }
 
@@ -499,48 +600,42 @@ window.floodFill = floodFill;
 window.handleMineFlag = handleMineFlag;
 window.checkWin = checkWin;
 
-// 新增：硬币翻转（带连胜倍率）
-let coinFlipStreak = 0;
-
-window.coinFlip = function(side) {
-  const betAmount = parseInt(document.getElementById("betAmount").value) || 1000;
-  const currency = currentBetCurrency;
-  
-  let maxBet = currency === 0 ? 5000 : currency === 1 ? 50000 : 100;
-  let minBet = currency === 0 ? 100 : currency === 1 ? 1000 : 5;
-  
-  if (betAmount < minBet || betAmount > maxBet) {
-    return alert(`下注金额必须在 ${minBet}~${maxBet} 之间！`);
-  }
-  
-  let costField = currency === 0 ? "yaoXing" : currency === 1 ? "gold" : "reinforceStone";
-  if (player[costField] < betAmount) return alert("余额不足！");
-  
-  player[costField] -= betAmount;
-  document.getElementById(costField === "yaoXing" ? "yaoXing" : costField === "gold" ? "gold" : "reinforceStone").textContent = player[costField];
-  
+// Coin flip uses the same bet limits and currency purse as the other games.
+function coinFlip(side) {
+  if (!['heads', 'tails'].includes(side) || coinBusy || slotBusy || blackjackRoundActive) return;
+  const bet = getBet();
+  if (bet.error) return updateGameResult("coinResult", bet.error, "error");
+  coinBusy = true;
+  setBetBusy(true);
+  debitBet(bet);
   const result = Math.random() < 0.5 ? "heads" : "tails";
   const isWin = result === side;
-  
-  let multiplier = 2;
-  if (isWin) {
-    coinFlipStreak++;
-    multiplier = Math.min(5, 2 + (coinFlipStreak - 1) * 0.5);
-    const winAmount = Math.floor(betAmount * multiplier);
-    player[costField] += winAmount;
-    document.getElementById(costField === "yaoXing" ? "yaoXing" : costField === "gold" ? "gold" : "reinforceStone").textContent = player[costField];
-    
-    document.getElementById("gamblingResult").innerHTML = `
-      <div class="text-green-400 text-xl">🎉 ${side === "heads" ? "正面" : "反面"}！连胜 ${coinFlipStreak} 次</div>
-      <div class="text-2xl font-bold mt-2">获得 ${winAmount} ${currency === 0 ? "耀星" : currency === 1 ? "金币" : "强化石"} (${multiplier}x)</div>
-    `;
-  } else {
-    coinFlipStreak = 0;
-    document.getElementById("gamblingResult").innerHTML = `
-      <div class="text-red-400 text-xl">💀 ${side === "heads" ? "正面" : "反面"}！连胜中断</div>
-      <div class="text-lg mt-2">损失 ${betAmount} ${currency === 0 ? "耀星" : currency === 1 ? "金币" : "强化石"}</div>
-    `;
-  }
-};
+  const display = document.getElementById("coinDisplay");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  display.classList.toggle("is-tails", result === "tails");
+  display.classList.toggle("is-flipping", !reducedMotion);
+  display.textContent = result === "heads" ? "正面" : "反面";
+
+  const resolveFlip = () => {
+    display.classList.remove("is-flipping");
+    if (isWin) {
+      coinFlipStreak = Math.min(7, coinFlipStreak + 1);
+      const multiplier = Math.min(5, 2 + (coinFlipStreak - 1) * .5);
+      const payout = Math.floor(bet.bet * multiplier);
+      creditBet(bet, payout);
+      updateGameResult("coinResult", `猜中！连胜 ${coinFlipStreak} 次，返还 ${payout} ${bet.label}（${multiplier}×）`, "win");
+    } else {
+      coinFlipStreak = 0;
+      updateGameResult("coinResult", `结果是${result === "heads" ? "正面" : "反面"}，损失 ${bet.bet} ${bet.label}，连胜中断`, "lose");
+    }
+    document.getElementById("coinStreak").textContent = `连胜：${coinFlipStreak} · 最高返还 5 倍`;
+    coinBusy = false;
+    setBetBusy(false);
+    window.saveGame();
+  };
+  if (reducedMotion) resolveFlip();
+  else setTimeout(resolveFlip, 720);
+}
+window.coinFlip = coinFlip;
 window.stopMinesweeper = stopMinesweeper;
 window.renderExplorationButtons = renderExplorationButtons;

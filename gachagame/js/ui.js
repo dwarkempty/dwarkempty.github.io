@@ -1,92 +1,96 @@
-// ==================== 新版增强抽卡动画（用户提供） ====================
+// Draw result presentation state; timers are canceled when the modal is closed.
+let drawRevealTimers = [];
+let drawRevealSession = 0;
+
+function clearDrawReveal() {
+  drawRevealTimers.forEach(timer => clearTimeout(timer));
+  drawRevealTimers = [];
+  drawRevealSession++;
+  document.querySelectorAll(".draw-ritual").forEach(overlay => overlay.remove());
+}
+
 function showDrawAnimation(results, poolType) {
+  clearDrawReveal();
+  const session = drawRevealSession;
   const modal = document.getElementById("drawModal");
   const container = document.getElementById("drawResults");
   const title = document.getElementById("drawTitle");
+  const skipButton = document.getElementById("skipDrawReveal");
+  if (!modal || !container || !title) return;
   container.innerHTML = "";
   modal.classList.remove("hidden");
   const isTen = results.length > 1;
-  title.innerHTML = `
-    <div class="flex items-center justify-center gap-4">
-      <span class="text-6xl">${poolType === "char" ? "🧙‍♂️" : "⚔️"}</span>
-      <div>
-        <div class="text-5xl font-black tracking-tighter">${poolType === "char" ? (isTen ? "十连角色" : "单抽角色") : (isTen ? "十连武器" : "单抽武器")}</div>
-        <div class="text-sm text-zinc-400 -mt-1">${isTen ? "运气爆棚！" : "命运之手"}</div>
-      </div>
-    </div>
-  `;
-  // 抽卡前仪式动画
+  title.innerHTML = `<div class="draw-heading"><span>${poolType === "char" ? "✧" : "⚔"}</span><div><strong>${poolType === "char" ? (isTen ? "十连角色" : "单抽角色") : (isTen ? "十连武器" : "单抽武器")}</strong><small>${isTen ? "命运的十次回响" : "新的相遇"}</small></div></div>`;
+  renderDrawCardShells(results, poolType, container, session);
+  if (skipButton) {
+    skipButton.disabled = false;
+    skipButton.onclick = () => revealAllDrawCards(results, poolType, container, session);
+  }
+
   const ritual = document.createElement("div");
-  ritual.className = "fixed inset-0 bg-zinc-950/95 flex items-center justify-center z-[100000]";
-  ritual.innerHTML = `
-    <div class="text-center">
-      <div class="text-[120px] mb-8 animate-[spin_1.5s_linear_infinite]">🎰</div>
-      <div class="text-5xl font-bold mb-3">命运正在选择你的传说...</div>
-      <div class="flex justify-center gap-3 mt-4">
-        <div class="w-4 h-4 bg-white rounded-full animate-bounce"></div>
-        <div class="w-4 h-4 bg-white rounded-full animate-bounce" style="animation-delay:150ms"></div>
-        <div class="w-4 h-4 bg-white rounded-full animate-bounce" style="animation-delay:300ms"></div>
-      </div>
-    </div>
-  `;
+  ritual.className = "draw-ritual";
+  ritual.innerHTML = `<div class="ritual-mark" aria-hidden="true">✧</div><p>星轨正在回应</p><span>结果已记录，正在揭晓</span>`;
   document.body.appendChild(ritual);
-  setTimeout(() => {
-    ritual.style.transition = "opacity .4s ease";
-    ritual.style.opacity = "0";
-    setTimeout(() => ritual.remove(), 400);
-    renderEnhancedDrawCards(results, poolType, container);
-  }, 950);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const revealDelay = reduceMotion ? 0 : 700;
+  drawRevealTimers.push(setTimeout(() => {
+    if (session !== drawRevealSession || !modal.isConnected) return;
+    ritual.classList.add("is-fading");
+    drawRevealTimers.push(setTimeout(() => ritual.remove(), reduceMotion ? 0 : 220));
+    revealDrawCardAt(results, poolType, container, 0, session, reduceMotion);
+  }, revealDelay));
 }
 
-function renderEnhancedDrawCards(results, poolType, container) {
-  results.forEach((item, i) => {
+function renderDrawCardShells(results, poolType, container, session) {
+  results.forEach((item, index) => {
     const data = poolType === "char" ? window.getCharacterData(item.id) : window.getWeaponData(item.id);
-    const rarity = data.rarity;
-    const isRare = rarity === "SSR" || rarity === "UR";
-    const isUR = rarity === "UR";
-    const card = document.createElement("div");
-    card.className = `draw-card group relative w-44 sm:w-56 bg-zinc-900 rounded-3xl overflow-hidden border-4 cursor-pointer transition-all ${getRarityBorderClass(rarity)}`;
-    card.style.opacity = "0";
-    card.style.transform = "translateY(60px) rotateX(25deg) scale(0.7)";
-    card.innerHTML = `
-      <div class="relative h-full">
-        <img src="${data.image}" class="w-full aspect-[16/13] object-cover ${isRare ? 'rare-shimmer' : ''}" />
-       
-        <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/90 to-transparent"></div>
-       
-        <div class="absolute top-4 right-4 px-4 py-1 text-xs font-extrabold tracking-[3px] rounded-full ${getRarityBadge(rarity)}">
-          ${rarity}
-        </div>
-        <div class="absolute bottom-0 left-0 right-0 p-5">
-          <div class="font-black text-2xl text-white drop-shadow">${data.name}</div>
-          <div class="text-sm text-zinc-300">${data.category || data.type || ''}</div>
-        </div>
-        ${isRare ? `<div class="absolute inset-0 bg-[radial-gradient(#fff_0.8px,transparent_1px)] bg-[length:4px_4px] opacity-30 pointer-events-none"></div>` : ''}
-      </div>
-    `;
-    card.onclick = () => poolType === "char" ? window.showCharacterDetailById?.(item.id) : alert(data.name + " - " + rarity);
+    if (!data) return;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "draw-card draw-card-hidden";
+    card.dataset.drawIndex = String(index);
+    card.setAttribute("aria-label", `第${index + 1}张结果，点击揭晓`);
+    card.innerHTML = `<span class="draw-card-back" aria-hidden="true">✧</span><span class="draw-card-front"><img src="${data.image}" alt=""><b>${data.name}</b><small>${data.rarity} · ${data.category || data.type || ""}</small></span>`;
+    card.addEventListener("click", () => revealDrawCardAt(results, poolType, container, index, session, false));
     container.appendChild(card);
-    // 弹出动画
-    setTimeout(() => {
-      card.style.transition = "all .65s cubic-bezier(0.23, 1.0, 0.32, 1)";
-      card.style.opacity = "1";
-      card.style.transform = "translateY(0) rotateX(0) scale(1)";
-      if (isRare) {
-        createEpicParticles(card, rarity);
-        if (isUR) createURLightBeam(card);
-      }
-    }, i * 95 + 80);
   });
-  // 全屏史诗特效
-  const hasEpic = results.some(r => {
-    const d = poolType === "char" ? window.getCharacterData(r.id) : window.getWeaponData(r.id);
-    return d.rarity === "UR" || d.rarity === "SSR";
-  });
-  if (hasEpic) {
-    setTimeout(() => {
-      triggerEpicEffects(results, poolType);
-    }, 650);
+}
+
+function revealDrawCardAt(results, poolType, container, index, session, reduceMotion) {
+  if (session !== drawRevealSession) return;
+  const card = container.querySelector(`[data-draw-index="${index}"]`);
+  if (!card || card.classList.contains("is-revealed")) {
+    if (index + 1 < results.length) scheduleNextReveal(results, poolType, container, index + 1, session, reduceMotion);
+    return;
   }
+  const item = results[index];
+  const data = poolType === "char" ? window.getCharacterData(item.id) : window.getWeaponData(item.id);
+  card.classList.remove("draw-card-hidden");
+  card.classList.add("is-revealed", `rarity-${data.rarity.toLowerCase()}`);
+  card.setAttribute("aria-label", `${data.rarity} ${data.name}，打开详情`);
+  card.onclick = () => {
+    if (poolType === "char") window.showCharacterDetailById?.(item.id);
+    else window.showWeaponDetailById?.(item.id);
+  };
+  if (data.rarity === "SSR" || data.rarity === "UR") card.classList.add("is-rare-reveal");
+  if (index + 1 < results.length) scheduleNextReveal(results, poolType, container, index + 1, session, reduceMotion);
+}
+
+function scheduleNextReveal(results, poolType, container, index, session, reduceMotion) {
+  drawRevealTimers.push(setTimeout(() => revealDrawCardAt(results, poolType, container, index, session, reduceMotion), reduceMotion ? 0 : 260));
+}
+
+function revealAllDrawCards(results, poolType, container, session) {
+  if (session !== drawRevealSession) return;
+  drawRevealTimers.forEach(timer => clearTimeout(timer));
+  drawRevealTimers = [];
+  container.querySelectorAll(".draw-card").forEach((card, index) => {
+    if (!card.classList.contains("is-revealed")) revealDrawCardAt(results, poolType, container, index, session, true);
+  });
+  const skipButton = document.getElementById("skipDrawReveal");
+  if (skipButton) { skipButton.disabled = true; skipButton.textContent = "全部揭晓"; }
+  const hasEpic = results.some(item => (poolType === "char" ? window.getCharacterData(item.id) : window.getWeaponData(item.id))?.rarity === "UR");
+  if (hasEpic) triggerEpicEffects(results, poolType);
 }
 
 function getRarityBorderClass(r) {
@@ -160,7 +164,10 @@ function createConfettiBurst() {
 }
 
 function hideDrawModal() {
+  clearDrawReveal();
   document.getElementById("drawModal").classList.add("hidden");
+  const skipButton = document.getElementById("skipDrawReveal");
+  if (skipButton) { skipButton.disabled = false; skipButton.textContent = "跳过动画"; }
 }
 
 function resetGame() {

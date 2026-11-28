@@ -1,203 +1,160 @@
-<html>
+<!doctype html>
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>Mashiro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17141d">
+  <meta name="description" content="致我最喜欢的 galgame 角色，有坂真白。">
+  <title>有坂真白 | Mashiro Route</title>
   <style>
-    /* 基础样式 */
-    html {
-      height: 100%;
-      background: #f0f0f0; /* 统一背景色 */
+    :root {
+      color-scheme: dark;
+      --ink: #f8f2f7;
+      --muted: #d9cbd8;
+      --rose: #ffc2dd;
+      --rose-bright: #ff9bc9;
+      --glass: rgba(19, 16, 27, .78);
+      --glass-border: rgba(255, 220, 239, .25);
+      --shadow: rgba(13, 9, 22, .34);
+      --font-display: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+      --font-body: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      --ease-out: cubic-bezier(.2, .7, .25, 1);
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-height: 100%; background: #17141d; scroll-behavior: smooth; }
     body {
-      margin: 0;
+      min-width: 320px;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background-image: url("https://github.com/dwarkempty/dwarkempty.github.io/blob/main/dwarkempty/mashiro/images/background.jpg?raw=true");
+      margin: 0;
+      color: var(--ink);
+      background-color: #17141d;
+      background-image: linear-gradient(180deg, rgba(18, 14, 25, .44), rgba(18, 14, 25, .78)), url('images/background.jpg');
+      background-position: center, center;
       background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
       background-attachment: fixed;
+      font-family: var(--font-body);
+      line-height: 1.8;
+      overflow-x: clip;
     }
 
-    /* 智能滚动容器 */
-    .scroll-container {
-      flex: 1;
-      position: relative;
-      overflow-y: auto;
+    a { color: inherit; }
+    a:focus-visible {
+      outline: 3px solid var(--rose);
+      outline-offset: 4px;
+      border-radius: 2px;
     }
 
-    /* 内容区域 */
-    .content {
-      padding: 20px;
-      color: white;
-      background: rgba(0, 0, 0, 0.5); /* 半透明遮罩 */
-      min-height: calc(100vh - 60px); /* 60px是底部高度 */
-    }
+    .site-header, main, .site-footer { width: min(100% - 2rem, 900px); margin-inline: auto; }
+    .site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; }
+    .wordmark { color: var(--ink); font-family: var(--font-display); font-size: 1rem; text-decoration: none; }
+    .site-nav { display: flex; align-items: center; gap: 1.25rem; }
+    .site-nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); font-size: .9rem; white-space: nowrap; text-decoration-color: transparent; text-underline-offset: .3em; transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out); }
+    .site-nav a:hover { color: var(--rose); text-decoration-color: currentColor; }
 
-    /* 底部样式 */
-    /* 底部样式 */
-    footer {
-      width: 50%;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.6);
-      backdrop-filter: blur(3px);
-      padding: 15px;
-      text-align: center;
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      z-index: 1;
-      position: relative;
-    }
-
-    /* 滚动锁定机制 */
-    .no-scroll .scroll-container {
+    main { padding-block: 1rem 4rem; }
+    .story {
       overflow: hidden;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      background: var(--glass);
+      box-shadow: 0 24px 80px var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .intro { padding: clamp(1.5rem, 6vw, 4rem) clamp(1.1rem, 7vw, 5rem) 2rem; text-align: center; }
+    .eyebrow { margin: 0 0 .65rem; color: var(--rose); font-size: .78rem; letter-spacing: .12em; }
+    h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.85rem, 6vw, 3rem); font-weight: 500; line-height: 1.3; }
+    .name { display: block; margin-top: .45rem; color: var(--rose); font-size: .78em; }
+    .portrait { width: min(100%, 418px); margin: 1.5rem auto 0; }
+    .portrait img, .ending img { display: block; width: 100%; height: auto; border-radius: 5px; }
+    .portrait img { aspect-ratio: 1; object-fit: cover; }
+
+    .character-note { max-width: 42rem; margin: 0 auto; padding: 0 clamp(1.2rem, 7vw, 5rem) 2.5rem; color: #ffe5f0; text-align: center; font-family: var(--font-display); font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.9; }
+    .character-note p { margin: .35rem 0; }
+    .character-note p:last-child { margin-top: 1rem; color: var(--rose); }
+
+    .quote-section { padding: 2rem clamp(1.2rem, 7vw, 5rem) 2.5rem; border-top: 1px solid var(--glass-border); text-align: center; }
+    .quote-section h2 { margin: 0 0 1.25rem; color: var(--rose); font-family: var(--font-body); font-size: .85rem; font-weight: 600; }
+    blockquote { margin: 0; }
+    blockquote p { margin: .75rem 0; color: #f8edf5; font-family: var(--font-display); font-size: clamp(1rem, 2.7vw, 1.3rem); line-height: 1.85; }
+    .ending { width: min(100%, 660px); margin: 2rem auto 0; }
+    .ending img { aspect-ratio: 553 / 311; object-fit: cover; }
+    .route { margin: 1.5rem 0 0; color: var(--muted); font-family: var(--font-display); font-size: 1rem; }
+    .route span { color: var(--rose); }
+    .fin { margin: 1.5rem 0 0; color: var(--rose); font-family: var(--font-display); font-size: 1.4rem; letter-spacing: .08em; }
+
+    .site-footer { padding: 0 0 1.5rem; color: rgba(248, 242, 247, .76); font-size: .8rem; text-align: center; }
+    @media (max-width: 540px) {
+      body { background-attachment: scroll; }
+      .site-header, main, .site-footer { width: min(100% - 1.25rem, 900px); }
+      .site-header { align-items: center; flex-wrap: wrap; }
+      .site-nav { width: 100%; justify-content: flex-end; gap: 1rem; }
+      .site-nav a { font-size: .82rem; white-space: nowrap; }
+      main { padding-top: .25rem; }
+      .intro { padding-top: 1.75rem; }
+      .quote-section { padding-top: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
   </style>
 </head>
 <body>
-  <div class="scroll-container">
-    <div class="content">
-<p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;mso-pagination:widow-orphan"><b><span style="font-size:
-26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#33CCFF;mso-font-kerning:
-0pt">致我最喜欢的</span></b><b><span lang="EN-US" style="font-size:26.0pt;font-family:
-&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:宋体;color:#33CCFF;mso-font-kerning:
-0pt">galgame</span></b><b><span style="font-size:26.0pt;font-family:宋体;
-mso-bidi-font-family:宋体;color:#33CCFF;mso-font-kerning:0pt">角色</span></b><b><span style="font-size:26.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#33CCFF;mso-font-kerning:0pt">——</span></b><span lang="EN-US" style="font-size:13.5pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#33CCFF;mso-font-kerning:0pt"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;mso-pagination:widow-orphan"><span style="font-size:
-26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#5B9BD5;mso-themecolor:
-accent1;mso-font-kerning:0pt;mso-style-textoutline-type:none;mso-style-textoutline-outlinestyle-dpiwidth:
-0pt;mso-style-textoutline-outlinestyle-linecap:flat;mso-style-textoutline-outlinestyle-join:
-round;mso-style-textoutline-outlinestyle-pctmiterlimit:0%;mso-style-textoutline-outlinestyle-dash:
-solid;mso-style-textoutline-outlinestyle-align:center;mso-style-textoutline-outlinestyle-compound:
-simple;mso-effects-shadow-color:#6E747A;mso-effects-shadow-alpha:43.0%;
-mso-effects-shadow-dpiradius:3.0pt;mso-effects-shadow-dpidistance:2.0pt;
-mso-effects-shadow-angledirection:5400000;mso-effects-shadow-align:center;
-mso-effects-shadow-pctsx:100.0%;mso-effects-shadow-pctsy:100.0%;mso-effects-shadow-anglekx:
-0;mso-effects-shadow-angleky:0">有坂真白</span><span lang="EN-US" style="font-size:
-26.0pt;color:#5B9BD5;mso-themecolor:accent1;mso-style-textoutline-type:none;
-mso-style-textoutline-outlinestyle-dpiwidth:0pt;mso-style-textoutline-outlinestyle-linecap:
-flat;mso-style-textoutline-outlinestyle-join:round;mso-style-textoutline-outlinestyle-pctmiterlimit:
-0%;mso-style-textoutline-outlinestyle-dash:solid;mso-style-textoutline-outlinestyle-align:
-center;mso-style-textoutline-outlinestyle-compound:simple;mso-effects-shadow-color:
-#6E747A;mso-effects-shadow-alpha:43.0%;mso-effects-shadow-dpiradius:3.0pt;
-mso-effects-shadow-dpidistance:2.0pt;mso-effects-shadow-angledirection:5400000;
-mso-effects-shadow-align:center;mso-effects-shadow-pctsx:100.0%;mso-effects-shadow-pctsy:
-100.0%;mso-effects-shadow-anglekx:0;mso-effects-shadow-angleky:0;mso-bidi-font-weight:
-bold">Arisaka Mashiro</span><span style="font-size:26.0pt;font-family:宋体;
-mso-ascii-font-family:Calibri;mso-ascii-theme-font:minor-latin;mso-fareast-font-family:
-宋体;mso-fareast-theme-font:minor-fareast;mso-hansi-font-family:Calibri;
-mso-hansi-theme-font:minor-latin;color:#5B9BD5;mso-themecolor:accent1;
-mso-style-textoutline-type:none;mso-style-textoutline-outlinestyle-dpiwidth:
-0pt;mso-style-textoutline-outlinestyle-linecap:flat;mso-style-textoutline-outlinestyle-join:
-round;mso-style-textoutline-outlinestyle-pctmiterlimit:0%;mso-style-textoutline-outlinestyle-dash:
-solid;mso-style-textoutline-outlinestyle-align:center;mso-style-textoutline-outlinestyle-compound:
-simple;mso-effects-shadow-color:#6E747A;mso-effects-shadow-alpha:43.0%;
-mso-effects-shadow-dpiradius:3.0pt;mso-effects-shadow-dpidistance:2.0pt;
-mso-effects-shadow-angledirection:5400000;mso-effects-shadow-align:center;
-mso-effects-shadow-pctsx:100.0%;mso-effects-shadow-pctsy:100.0%;mso-effects-shadow-anglekx:
-0;mso-effects-shadow-angleky:0;mso-bidi-font-weight:bold">！</span><span lang="EN-US" style="font-size:13.5pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;
-mso-bidi-font-family:宋体;color:#5B9BD5;mso-themecolor:accent1;mso-font-kerning:
-0pt;mso-style-textoutline-type:none;mso-style-textoutline-outlinestyle-dpiwidth:
-0pt;mso-style-textoutline-outlinestyle-linecap:flat;mso-style-textoutline-outlinestyle-join:
-round;mso-style-textoutline-outlinestyle-pctmiterlimit:0%;mso-style-textoutline-outlinestyle-dash:
-solid;mso-style-textoutline-outlinestyle-align:center;mso-style-textoutline-outlinestyle-compound:
-simple;mso-effects-shadow-color:#6E747A;mso-effects-shadow-alpha:43.0%;
-mso-effects-shadow-dpiradius:3.0pt;mso-effects-shadow-dpidistance:2.0pt;
-mso-effects-shadow-angledirection:5400000;mso-effects-shadow-align:center;
-mso-effects-shadow-pctsx:100.0%;mso-effects-shadow-pctsy:100.0%;mso-effects-shadow-anglekx:
-0;mso-effects-shadow-angleky:0"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;mso-pagination:widow-orphan"><span lang="EN-US" style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#5B9BD5;
-mso-font-kerning:0pt;mso-no-proof:yes"><!--[if gte vml 1]><v:shapetype id="_x0000_t75"
- coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe"
- filled="f" stroked="f">
- <v:stroke joinstyle="miter"/>
- <v:formulas>
-  <v:f eqn="if lineDrawn pixelLineWidth 0"/>
-  <v:f eqn="sum @0 1 0"/>
-  <v:f eqn="sum 0 0 @1"/>
-  <v:f eqn="prod @2 1 2"/>
-  <v:f eqn="prod @3 21600 pixelWidth"/>
-  <v:f eqn="prod @3 21600 pixelHeight"/>
-  <v:f eqn="sum @0 0 1"/>
-  <v:f eqn="prod @6 1 2"/>
-  <v:f eqn="prod @7 21600 pixelWidth"/>
-  <v:f eqn="sum @8 21600 0"/>
-  <v:f eqn="prod @7 21600 pixelHeight"/>
-  <v:f eqn="sum @10 21600 0"/>
- </v:formulas>
- <v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/>
- <o:lock v:ext="edit" aspectratio="t"/>
-</v:shapetype><v:shape id="图片_x0020_2" o:spid="_x0000_i1026" type="#_x0000_t75"
- style='width:313.5pt;height:313.5pt;visibility:visible;mso-wrap-style:square'>
- <v:imagedata src="file:///C:\Users\Maple\AppData\Local\Temp\msohtmlclip1\01\clip_image001.png"
-  o:title="clip_image002"/>
-</v:shape><![endif]--><!--[if !vml]--><img width="418" height="418" src="https://github.com/dwarkempty/dwarkempty.github.io/blob/main/dwarkempty/mashiro/images/mashiro_begin.png?raw=true" v:shapes="图片_x0020_2"><!--[endif]--></span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">没有其他女主一样的毅力与天赋，</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">我们都是真白，过着如此日常的生活，</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">我们会失败、会愤怒、会尴尬、会痛恨自己的无能。</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">但是——</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">拿出自己“小小的勇气”吧，</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">愿我、愿你、愿我们每个人都能找到属于自己的“鸢泽美咲”、“日向晶也”。</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;text-indent:52.0pt;mso-pagination:widow-orphan"><span style="font-size:26.0pt;font-family:宋体;mso-bidi-font-family:宋体;color:#C55A11;
-mso-font-kerning:0pt">苍之彼方的四重奏<span lang="EN-US">EXTRA1</span>的结尾如此说道——</span><span lang="EN-US" style="font-size: 13.5pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;;"><o:p></o:p></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“真心喜欢上一个人”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“认真地专注于一件事”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“一定要尽全力守护我们好不容易到达的美满结局”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“虽然左碰碰壁、右碰碰壁，最后经历了一个风波四起的夏末”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“等到事后回首，一切的一切都是珍贵的回忆…”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“这段美好的时光，让我再次感受到了现在的自己有多幸福”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“以后也许我还会偶尔感到不安、沮丧、哭泣”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“不过，我想试着开始去喜欢这样的自己”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“现在的我，有陪我一起烦恼、愿意在背后推我一把的伙伴们”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“也有让我眼中容不下他人的挚爱”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“还有让我拼命努力的目标”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“让我感觉非常幸福和快乐”<span lang="EN-US"><o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><span style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#00B0F0;mso-font-kerning:0pt">“所以，我要怀着这颗纯真洁白的心，以自己的方式勇往直前</span><span style="font-size: 22pt; font-family: &quot;Noto Sans SC&quot;, &quot;sans-serif&quot;; color: rgb(0, 176, 240);">”</span></p><p class="MsoNormal" align="center" style="text-align:center;mso-pagination:widow-orphan"><img width="553" height="311" src="https://github.com/dwarkempty/dwarkempty.github.io/blob/main/dwarkempty/mashiro/images/mashiro_end.jpg?raw=true" v:shapes="_x0000_i1025" style="color: rgb(0, 176, 240); font-family: &quot;Times New Roman&quot;, &quot;serif&quot;; font-size: 24pt; background-color: rgb(248, 249, 250);"></p><p class="MsoNormal" align="center" style="text-align:center"><span style="font-size:16.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;mso-bidi-font-family:
-宋体;color:#2A74D0;mso-font-kerning:0pt">蒼の彼方のフォーリズム<span lang="EN-US"> Mashiro
-Route<o:p></o:p></span></span></p><p class="MsoNormal" align="center" style="mso-margin-top-alt:auto;mso-margin-bottom-alt:
-auto;text-align:center;mso-pagination:widow-orphan">
-</p><p class="MsoNormal" align="center" style="text-align:center"><i><span lang="EN-US" style="font-size:22.0pt;font-family:&quot;Noto Sans SC&quot;,&quot;sans-serif&quot;;
-mso-bidi-font-family:宋体;color:#FFC000;mso-themecolor:accent4;mso-font-kerning:
-0pt">FIN</span></i><i><span lang="EN-US" style="font-size:22.0pt;color:#FFC000;mso-themecolor:accent4"><o:p></o:p></span></i></p>
-      <div style="height: 1500px; border: 1px dashed #ccc"></div>
-    </div>
-  </div>
-  <footer>
-    <p style="margin:0; color: rgba(0,0,0,0.8)">© 2077 My Website:I'M WATCHING YOU</p>
-  </footer>
+  <header class="site-header">
+    <a class="wordmark" href="../../">Mashiro</a>
+    <nav class="site-nav" aria-label="站点导航">
+      <a href="../../">返回首页</a>
+      <a href="../">个人资料</a>
+    </nav>
+  </header>
 
-  <script>
-    // 智能滚动控制逻辑
-    function checkScroll() {
-      const container = document.querySelector('.scroll-container');
-      const contentHeight = container.scrollHeight;
-      const viewportHeight = window.innerHeight;
-      const footerHeight = document.querySelector('footer').offsetHeight;
+  <main>
+    <article class="story" aria-labelledby="page-title">
+      <header class="intro">
+        <p class="eyebrow">致我最喜欢的 galgame 角色</p>
+        <h1 id="page-title">有坂真白<span class="name" lang="en">Arisaka Mashiro</span></h1>
+        <figure class="portrait">
+          <img src="images/mashiro_begin.png" alt="有坂真白" width="418" height="418">
+        </figure>
+      </header>
 
-      // 当内容高度 <= 可视区域高度 - 底部高度时
-      if (contentHeight <= (viewportHeight - footerHeight)) {
-        document.body.classList.add('no-scroll');
-      } else {
-        document.body.classList.remove('no-scroll');
-      }
-    }
+      <section class="character-note" aria-label="角色介绍">
+        <p>没有其他女主一样的毅力与天赋，</p>
+        <p>我们都是真白，过着如此日常的生活，</p>
+        <p>我们会失败、会愤怒、会尴尬、会痛恨自己的无能。</p>
+        <p>但是——</p>
+        <p>拿出自己“小小的勇气”吧，</p>
+        <p>愿我、愿你、愿我们每个人都能找到属于自己的“鸢泽美咲”、“日向晶也”。</p>
+      </section>
 
-    // 初始化检测
-    checkScroll();
-    // 窗口变化时重新检测
-    window.addEventListener('resize', checkScroll);
-  </script>
+      <section class="quote-section" aria-labelledby="extra-title">
+        <h2 id="extra-title">苍之彼方的四重奏 EXTRA1 的结尾如此说道</h2>
+        <blockquote>
+          <p>“真心喜欢上一个人”</p>
+          <p>“认真地专注于一件事”</p>
+          <p>“一定要尽全力守护我们好不容易到达的美满结局”</p>
+          <p>“虽然左碰碰壁、右碰碰壁，最后经历了一个风波四起的夏末”</p>
+          <p>“等到事后回首，一切的一切都是珍贵的回忆…”</p>
+          <p>“这段美好的时光，让我再次感受到了现在的自己有多幸福”</p>
+          <p>“以后也许我还会偶尔感到不安、沮丧、哭泣”</p>
+          <p>“不过，我想试着开始去喜欢这样的自己”</p>
+          <p>“现在的我，有陪我一起烦恼、愿意在背后推我一把的伙伴们”</p>
+          <p>“也有让我眼中容不下他人的挚爱”</p>
+          <p>“还有让我拼命努力的目标”</p>
+          <p>“让我感觉非常幸福和快乐”</p>
+          <p>“所以，我要怀着这颗纯真洁白的心，以自己的方式勇往直前”</p>
+        </blockquote>
+        <figure class="ending">
+          <img src="images/mashiro_end.jpg" alt="有坂真白故事结尾画面" width="553" height="311" loading="lazy">
+        </figure>
+        <p class="route"><span lang="ja">蒼の彼方のフォーリズム</span> Mashiro Route</p>
+        <p class="fin">FIN</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">© 2077 My Website: I'M WATCHING YOU</footer>
 </body>
 </html>

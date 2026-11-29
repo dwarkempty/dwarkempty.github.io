@@ -139,7 +139,10 @@ function openGambling() {
 }
 
 function hideGambling() {
-  if (slotBusy) clearSlotTimers();
+  if (slotBusy) {
+    clearSlotTimers();
+    updateGameResult("gamblingResult", "转轴已停止，下注结果已按当前结果结算。", "neutral");
+  }
   if (coinBusy) {
     coinBusy = false;
     setBetBusy(false);
@@ -161,7 +164,7 @@ function switchGamblingTab(n) {
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", String(active));
   });
-  if (n !== 0 && slotBusy) clearSlotTimers();
+  if (n !== 0 && slotBusy) return;
   document.getElementById("slotPanel").classList.toggle("hidden", n !== 0);
   document.getElementById("blackjackPanel").classList.toggle("hidden", n !== 1);
   document.getElementById("coinFlipPanel").classList.toggle("hidden", n !== 2);
@@ -206,7 +209,6 @@ function clearSlotTimers() {
   });
   const button = document.getElementById("spinSlotsBtn");
   if (button) button.textContent = "再转一次";
-  updateGameResult("gamblingResult", "转轴停止，本局下注已结算。", "neutral");
   setBetBusy(false);
 }
 

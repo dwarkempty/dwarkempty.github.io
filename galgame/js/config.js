@@ -16,12 +16,12 @@ window.ASSETS = {
         bedroom_evening: 'galgame_assets/images/background/男主卧室-傍晚.jpg'
     },
     sakura: {
-        standard: 'galgame_assets/images/character/乡村便服-标准站姿.png',
-        one_hand: 'galgame_assets/images/character/乡村便服-单手叉腰.png',
-        both_hands: 'galgame_assets/images/character/乡村便服-双手叉腰.png',
-        arms_cross: 'galgame_assets/images/character/乡村便服-双臂交叉.png'
+        standard: 'galgame_assets/images/character/乡村便服-标准站姿.webp',
+        one_hand: 'galgame_assets/images/character/乡村便服-单手叉腰.webp',
+        both_hands: 'galgame_assets/images/character/乡村便服-双手叉腰.webp',
+        arms_cross: 'galgame_assets/images/character/乡村便服-双臂交叉.webp'
     },
-    title: 'galgame_assets/images/title/title.png',
+    title: 'galgame_assets/images/title/title.webp',
     audio: {
         meadow: 'galgame_assets/audio/the_meadow_path.mp3',
         twilight: 'galgame_assets/audio/fields_at_twilight.mp3',

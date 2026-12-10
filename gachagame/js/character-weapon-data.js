@@ -14,7 +14,7 @@ const characterPool = [
   {id:12, name:"凤凰圣女·菲妮克斯", enName:"Phoenix Saintess · Phoenix", rarity:"SSR", baseHP:685, baseATK:163, baseDEF:193, baseSPD:108, category:"强袭", image:"images/Phoenix_Illustration.jpg", attribute:"元素——火"},
   {id:13, name:"创世光辉·露娜薇尔", enName:"Genesis Radiance · Lunaviel", rarity:"UR", baseHP:915, baseATK:133, baseDEF:253, baseSPD:110, category:"辅助", image:"images/Lunaviel_Illustration.jpg", attribute:"灵幻——灵"},
   {id:14, name:"永恒时女·克罗诺", enName:"Eternal Time Maiden · Chrono", rarity:"UR", baseHP:945, baseATK:139, baseDEF:257, baseSPD:111, category:"辅助", image:"images/Chrono_Illustration.jpg", attribute:"灵幻——魂"},
-  {id:15, name:"绚明者·阿特亚", enName:"Radiant Illuminator · Atya", rarity:"UR", baseHP:705, baseATK:167, baseDEF:197, baseSPD:110, category:"强袭", image:"images/Atya_Illustration.png", animatedImage:"images/Atya_Dynamic.mp4", attribute:"元素",
+  {id:15, name:"绚明者·阿特亚", enName:"Radiant Illuminator · Atya", rarity:"UR", baseHP:705, baseATK:167, baseDEF:197, baseSPD:110, category:"强袭", image:"images/Atya_Illustration.webp", animatedImage:"images/Atya_Dynamic.mp4", attribute:"元素",
    lore: `【绚明者——阿特亚】
 职位：强袭
 所属势力：联动角色/联合政府
@@ -74,7 +74,7 @@ const characterPool = [
 使敌方全体进入【绚明崩解】状态：后续2回合，每回合自动触发一次等同于引爆前该敌人身上印记层数的伤害，此伤害无视防御，且无法被驱散（无法触发阿特亚被动）。
 终结技结束后，阿特亚进入【神子永辉】状态：攻击力增加30%（可与其他攻击力加成叠加），所有伤害均无视防御，【绚明印记】附加层数+1（持续1回合，无法叠加）。`
   },
-  {id:16, name:"希罗·玛利亚", enName:"Hiro Maria", rarity:"UR", baseHP:710, baseATK:530, baseDEF:280, baseSPD:145, category:"强袭", image:"images/Hiro_Illustration.png", animatedImage:"images/Hiro_Dynamic.mp4", attribute:"元素",
+  {id:16, name:"希罗·玛利亚", enName:"Hiro Maria", rarity:"UR", baseHP:710, baseATK:530, baseDEF:280, baseSPD:145, category:"强袭", image:"images/Hiro_Illustration.webp", animatedImage:"images/Hiro_Dynamic.mp4", attribute:"元素",
    lore: `【源之光——希罗·玛利亚】
 姓名：希罗·玛利亚
 性别：女

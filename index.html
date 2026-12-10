@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17211e">
   <meta name="description" content="Dwarkempty 的个人网站入口，收录个人资料、Mashiro、抽卡游戏与 GalGame。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dwarkempty · 个人主页">
+  <meta property="og:description" content="个人资料、Mashiro、抽卡养成小游戏与乡间 GalGame。">
+  <meta property="og:image" content="images/home-background.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <title>Dwarkempty · 个人主页</title>
   <style>
     :root {
@@ -22,11 +28,12 @@
       min-height: 100vh;
       margin: 0;
       background-image:
-        linear-gradient(rgb(13 22 20 / 25%), rgb(13 22 20 / 25%)),
+        linear-gradient(180deg, rgb(13 22 20 / 58%) 0%, rgb(13 22 20 / 34%) 45%, rgb(13 22 20 / 74%) 100%),
+        linear-gradient(90deg, rgb(13 22 20 / 72%) 0%, rgb(13 22 20 / 30%) 55%, rgb(13 22 20 / 8%) 100%),
         url("images/home-background.jpg");
-      background-position: center, center 48%;
+      background-position: center, center, center 48%;
       background-size: cover;
-      background-attachment: scroll, fixed;
+      background-attachment: scroll, scroll, fixed;
       background-color: #17211e;
     }
 
@@ -40,12 +47,19 @@
     }
 
     .topline {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
+      align-self: flex-start;
+      padding: 7px 16px 7px 13px;
+      border: 1px solid rgb(255 255 255 / 16%);
+      border-radius: 999px;
+      background: rgb(10 17 15 / 46%);
       color: #fff0d9;
-      font-size: 14px;
+      font-size: 13px;
+      letter-spacing: 1.2px;
       text-shadow: 0 1px 8px rgb(0 0 0 / 70%);
+      backdrop-filter: blur(8px);
       animation: reveal 700ms var(--ease-out) both;
     }
 

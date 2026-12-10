@@ -4,50 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>与邻居的乡间生活日记！ - GalGame</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="与邻居的乡间生活日记：一段樱花树下的乡间生活视觉小说，由 Dwarkempty 制作。">
+    <meta name="theme-color" content="#17141d">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/main.css">
 </head>
 <body class="bg-zinc-950 text-white overflow-hidden">
     <!-- TITLE SCREEN -->
-    <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center" 
-         style="background-image: url('galgame_assets/images/title/title.png'); background-size: cover; background-position: center;">
-        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/75"></div>
+    <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden">
+        <div class="title-backdrop" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/80"></div>
+        <div class="absolute inset-0" style="background:radial-gradient(ellipse at 50% 42%, rgba(9,7,14,.42) 0%, rgba(9,7,14,.58) 55%, rgba(9,7,14,.86) 100%)"></div>
         <div class="relative z-10 text-center px-6 max-w-3xl">
-            <div class="mb-6"><i class="fas fa-leaf text-6xl text-[#f9a8d4] mb-2 drop-shadow-[0_0_20px_#f9a8d4]"></i></div>
-            <h1 class="title-font text-6xl md:text-7xl font-bold tracking-[4px] gal-title mb-1">与邻居的<br>乡间生活日记！</h1>
-            <p class="text-xl text-[#f9a8d4]/90 tracking-[2.5px] font-light mb-8">Countryside Diary with Sakura</p>
-            
-            <div class="flex flex-col gap-3.5 items-center w-full max-w-[280px] mx-auto">
-                <button onclick="startNewGame(1)" class="menu-btn w-full flex items-center justify-center gap-4 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-9 py-4 rounded-3xl text-xl font-medium backdrop-blur-xl">
+            <div class="mb-5"><i class="fas fa-leaf text-5xl text-[#f9a8d4] mb-2 drop-shadow-[0_0_20px_#f9a8d4]"></i></div>
+            <h1 class="title-font text-5xl md:text-7xl font-bold tracking-[4px] gal-title mb-2">与邻居的<br>乡间生活日记！</h1>
+            <p class="text-base md:text-xl text-[#f9a8d4]/90 tracking-[2.5px] font-light mb-9">Countryside Diary with Sakura</p>
+
+            <div class="flex flex-col gap-3 items-center w-full max-w-[320px] mx-auto">
+                <button type="button" onclick="startNewGame(1)" class="menu-btn w-full flex items-center justify-center gap-4 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-9 py-4 rounded-2xl text-xl font-medium backdrop-blur-xl">
                     <i class="fas fa-play text-[#f9a8d4]"></i><span>开始第一章</span>
                 </button>
-                <button onclick="continueGame()" class="menu-btn w-full flex items-center justify-center gap-4 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-9 py-4 rounded-3xl text-xl font-medium backdrop-blur-xl">
+                <button type="button" onclick="continueGame()" class="menu-btn w-full flex items-center justify-center gap-4 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-9 py-4 rounded-2xl text-xl font-medium backdrop-blur-xl">
                     <i class="fas fa-redo text-[#f9a8d4]"></i><span>继续游戏</span>
                 </button>
-                <div class="flex gap-3 w-full">
-                    <button onclick="showSaveLoad()" class="menu-btn flex-1 flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-6 py-3.5 rounded-3xl text-lg font-medium backdrop-blur-xl">
+                <div class="grid grid-cols-2 gap-2.5 w-full mt-1">
+                    <button type="button" onclick="showSaveLoad()" class="menu-btn flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/15 border border-white/25 hover:border-[#f9a8d4] px-4 py-3 rounded-2xl text-[15px] font-medium backdrop-blur-xl">
                         <i class="fas fa-save text-[#f9a8d4]"></i><span>存档管理</span>
                     </button>
-                    <button onclick="showGallery()" class="menu-btn flex-1 flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-6 py-3.5 rounded-3xl text-lg font-medium backdrop-blur-xl">
+                    <button type="button" onclick="showGallery()" class="menu-btn flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/15 border border-white/25 hover:border-[#f9a8d4] px-4 py-3 rounded-2xl text-[15px] font-medium backdrop-blur-xl">
                         <i class="fas fa-images text-[#f9a8d4]"></i><span>画廊</span>
                     </button>
-                    <button onclick="showBgmAppreciation()" class="menu-btn flex-1 flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-6 py-3.5 rounded-3xl text-lg font-medium backdrop-blur-xl">
-                        <i class="fas fa-music text-[#f9a8d4]"></i><span>BGM鉴赏</span>
+                    <button type="button" onclick="showBgmAppreciation()" class="menu-btn flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/15 border border-white/25 hover:border-[#f9a8d4] px-4 py-3 rounded-2xl text-[15px] font-medium backdrop-blur-xl">
+                        <i class="fas fa-music text-[#f9a8d4]"></i><span>BGM 鉴赏</span>
+                    </button>
+                    <button type="button" onclick="showSettings()" class="menu-btn flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/15 border border-white/25 hover:border-[#f9a8d4] px-4 py-3 rounded-2xl text-[15px] font-medium backdrop-blur-xl">
+                        <i class="fas fa-cog text-[#f9a8d4]"></i><span>设置</span>
                     </button>
                 </div>
-                <button onclick="showSettings()" class="menu-btn w-full flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-6 py-3.5 rounded-3xl text-lg font-medium backdrop-blur-xl">
-                    <i class="fas fa-cog text-[#f9a8d4]"></i><span>设置</span>
-                </button>
             </div>
         </div>
+        <a href="../" class="absolute top-5 left-5 z-30 flex items-center gap-2 text-sm text-white/80 hover:text-white bg-black/40 hover:bg-black/60 border border-white/15 px-4 py-2 rounded-full no-underline backdrop-blur-md transition">
+            <i class="fas fa-arrow-left text-xs"></i><span>返回主页</span>
+        </a>
         <div id="sakura-container" class="absolute inset-0 pointer-events-none z-20"></div>
     </div>
 
     <!-- GAME SCREEN -->
     <div id="game-screen" class="hidden fixed inset-0 z-40 flex flex-col bg-black">
         <div id="bg-layer" class="absolute inset-0 bg-cover bg-center transition-all duration-1000" 
-             style="background-image: url('galgame_assets/images/background/村子主街道-樱花大道.jpg')">
+             style="background-image: url('galgame_assets/images/background/村子主街道-樱花大道-白天.jpg')">
             <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70"></div>
         </div>
         

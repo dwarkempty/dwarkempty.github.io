@@ -130,3 +130,13 @@ body {
     width: 55%; height: 3px;
     background: linear-gradient(to right, #f9a8d4, transparent);
 }
+
+/* 标题页背景：无文字的原画场景，标题只由 HTML 呈现 */
+.title-backdrop {
+    position: absolute;
+    inset: -6%;
+    background: url('../galgame_assets/images/background/木屋外景-春日樱花-傍晚.jpg') center / cover no-repeat;
+    filter: brightness(.78) saturate(1.05);
+    transform: scale(1.02);
+    pointer-events: none;
+}

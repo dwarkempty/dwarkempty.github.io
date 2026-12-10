@@ -165,3 +165,46 @@ button,
     display: none;
   }
 }
+
+/* ============================================================
+   9) 中文排版：只做「阅读舒适度」这一层，不改变既有版式
+   ============================================================ */
+:root {
+  /* 中文标题避免行尾孤字，正文避免最后一行只剩一两个字 */
+  --dwk-cjk-tracking: 0.012em;
+}
+
+/* 标题断行更均衡，正文断行更「聪明」（渐进增强，不支持则忽略） */
+h1, h2, h3, .gal-title, .section-title {
+  text-wrap: balance;
+}
+
+p, li, .vn-text, .description {
+  text-wrap: pretty;
+}
+
+/* 中文标点挤压（Chrome 123+），让「，。」不再吃掉半个字宽 */
+body {
+  text-spacing-trim: space-all;
+  font-kerning: normal;
+}
+
+/* 个人资料页正文：稍松的行距 + 极轻的字距，长段落更好读 */
+.panel p,
+.panel li {
+  line-height: 1.9;
+  letter-spacing: var(--dwk-cjk-tracking);
+}
+
+/* 视觉小说正文：更大的行距，中文衬线阅读的基本盘 */
+.vn-text {
+  line-height: 2;
+  letter-spacing: 0.02em;
+  hanging-punctuation: allow-end;
+}
+
+/* 选中文字用品牌粉，替代系统蓝 */
+::selection {
+  background: rgb(249 168 212 / 38%);
+  color: #fff;
+}

@@ -148,12 +148,88 @@ body {
     background: linear-gradient(to right, #f9a8d4, transparent);
 }
 
-/* 标题页背景：无文字的原画场景，标题只由 HTML 呈现 */
+/* 标题页：无文字的场景底图 + 透明立绘，标题与按钮只由 HTML 呈现 */
 .title-backdrop {
     position: absolute;
-    inset: -6%;
+    inset: 0;
     background: url('../galgame_assets/images/background/木屋外景-春日樱花-傍晚.webp') center / cover no-repeat;
-    filter: brightness(.78) saturate(1.05);
-    transform: scale(1.02);
+    filter: brightness(.82) saturate(1.04);
     pointer-events: none;
+}
+
+/* 立绘：右侧贴底，桌面端完整显示，移动端退到背景层 */
+.title-hero {
+    position: absolute;
+    right: clamp(-8px, 1.4vw, 48px);
+    bottom: 0;
+    z-index: 2;
+    height: clamp(520px, 88vh, 1040px);
+    width: auto;
+    pointer-events: none;
+    filter: drop-shadow(-20px 6px 44px rgb(0 0 0 / 62%));
+    opacity: 0;
+    transform: translateY(20px);
+    animation: heroIn 900ms 200ms cubic-bezier(.2, .7, .2, 1) forwards;
+}
+
+@keyframes heroIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 压暗层：桌面端左重右轻，把烤字区域和文案区一起压住，立绘保持明亮 */
+.title-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(150% 120% at 46% 40%, rgb(9 7 14 / 30%) 0%, rgb(9 7 14 / 62%) 58%, rgb(9 7 14 / 88%) 100%),
+        linear-gradient(180deg, rgb(9 7 14 / 45%) 0%, rgb(9 7 14 / 20%) 45%, rgb(9 7 14 / 72%) 100%);
+}
+
+@media (min-width: 900px) {
+    #title-screen {
+        align-items: flex-start;
+        justify-content: center;
+        padding-left: clamp(28px, 7vw, 132px);
+    }
+
+    .title-content {
+        text-align: left;
+        max-width: 620px;
+    }
+
+    .title-content > p {
+        margin-bottom: 30px;
+    }
+
+    .title-menu {
+        align-items: stretch;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .title-scrim {
+        background:
+            linear-gradient(90deg, rgb(9 7 14 / 93%) 0%, rgb(9 7 14 / 90%) 30%, rgb(9 7 14 / 70%) 50%, rgb(9 7 14 / 30%) 68%, rgb(9 7 14 / 14%) 100%),
+            linear-gradient(180deg, rgb(9 7 14 / 40%) 0%, rgb(9 7 14 / 12%) 48%, rgb(9 7 14 / 66%) 100%);
+    }
+}
+
+@media (max-width: 899px) {
+    .title-hero {
+        height: 58vh;
+        right: -6vw;
+        opacity: 0;
+        z-index: 0;
+        animation: heroInSoft 900ms 200ms ease-out forwards;
+    }
+
+    @keyframes heroInSoft {
+        to { opacity: .28; }
+    }
+}
+
+@media (max-width: 700px) {
+    .title-hero { display: none; }
 }

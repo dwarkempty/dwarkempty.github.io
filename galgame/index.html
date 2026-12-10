@@ -27,14 +27,14 @@
     <!-- TITLE SCREEN -->
     <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden">
         <div class="title-backdrop" aria-hidden="true"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/80"></div>
-        <div class="absolute inset-0" style="background:radial-gradient(ellipse at 50% 42%, rgba(9,7,14,.42) 0%, rgba(9,7,14,.58) 55%, rgba(9,7,14,.86) 100%)"></div>
-        <div class="relative z-10 text-center px-6 max-w-3xl">
+        <div class="title-scrim" aria-hidden="true"></div>
+        <img class="title-hero" src="galgame_assets/images/character/和服-双手叉腰.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+        <div class="title-content relative z-10 text-center px-6 max-w-3xl">
             <div class="mb-5"><i class="fas fa-leaf text-5xl text-[#f9a8d4] mb-2 drop-shadow-[0_0_20px_#f9a8d4]"></i></div>
             <h1 class="title-font text-5xl md:text-7xl font-bold tracking-[4px] gal-title mb-2">与邻居的<br>乡间生活日记！</h1>
             <p class="text-base md:text-xl text-[#f9a8d4]/90 tracking-[2.5px] font-light mb-9">Countryside Diary with Sakura</p>
 
-            <div class="flex flex-col gap-3 items-center w-full max-w-[320px] mx-auto">
+            <div class="title-menu flex flex-col gap-3 items-center w-full max-w-[320px] mx-auto">
                 <button type="button" onclick="startNewGame(1)" class="menu-btn w-full flex items-center justify-center gap-4 bg-white/10 hover:bg-white/15 border border-white/30 hover:border-[#f9a8d4] px-9 py-4 rounded-2xl text-xl font-medium backdrop-blur-xl">
                     <i class="fas fa-play text-[#f9a8d4]"></i><span>开始第一章</span>
                 </button>

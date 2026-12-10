@@ -152,8 +152,8 @@ body {
 .title-backdrop {
     position: absolute;
     inset: 0;
-    background: url('../galgame_assets/images/background/木屋外景-春日樱花-傍晚.webp') center / cover no-repeat;
-    filter: brightness(.82) saturate(1.04);
+    background: url('../galgame_assets/images/background/木屋外景-春日樱花-白天.webp') center / cover no-repeat;
+    filter: brightness(.96) saturate(1.06);
     pointer-events: none;
 }
 
@@ -183,8 +183,8 @@ body {
     z-index: 1;
     pointer-events: none;
     background:
-        radial-gradient(150% 120% at 46% 40%, rgb(9 7 14 / 30%) 0%, rgb(9 7 14 / 62%) 58%, rgb(9 7 14 / 88%) 100%),
-        linear-gradient(180deg, rgb(9 7 14 / 45%) 0%, rgb(9 7 14 / 20%) 45%, rgb(9 7 14 / 72%) 100%);
+        radial-gradient(150% 120% at 46% 40%, rgb(38 26 36 / 42%) 0%, rgb(38 26 36 / 58%) 58%, rgb(38 26 36 / 82%) 100%),
+        linear-gradient(180deg, rgb(30 20 28 / 30%) 0%, rgb(30 20 28 / 12%) 45%, rgb(30 20 28 / 58%) 100%);
 }
 
 @media (min-width: 900px) {
@@ -211,8 +211,26 @@ body {
 
     .title-scrim {
         background:
-            linear-gradient(90deg, rgb(9 7 14 / 93%) 0%, rgb(9 7 14 / 90%) 30%, rgb(9 7 14 / 70%) 50%, rgb(9 7 14 / 30%) 68%, rgb(9 7 14 / 14%) 100%),
-            linear-gradient(180deg, rgb(9 7 14 / 40%) 0%, rgb(9 7 14 / 12%) 48%, rgb(9 7 14 / 66%) 100%);
+            linear-gradient(90deg, rgb(24 17 30 / 70%) 0%, rgb(24 17 30 / 60%) 24%, rgb(24 17 30 / 34%) 44%, rgb(24 17 30 / 10%) 64%, rgb(24 17 30 / 0%) 100%),
+            linear-gradient(180deg, rgb(18 12 22 / 18%) 0%, rgb(18 12 22 / 0%) 46%, rgb(18 12 22 / 26%) 100%);
+    }
+
+    /* 文案区再补一层柔和的椭圆暗角，让深色只集中在文字附近 */
+    .title-content::before {
+        position: absolute;
+        z-index: -1;
+        inset: -34px -70px -40px -64px;
+        border-radius: 40px;
+        background: radial-gradient(
+            118% 104% at 22% 48%,
+            rgb(20 14 26 / 62%) 0%,
+            rgb(20 14 26 / 40%) 44%,
+            rgb(20 14 26 / 12%) 70%,
+            transparent 82%
+        );
+        filter: blur(18px);
+        content: "";
+        pointer-events: none;
     }
 }
 

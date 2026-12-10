@@ -213,7 +213,7 @@
 body {
   background:
     linear-gradient(135deg, rgba(16, 12, 28, .9), rgba(40, 20, 48, .78)),
-    url("../../dwarkempty/images/profile-background.jpg") center / cover fixed,
+    url("../images/bg-blur.webp") center / cover fixed,
     #17141d;
   color: #f8f2f7;
 }

@@ -1,0 +1,8 @@
+/* 自托管字体：Noto Serif SC 700（子集，仅覆盖本站用到的字符） */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/noto-serif-sc-700.woff2") format("woff2");
+}

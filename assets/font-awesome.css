@@ -1,0 +1,30 @@
+/* Font Awesome 6.5.1 Solid - local subset, 27 icons used by this site. Original 253KB (css+font) -> ~4KB. */
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:block;src:url("fonts/fa-solid-subset.woff2") format("woff2")}
+.fas,.fa-solid{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:var(--fa-display,inline-block);font-family:"Font Awesome 6 Free";font-style:normal;font-variant:normal;font-weight:900;line-height:1;text-rendering:auto}
+.fa-arrow-left:before{content:"\f060"}
+.fa-bomb:before{content:"\f1e2"}
+.fa-book:before{content:"\f02d"}
+.fa-check-circle:before{content:"\f058"}
+.fa-chevron-down:before{content:"\f078"}
+.fa-cog:before{content:"\f013"}
+.fa-coins:before{content:"\f51e"}
+.fa-dice:before{content:"\f522"}
+.fa-forward:before{content:"\f04e"}
+.fa-gem:before{content:"\f3a5"}
+.fa-heart:before{content:"\f004"}
+.fa-images:before{content:"\f302"}
+.fa-leaf:before{content:"\f06c"}
+.fa-lock:before{content:"\f023"}
+.fa-music:before{content:"\f001"}
+.fa-pause:before{content:"\f04c"}
+.fa-play:before{content:"\f04b"}
+.fa-play-circle:before{content:"\f144"}
+.fa-recycle:before{content:"\f1b8"}
+.fa-redo:before{content:"\f01e"}
+.fa-save:before{content:"\f0c7"}
+.fa-sign-out-alt:before{content:"\f2f5"}
+.fa-star:before{content:"\f005"}
+.fa-sync-alt:before{content:"\f2f1"}
+.fa-terminal:before{content:"\f120"}
+.fa-times:before{content:"\f00d"}
+.fa-trash:before{content:"\f1f8"}

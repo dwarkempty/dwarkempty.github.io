@@ -1,8 +1,7 @@
 /* main.css - 所有视觉样式 */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&amp;family=Noto+Serif+SC:wght@700&amp;display=swap');
 
 body { 
-    font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif; 
+    font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; 
 }
 
 .title-font { 
@@ -135,7 +134,7 @@ body {
 .title-backdrop {
     position: absolute;
     inset: -6%;
-    background: url('../galgame_assets/images/background/木屋外景-春日樱花-傍晚.jpg') center / cover no-repeat;
+    background: url('../galgame_assets/images/background/木屋外景-春日樱花-傍晚.webp') center / cover no-repeat;
     filter: brightness(.78) saturate(1.05);
     transform: scale(1.02);
     pointer-events: none;

@@ -1,6 +1,21 @@
 // js/album.js - 图鉴系统
 let currentAlbumTab = 0; // 0=角色 1=武器 2=世界观
 
+// 世界观配图尚未入库时的占位图（避免出现浏览器裂图图标）
+const ALBUM_MISSING_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1764"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>' +
+  '<rect width="320" height="320" rx="28" fill="url(#g)"/>' +
+  '<text x="160" y="152" font-size="26" fill="#ddd6fe" text-anchor="middle" font-family="system-ui,sans-serif">世界观配图</text>' +
+  '<text x="160" y="196" font-size="20" fill="#a78bfa" text-anchor="middle" font-family="system-ui,sans-serif">待补</text>' +
+  '</svg>'
+);
+window.__albumImgFallback = function (img) {
+  img.onerror = null;
+  img.src = ALBUM_MISSING_IMG;
+  img.classList.add("album-img-missing");
+};
+
 function setAlbumTab(n) {
   currentAlbumTab = n;
   document.querySelectorAll('.album-tab').forEach((b, i) => b.classList.toggle('active', i === n));
@@ -84,7 +99,7 @@ function renderAlbum() {
       div.className = `relative bg-zinc-900 rounded-3xl p-4 cursor-pointer border-4 border-purple-500 hover:border-violet-400 transition-all`;
       div.innerHTML = `
         <div class="h-40 flex items-center justify-center bg-gradient-to-br from-purple-900 to-violet-900 rounded-2xl mb-4 overflow-hidden">
-          <img src="${item.image}" class="max-h-full max-w-full object-contain" loading="lazy">
+          <img src="${item.image}" class="max-h-full max-w-full object-contain" loading="lazy" onerror="window.__albumImgFallback(this)">
         </div>
         <div class="text-center">
           <div class="text-base font-bold text-purple-300">${item.name}</div>
@@ -111,7 +126,7 @@ function showWorldLore(id) {
         </div>
         
         <div class="p-8 flex-1 flex items-center justify-center bg-black/30">
-          <img src="${item.image}" class="max-h-[420px] max-w-full rounded-3xl shadow-2xl" loading="lazy">
+          <img src="${item.image}" class="max-h-[420px] max-w-full rounded-3xl shadow-2xl" loading="lazy" onerror="window.__albumImgFallback(this)">
         </div>
         
         <div class="px-8 py-6 border-t border-zinc-700 text-center">

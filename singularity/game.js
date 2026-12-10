@@ -1,0 +1,3025 @@
+/* ============================================================
+   奇点熔炉 · Singularity Forge
+   A single-file, dependency-free incremental game.
+   ============================================================ */
+(() => {
+  'use strict';
+
+  /* ───────────────────────── Data ───────────────────────── */
+
+  const SAVE_KEY = 'singularity-forge-save-v1';
+  const SAVE_VERSION = 2;
+  const PRESTIGE_REQ = 1e8;
+
+  const MULTIVERSE_COST = 1e12;
+  const MULTIVERSE_SING_REQ = 12;
+  const CULT_GROWTH = 1.15;
+  const TRIBULATION_REQ = 1e18;
+  const DAO_BONUS = 0.1;
+  const ATTUNE_BONUS = 1;
+
+  const COMBO_WINDOW = 1.6;
+  const MILESTONES = [10, 25, 50, 100, 200, 350, 500];
+  const GEN_GROWTH = 1.12;
+  const MAX_BUY = 500;
+
+  const NOVA_FIRST_DELAY = 75 * 1000;
+  const NOVA_COOLDOWN = 120 * 1000;
+  const NOVA_BASE_DURATION = 30;
+  const OFFLINE_CAP = 12 * 3600;
+
+  const GENERATORS = [
+    { id: 'dust',    name: '引力尘埃',   glyph: '✦', color: '#7dd3fc', baseCost: 8,       baseProd: 0.3,     desc: '从真空中筛出微尘，聚沙成塔。' },
+    { id: 'ring',    name: '磁约束环',   glyph: '◎', color: '#67e8f9', baseCost: 90,      baseProd: 3,       desc: '束缚等离子体，让能量开始自转。' },
+    { id: 'jet',     name: '等离子喷流', glyph: '≫', color: '#5eead4', baseCost: 1100,    baseProd: 26,      desc: '一束高温射流，持续灼烧虚空。' },
+    { id: 'cell',    name: '反物质电池', glyph: '⬢', color: '#86efac', baseCost: 13000,   baseProd: 220,     desc: '湮灭一克，点亮一座城市。' },
+    { id: 'star',    name: '恒星引擎',   glyph: '✷', color: '#fde68a', baseCost: 170000,  baseProd: 2100,    desc: '把整颗恒星装进引擎舱。' },
+    { id: 'hole',    name: '黑洞涡轮',   glyph: '◍', color: '#fca5a5', baseCost: 2.6e6,   baseProd: 24000,   desc: '借引力深渊的潮汐发电。' },
+    { id: 'lattice', name: '时间晶格',   glyph: '▦', color: '#c4b5fd', baseCost: 4.8e7,   baseProd: 280000,  desc: '在时间本身上刻下永恒回路。' },
+    { id: 'forge',   name: '维度熔炉',   glyph: '◈', color: '#f0abfc', baseCost: 9e8,     baseProd: 3.6e6,   desc: '将高维碎片锻造成能量。' },
+    { id: 'loom',    name: '因果律织机', glyph: '∞', color: '#93c5fd', baseCost: 2.1e10,  baseProd: 5.2e7,   desc: '编织因与果，让收益先于投入发生。' },
+    { id: 'seed',    name: '奇点之种',   glyph: '❂', color: '#fbbf24', baseCost: 4.8e11,  baseProd: 8.4e8,   desc: '一颗未诞生的宇宙，正在你掌中呼吸。' },
+  ];
+  const GEN_BY_ID = Object.fromEntries(GENERATORS.map((g) => [g.id, g]));
+
+  const UPGRADES = [
+    { id: 'click1',  name: '动能注入 I',  short: '点击 ×2',   desc: '点击能量 ×2', cost: 300,       kind: 'click', mult: 2,   icon: '✧', req: { type: 'clicks', value: 25 } },
+    { id: 'prod1',   name: '聚变过载 I',  short: '产量 ×2',   desc: '所有设施产量 ×2', cost: 800,       kind: 'prod',  mult: 2,   icon: '⚡', req: { type: 'total', value: 300 } },
+    { id: 'crit1',   name: '临界焦点',    short: '暴击 +12%', desc: '暴击率 +12%', cost: 3200,         kind: 'crit',  chance: 0.12, icon: '✦', req: { type: 'clicks', value: 80 } },
+    { id: 'prod2',   name: '聚变过载 II', short: '产量 ×2',   desc: '所有设施产量 ×2', cost: 12000,      kind: 'prod',  mult: 2,   icon: '⚡', req: { type: 'gen', id: 'jet', value: 1 } },
+    { id: 'combo1',  name: '连击引擎',    short: '连击强化',   desc: '连击上限 50 → 100，每层加成 +50%', cost: 15000, kind: 'util', icon: '⌁', req: { type: 'combo', value: 15 } },
+    { id: 'click2',  name: '动能注入 II', short: '点击 ×3',   desc: '点击能量 ×3', cost: 25000,        kind: 'click', mult: 3,   icon: '✧', req: { type: 'clicks', value: 250 } },
+    { id: 'auto1',   name: '自动注入',    short: '自动点击',   desc: '每秒自动点击 2 次', cost: 90000,   kind: 'auto',  rate: 2,   icon: '⟳', req: { type: 'gen', id: 'cell', value: 3 } },
+    { id: 'prod3',   name: '聚变过载 III', short: '产量 ×2',  desc: '所有设施产量 ×2', cost: 260000,     kind: 'prod',  mult: 2,   icon: '⚡', req: { type: 'gen', id: 'star', value: 1 } },
+    { id: 'crit2',   name: '奇点棱镜',    short: '暴击强化',   desc: '暴击率 +10%，暴击倍率 ×2.5', cost: 1.2e6, kind: 'crit', chance: 0.1, mult: 2.5, icon: '✹', req: { type: 'crits', value: 60 } },
+    { id: 'click3',  name: '动能注入 III', short: '点击 ×4',  desc: '点击能量 ×4', cost: 3.5e6,        kind: 'click', mult: 4,   icon: '✧', req: { type: 'clicks', value: 800 } },
+    { id: 'offline1', name: '停滞核心',   short: '离线 +20%',  desc: '离线收益效率 +20%', cost: 4e6,      kind: 'util',  icon: '◷', req: { type: 'total', value: 5e7 } },
+    { id: 'prod4',   name: '聚变过载 IV', short: '产量 ×2',   desc: '所有设施产量 ×2', cost: 9e6,        kind: 'prod',  mult: 2,   icon: '⚡', req: { type: 'total', value: 4e7 } },
+    { id: 'auto2',   name: '自动注入 II', short: '自动点击',   desc: '额外每秒自动点击 8 次', cost: 6e7,   kind: 'auto',  rate: 8,   icon: '⟳', req: { type: 'upgrade', id: 'auto1' } },
+    { id: 'nova1',   name: '超新星之种',  short: '超新星强化', desc: '超新星持续 +15 秒，倍率 +3', cost: 1.2e8, kind: 'util', icon: '✸', req: { type: 'novae', value: 1 } },
+    { id: 'prod5',   name: '聚变过载 V',  short: '产量 ×2.5', desc: '所有设施产量 ×2.5', cost: 3e8,       kind: 'prod',  mult: 2.5, icon: '⚡', req: { type: 'gen', id: 'hole', value: 1 } },
+    { id: 'offline2', name: '永动核心',   short: '离线 +30%',  desc: '离线收益效率 +30%', cost: 5e8,      kind: 'util',  icon: '◷', req: { type: 'upgrade', id: 'offline1' } },
+    { id: 'click4',  name: '动能注入 IV', short: '点击 ×6',   desc: '点击能量 ×6', cost: 8e8,          kind: 'click', mult: 6,   icon: '✧', req: { type: 'clicks', value: 2000 } },
+    { id: 'prod6',   name: '聚变过载 VI', short: '产量 ×2.5', desc: '所有设施产量 ×2.5', cost: 2.5e9,     kind: 'prod',  mult: 2.5, icon: '⚡', req: { type: 'gen', id: 'forge', value: 1 } },
+    { id: 'click5',  name: '动能注入 V',  short: '点击 ×8',   desc: '点击能量 ×8', cost: 2e10,         kind: 'click', mult: 8,   icon: '✧', req: { type: 'clicks', value: 5000 } },
+    { id: 'prod7',   name: '聚变过载 VII', short: '产量 ×3',  desc: '所有设施产量 ×3', cost: 8e10,        kind: 'prod',  mult: 3,   icon: '⚡', req: { type: 'total', value: 1e11 } },
+  ];
+  const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
+
+  const PROTOCOLS = [
+    {
+      id: 'p_prod', name: '奇点共鸣', glyph: '◈', max: 8, baseCost: 2, growth: 1.8,
+      fmt: (lvl) => `全局产量 +${lvl * 25}%`,
+    },
+    {
+      id: 'p_click', name: '相位之手', glyph: '✦', max: 8, baseCost: 3, growth: 1.85,
+      fmt: (lvl) => `点击能量 ×${2 ** lvl}`,
+    },
+    {
+      id: 'p_offline', name: '停滞核心', glyph: '◷', max: 4, baseCost: 4, growth: 2.2,
+      fmt: (lvl) => `离线效率 ${Math.min(100, 50 + lvl * 12.5)}%`,
+    },
+    {
+      id: 'p_nova', name: '超新星之种', glyph: '✸', max: 3, baseCost: 8, growth: 2.4,
+      fmt: (lvl) => `超新星倍率 +${lvl * 2}`,
+    },
+    {
+      id: 'p_keep', name: '遗物协议', glyph: '⌘', max: 1, baseCost: 20, growth: 1,
+      fmt: () => '坍缩后保留全部强化',
+    },
+  ];
+  const PROTOCOL_BY_ID = Object.fromEntries(PROTOCOLS.map((p) => [p.id, p]));
+
+  const ACHIEVEMENTS = [
+    { id: 'first_touch', name: '初次点火',  icon: '✦', desc: '点击核心 1 次', bonus: 0.02, target: 1, cur: (s) => s.stats.clicks },
+    { id: 'hundred',     name: '百次脉冲',  icon: '✧', desc: '点击核心 100 次', bonus: 0.03, target: 100, cur: (s) => s.stats.clicks },
+    { id: 'first_gen',   name: '第一台机器', icon: '◉', desc: '拥有任意设施', bonus: 0.02, target: 1, cur: (s) => Object.values(s.generators).reduce((a, b) => a + b, 0) },
+    { id: 'million',     name: '百万级',    icon: '☄', desc: '累计获得 1M 能量', bonus: 0.03, target: 1e6, cur: (s) => s.totalEnergy },
+    { id: 'armada',      name: '星海舰队',  icon: '✷', desc: '集齐所有设施', bonus: 0.05, target: 10, cur: (s) => GENERATORS.filter((g) => s.generators[g.id] > 0).length },
+    { id: 'crit100',     name: '暴击信徒',  icon: '✹', desc: '累计暴击 100 次', bonus: 0.04, target: 100, cur: (s) => s.stats.crits },
+    { id: 'combo50',     name: '连击织者',  icon: '∞', desc: '连击达到 50', bonus: 0.04, target: 50, cur: (s) => s.stats.maxCombo },
+    { id: 'first_collapse', name: '第一次坍缩', icon: '◈', desc: '完成一次奇点坍缩', bonus: 0.08, target: 1, cur: (s) => s.collapses },
+    { id: 'billion',     name: '十亿俱乐部', icon: '⬢', desc: '累计获得 1B 能量', bonus: 0.06, target: 1e9, cur: (s) => s.totalEnergy },
+    { id: 'nova3',       name: '超新星猎手', icon: '❂', desc: '引爆超新星 3 次', bonus: 0.05, target: 3, cur: (s) => s.stats.novae },
+  ];
+
+  const CULT_REALMS = [
+    { name: '凡人',   mult: 1,       req: 0,      desc: '灵台未启，仍以肉眼观天。' },
+    { name: '炼气',   mult: 4,       req: 100,    desc: '引气入体，第一次听见风的形状。' },
+    { name: '筑基',   mult: 15,      req: 2e3,    desc: '道基落成，灵气开始在经脉里定居。' },
+    { name: '金丹',   mult: 60,      req: 5e4,    desc: '一粒金丹吞入腹，我命由我不由天。' },
+    { name: '元婴',   mult: 250,     req: 1.5e6,  desc: '元婴出窍，看见自己站在时间之外。' },
+    { name: '化神',   mult: 1200,    req: 5e7,    desc: '神识铺开，山河只是一张薄纸。' },
+    { name: '炼虚',   mult: 6000,    req: 2e9,    desc: '把虚空炼成可以呼吸的材料。' },
+    { name: '合体',   mult: 30000,   req: 1e11,   desc: '人与道合，呼吸即是潮汐。' },
+    { name: '大乘',   mult: 180000,  req: 5e12,   desc: '只差一步，就能把天也翻过去。' },
+    { name: '渡劫',   mult: 1000000, req: 1e14,   desc: '九重雷云压顶，渡过即为天人。' },
+  ];
+
+  const VEINS = [
+    { id: 'wood',  name: '青木灵脉',   glyph: '木', color: '#7dffcf', baseCost: 10,     baseProd: 0.4,   desc: '扎根于灵台之下，缓慢而稳定地抽取地脉。' },
+    { id: 'fire',  name: '赤炎地脉',   glyph: '火', color: '#ffb86b', baseCost: 120,    baseProd: 4,     desc: '地火奔涌，把灵台烧成一口不熄的炉。' },
+    { id: 'water', name: '玄水灵脉',   glyph: '水', color: '#8fd8ff', baseCost: 1500,   baseProd: 32,    desc: '一泓玄水绕过经脉，洗净灵气的杂质。' },
+    { id: 'metal', name: '庚金剑脉',   glyph: '金', color: '#f4f1d0', baseCost: 18000,  baseProd: 280,   desc: '金气如剑，切开灵气与虚空之间的界限。' },
+    { id: 'thunder', name: '混沌雷脉', glyph: '雷', color: '#c6a8ff', baseCost: 220000, baseProd: 3000,  desc: '雷声从混沌深处滚来，带着开天的余响。' },
+    { id: 'dragon', name: '太虚龙脉',  glyph: '龙', color: '#ffe6a3', baseCost: 3.6e6,  baseProd: 42000, desc: '一条沉睡的龙脉翻身，整片天地的灵气都向东流。' },
+  ];
+  const VEIN_BY_ID = Object.fromEntries(VEINS.map((v) => [v.id, v]));
+  VEINS.forEach((v) => { v.growth = CULT_GROWTH; });
+
+  const TECHNIQUES = [
+    { id: 'breath', name: '吐纳诀',   glyph: '息', cost: 8,     kind: 'click', mult: 2,   reqRealm: 1, desc: '吐纳有律，点击灵气 ×2。' },
+    { id: 'veinArt', name: '引脉术',   glyph: '脉', cost: 20,    kind: 'prod',  mult: 2,   reqRealm: 2, desc: '灵脉产量 ×2。' },
+    { id: 'qiArt',   name: '一气化三清', glyph: '气', cost: 60,  kind: 'prod',  mult: 2.5, reqRealm: 3, desc: '灵脉产量 ×2.5。' },
+    { id: 'sword',   name: '御剑诀',   glyph: '剑', cost: 200,   kind: 'util',  sync: 0.01, reqRealm: 4, desc: '点击额外获得灵脉秒产的 1%。' },
+    { id: 'auto',    name: '周天运转', glyph: '周', cost: 600,   kind: 'auto',  rate: 3,   reqRealm: 5, desc: '每秒自动吐纳 3 次。' },
+    { id: 'crit',    name: '破境眼',   glyph: '眼', cost: 2000,  kind: 'crit',  chance: 0.15, reqRealm: 6, desc: '吐纳暴击率 +15%，暴击 ×8。' },
+    { id: 'daoArt',  name: '道韵真解', glyph: '道', cost: 8000,  kind: 'prod',  mult: 3,   reqRealm: 7, desc: '灵脉产量 ×3。' },
+    { id: 'unity',   name: '万法归一', glyph: '一', cost: 30000, kind: 'prod',  mult: 5,   reqRealm: 9, desc: '灵脉产量 ×5。' },
+  ];
+  const TECHNIQUE_BY_ID = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));
+
+  const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];
+
+  const DEFAULT_STATS = {
+    clicks: 0, crits: 0, maxCombo: 0, novae: 0, playTime: 0, autoEnergy: 0,
+    cultClicks: 0, cultCrits: 0,
+  };
+
+  /* ───────────────────────── Utilities ───────────────────────── */
+
+  const now = () => Date.now();
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  function trimZeros(str) {
+    return str.includes('.') ? str.replace(/0+$/, '').replace(/\.$/, '') : str;
+  }
+
+  function fmt(value) {
+    if (!Number.isFinite(value)) return '∞';
+    if (value < 0) return '-' + fmt(-value);
+    if (value < 1000) {
+      if (value === 0) return '0';
+      if (value < 10) return trimZeros(value.toFixed(2));
+      if (value < 100) return trimZeros(value.toFixed(1));
+      return Math.floor(value).toString();
+    }
+    let tier = Math.floor(Math.log10(value) / 3);
+    if (tier >= SUFFIXES.length) {
+      return value.toExponential(2).replace('e+', 'e');
+    }
+    let scaled = value / Math.pow(1000, tier);
+    let digits = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
+    if (Number(scaled.toFixed(digits)) >= 1000 && tier < SUFFIXES.length - 1) {
+      tier += 1;
+      scaled = value / Math.pow(1000, tier);
+      digits = 2;
+    }
+    return trimZeros(scaled.toFixed(digits)) + SUFFIXES[tier];
+  }
+
+  function fmtMult(value) {
+    if (!Number.isFinite(value)) return '∞';
+    if (value < 10) return value.toFixed(2);
+    if (value < 1000) return value.toFixed(1);
+    return fmt(value);
+  }
+
+  function exact(value) {
+    if (!Number.isFinite(value)) return '∞';
+    if (value < 1e21) return Math.floor(value).toLocaleString('zh-CN');
+    return value.toExponential(8);
+  }
+
+  function fmtClock(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function fmtDuration(seconds) {
+    const s = Math.max(0, Math.floor(seconds));
+    if (s < 60) return `${s} 秒`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m} 分 ${s % 60} 秒`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} 小时 ${m % 60} 分`;
+    return `${Math.floor(h / 24)} 天 ${h % 24} 小时`;
+  }
+
+  function setText(node, text) {
+    if (node && node.textContent !== text) node.textContent = text;
+  }
+
+  function safeNumber(value, fallback = 0) {
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  }
+
+  function milestoneCount(owned) {
+    let count = 0;
+    for (const m of MILESTONES) if (owned >= m) count += 1;
+    return count;
+  }
+
+  function nextMilestone(owned) {
+    for (const m of MILESTONES) if (owned < m) return m;
+    return null;
+  }
+
+  function geometricCost(generator, owned, count) {
+    if (count <= 0) return 0;
+    const growth = generator.growth || GEN_GROWTH;
+    const base = generator.baseCost * Math.pow(growth, owned);
+    return base * (Math.pow(growth, count) - 1) / (growth - 1);
+  }
+
+  function maxAffordable(generator, owned, energy) {
+    if (energy <= 0) return 0;
+    const growth = generator.growth || GEN_GROWTH;
+    const base = generator.baseCost * Math.pow(growth, owned);
+    const n = Math.floor(Math.log(1 + (energy * (growth - 1)) / base) / Math.log(growth));
+    return clamp(n, 0, MAX_BUY);
+  }
+
+  /* ───────────────────────── State ───────────────────────── */
+
+  function freshCultivation() {
+    return {
+      unlocked: false,
+      spirit: 0,
+      runSpirit: 0,
+      totalSpirit: 0,
+      realm: 0,
+      veins: Object.fromEntries(VEINS.map((v) => [v.id, 0])),
+      techniques: {},
+      buyMode: '1',
+      dao: 0,
+      tribulations: 0,
+      attuned: false,
+      bestRealm: 0,
+    };
+  }
+
+  function freshState() {
+    const t = now();
+    return {
+      v: SAVE_VERSION,
+      energy: 0,
+      runEnergy: 0,
+      totalEnergy: 0,
+      generators: Object.fromEntries(GENERATORS.map((g) => [g.id, 0])),
+      upgrades: {},
+      protocols: Object.fromEntries(PROTOCOLS.map((p) => [p.id, 0])),
+      achievements: {},
+      singularities: 0,
+      totalSingularities: 0,
+      collapses: 0,
+      layer: 'tech',
+      ascensions: 0,
+      multiverse: { completed: false, everCompleted: false, totalCompleted: 0 },
+      cultivation: freshCultivation(),
+      stats: { ...DEFAULT_STATS },
+      settings: { sound: true, particles: true, consolePass: '114514', rainbowMode: 'auto' },
+      buyMode: '1',
+      combo: 0,
+      comboTimer: 0,
+      novaReadyAt: t + NOVA_FIRST_DELAY,
+      novaBuffUntil: 0,
+      lastSave: t,
+      startedAt: t,
+      seenWelcome: false,
+    };
+  }
+
+  let state = freshState();
+  let pendingOffline = null;
+  let resetting = false;
+  let storageOK = true;
+
+  function normalizeState(raw) {
+    const s = freshState();
+    if (!raw || typeof raw !== 'object') return s;
+
+    for (const key of ['energy', 'runEnergy', 'totalEnergy', 'singularities', 'totalSingularities', 'collapses']) {
+      s[key] = safeNumber(raw[key], s[key]);
+    }
+    s.singularities = Math.floor(s.singularities);
+    s.totalSingularities = Math.floor(s.totalSingularities);
+    s.collapses = Math.floor(s.collapses);
+
+    if (raw.generators && typeof raw.generators === 'object') {
+      for (const g of GENERATORS) s.generators[g.id] = Math.floor(safeNumber(raw.generators[g.id], 0));
+    }
+    if (raw.upgrades && typeof raw.upgrades === 'object') {
+      for (const u of UPGRADES) if (raw.upgrades[u.id] === true) s.upgrades[u.id] = true;
+    }
+    if (raw.protocols && typeof raw.protocols === 'object') {
+      for (const p of PROTOCOLS) s.protocols[p.id] = clamp(Math.floor(safeNumber(raw.protocols[p.id], 0)), 0, p.max);
+    }
+    if (raw.achievements && typeof raw.achievements === 'object') {
+      for (const a of ACHIEVEMENTS) if (raw.achievements[a.id] === true) s.achievements[a.id] = true;
+    }
+    if (raw.stats && typeof raw.stats === 'object') {
+      for (const key of Object.keys(DEFAULT_STATS)) s.stats[key] = safeNumber(raw.stats[key], 0);
+      s.stats.maxCombo = Math.floor(s.stats.maxCombo);
+    }
+    if (raw.settings && typeof raw.settings === 'object') {
+      s.settings.sound = raw.settings.sound !== false;
+      s.settings.particles = raw.settings.particles !== false;
+      if (typeof raw.settings.consolePass === 'string' && raw.settings.consolePass.trim()) {
+        s.settings.consolePass = raw.settings.consolePass.trim().slice(0, 32);
+      }
+      if (['auto', 'on', 'off'].includes(raw.settings.rainbowMode)) s.settings.rainbowMode = raw.settings.rainbowMode;
+    }
+    if (['1', '10', 'max'].includes(raw.buyMode)) s.buyMode = raw.buyMode;
+
+    s.ascensions = Math.floor(safeNumber(raw.ascensions, 0));
+    if (raw.multiverse && typeof raw.multiverse === 'object') {
+      s.multiverse.completed = raw.multiverse.completed === true;
+      s.multiverse.everCompleted = raw.multiverse.everCompleted === true || s.multiverse.completed;
+      s.multiverse.totalCompleted = Math.floor(safeNumber(raw.multiverse.totalCompleted, 0));
+    }
+    if (raw.cultivation && typeof raw.cultivation === 'object') {
+      const c = raw.cultivation;
+      s.cultivation.unlocked = c.unlocked === true || s.ascensions > 0;
+      s.cultivation.spirit = safeNumber(c.spirit, 0);
+      s.cultivation.runSpirit = safeNumber(c.runSpirit, 0);
+      s.cultivation.totalSpirit = Math.max(s.cultivation.totalSpirit, safeNumber(c.totalSpirit, 0), s.cultivation.spirit);
+      s.cultivation.realm = clamp(Math.floor(safeNumber(c.realm, 0)), 0, CULT_REALMS.length - 1);
+      s.cultivation.bestRealm = clamp(Math.floor(safeNumber(c.bestRealm, s.cultivation.realm)), 0, CULT_REALMS.length - 1);
+      s.cultivation.dao = safeNumber(c.dao, 0);
+      s.cultivation.tribulations = Math.floor(safeNumber(c.tribulations, 0));
+      s.cultivation.attuned = c.attuned === true;
+      if (['1', '10', 'max'].includes(c.buyMode)) s.cultivation.buyMode = c.buyMode;
+      if (c.veins && typeof c.veins === 'object') {
+        for (const v of VEINS) s.cultivation.veins[v.id] = Math.floor(safeNumber(c.veins[v.id], 0));
+      }
+      if (c.techniques && typeof c.techniques === 'object') {
+        for (const t of TECHNIQUES) if (c.techniques[t.id] === true) s.cultivation.techniques[t.id] = true;
+      }
+    }
+    if (raw.layer === 'cultivation' && s.cultivation.unlocked) s.layer = 'cultivation';
+    if (s.cultivation.attuned) s.cultivation.unlocked = true;
+    if (Number.isFinite(Number(raw.novaReadyAt))) s.novaReadyAt = Number(raw.novaReadyAt);
+    if (Number.isFinite(Number(raw.lastSave))) s.lastSave = Number(raw.lastSave);
+    if (Number.isFinite(Number(raw.startedAt))) s.startedAt = Number(raw.startedAt);
+    s.seenWelcome = raw.seenWelcome === true;
+
+    s.totalEnergy = Math.max(s.totalEnergy, s.energy, s.runEnergy);
+    s.totalSingularities = Math.max(s.totalSingularities, s.singularities);
+    s.novaBuffUntil = 0;
+    return s;
+  }
+
+  /* ───────────────────────── Derived numbers ───────────────────────── */
+
+  function hasUpgrade(id) {
+    return state.upgrades[id] === true;
+  }
+
+  function achievementBonus() {
+    let bonus = 0;
+    for (const a of ACHIEVEMENTS) if (state.achievements[a.id]) bonus += a.bonus;
+    return bonus;
+  }
+
+  function novaActive() {
+    return state.novaBuffUntil > now();
+  }
+
+  function novaMultiplier() {
+    return 7 + (hasUpgrade('nova1') ? 3 : 0) + state.protocols.p_nova * 2;
+  }
+
+  function novaDuration() {
+    return NOVA_BASE_DURATION + (hasUpgrade('nova1') ? 15 : 0);
+  }
+
+  function autoRate() {
+    return (hasUpgrade('auto1') ? 2 : 0) + (hasUpgrade('auto2') ? 8 : 0);
+  }
+
+  function offlineEfficiency() {
+    return clamp(
+      0.5 + (hasUpgrade('offline1') ? 0.2 : 0) + (hasUpgrade('offline2') ? 0.3 : 0) + state.protocols.p_offline * 0.125,
+      0,
+      1
+    );
+  }
+
+  function productionMultiplier() {
+    let m = 1;
+    for (const u of UPGRADES) {
+      if (u.kind === 'prod' && hasUpgrade(u.id)) m *= u.mult;
+    }
+    m *= 1 + 0.2 * state.totalSingularities;
+    m *= 1 + 0.25 * state.protocols.p_prod;
+    m *= 1 + achievementBonus();
+    m *= ascensionMultiplier() * (1 + state.cultivation.dao * DAO_BONUS);
+    if (state.cultivation.attuned) m *= 1 + ATTUNE_BONUS;
+    if (novaActive()) m *= novaMultiplier();
+    return Number.isFinite(m) ? m : 1e308;
+  }
+
+  function genUnitEps(generator, owned, pm) {
+    return generator.baseProd * Math.pow(2, milestoneCount(owned)) * pm;
+  }
+
+  function genEpsTotal(pm = productionMultiplier()) {
+    let total = 0;
+    for (const g of GENERATORS) {
+      const count = state.generators[g.id] || 0;
+      if (count > 0) total += count * genUnitEps(g, count, pm);
+    }
+    return Number.isFinite(total) ? total : 1e308;
+  }
+
+  function clickMultiplier() {
+    let m = 1;
+    for (const u of UPGRADES) if (u.kind === 'click' && hasUpgrade(u.id)) m *= u.mult;
+    return m;
+  }
+
+  function clickPower(pm = productionMultiplier()) {
+    const base = clickMultiplier() * Math.pow(2, state.protocols.p_click);
+    const sync = genEpsTotal(pm) * 0.004 * (1 + 0.5 * state.protocols.p_click);
+    const power = base + sync;
+    return Number.isFinite(power) ? power : 1e308;
+  }
+
+  function critChance() {
+    let chance = 0.05;
+    if (hasUpgrade('crit1')) chance += UPGRADE_BY_ID.crit1.chance;
+    if (hasUpgrade('crit2')) chance += UPGRADE_BY_ID.crit2.chance;
+    return clamp(chance, 0, 0.75);
+  }
+
+  function critMultiplier() {
+    return 8 * (hasUpgrade('crit2') ? UPGRADE_BY_ID.crit2.mult : 1);
+  }
+
+  function comboCap() {
+    return hasUpgrade('combo1') ? 100 : 50;
+  }
+
+  function comboStep() {
+    return hasUpgrade('combo1') ? 0.03 : 0.02;
+  }
+
+  function comboMultiplier() {
+    return 1 + Math.min(state.combo, comboCap()) * comboStep();
+  }
+
+  function totalEps() {
+    const pm = productionMultiplier();
+    return genEpsTotal(pm) + autoRate() * clickPower(pm);
+  }
+
+  function prestigeGain() {
+    if (state.runEnergy < PRESTIGE_REQ) return 0;
+    return Math.floor(4 * Math.pow(state.runEnergy / PRESTIGE_REQ, 0.42));
+  }
+
+  function isGeneratorUnlocked(index) {
+    if (index === 0) return true;
+    if ((state.generators[GENERATORS[index - 1].id] || 0) > 0) return true;
+    return state.totalEnergy >= GENERATORS[index].baseCost * 0.4;
+  }
+
+  /* B 层：玄幻 */
+
+  function ascensionMultiplier() {
+    return 1 + state.ascensions * 0.5;
+  }
+
+  function hasTechnique(id) {
+    return state.cultivation.techniques[id] === true;
+  }
+
+  function realmData() {
+    return CULT_REALMS[clamp(state.cultivation.realm, 0, CULT_REALMS.length - 1)];
+  }
+
+  function cultRealmMultiplier() {
+    return realmData().mult;
+  }
+
+  function techniqueMultiplier(kind) {
+    let m = 1;
+    for (const t of TECHNIQUES) {
+      if (t.kind === kind && hasTechnique(t.id)) m *= t.mult || 1;
+    }
+    return m;
+  }
+
+  function cultProductionMultiplier() {
+    let m = cultRealmMultiplier();
+    m *= techniqueMultiplier('prod');
+    m *= 1 + state.cultivation.dao * DAO_BONUS;
+    m *= ascensionMultiplier();
+    if (state.cultivation.attuned) m *= 1 + ATTUNE_BONUS;
+    return Number.isFinite(m) ? m : 1e308;
+  }
+
+  function veinUnitEps(vein, owned, pm) {
+    return vein.baseProd * Math.pow(2, milestoneCount(owned)) * pm;
+  }
+
+  function veinEpsTotal(pm = cultProductionMultiplier()) {
+    let total = 0;
+    for (const v of VEINS) {
+      const count = state.cultivation.veins[v.id] || 0;
+      if (count > 0) total += count * veinUnitEps(v, count, pm);
+    }
+    return Number.isFinite(total) ? total : 1e308;
+  }
+
+  function spiritClickPower(pm = cultProductionMultiplier()) {
+    const base = (1 + state.cultivation.realm * 0.5) * techniqueMultiplier('click');
+    const sync = veinEpsTotal(pm) * (hasTechnique('sword') ? 0.014 : 0.004);
+    const power = (base + sync) * (1 + state.cultivation.dao * 0.05);
+    return Number.isFinite(power) ? power : 1e308;
+  }
+
+  function cultCritChance() {
+    return clamp(0.05 + (hasTechnique('crit') ? 0.15 : 0), 0, 0.75);
+  }
+
+  const CULT_COMBO_WINDOW = 1800;
+  const CULT_COMBO_CAP = 30;
+  function cultComboMultiplier() {
+    return 1 + clamp(state.cultivation.combo || 0, 0, CULT_COMBO_CAP) * 0.025;
+  }
+
+  function cultAutoRate() {
+    return hasTechnique('auto') ? 3 : 0;
+  }
+
+  function cultTotalEps() {
+    const pm = cultProductionMultiplier();
+    return veinEpsTotal(pm) + cultAutoRate() * spiritClickPower(pm);
+  }
+
+  function activeTotalEps() {
+    return state.layer === 'cultivation' ? cultTotalEps() : totalEps();
+  }
+
+  function multiverseRequirementMet() {
+    return state.totalSingularities >= MULTIVERSE_SING_REQ;
+  }
+
+  function multiverseAvailable() {
+    return !state.multiverse.completed;
+  }
+
+  function canTribulate() {
+    return state.cultivation.realm === CULT_REALMS.length - 1 && state.cultivation.runSpirit >= TRIBULATION_REQ;
+  }
+
+  function tribulationGain() {
+    if (!canTribulate()) return 0;
+    return Math.max(1, 1 + Math.floor(Math.log10(state.cultivation.runSpirit / TRIBULATION_REQ)));
+  }
+
+  function canAttune() {
+    return state.multiverse.everCompleted && state.cultivation.tribulations > 0 && !state.cultivation.attuned;
+  }
+
+  /* ───────────────────────── DOM ───────────────────────── */
+
+  const el = {};
+  const refs = {
+    gens: [], upgrades: {}, protocols: {}, achievements: {},
+    veins: [], techniques: {}, realms: [],
+  };
+
+  function cacheDom() {
+    const ids = [
+      'app', 'soundBtn', 'helpBtn', 'saveIndicator', 'saveText', 'topSingularity', 'topMultiplier', 'topLabelSing',
+      'genList', 'genEps', 'forge', 'energyValue', 'epsValue', 'clickValue', 'corePlus',
+      'rateMultiplier',
+      'reactorWrap', 'reactor', 'coreBtn', 'floatLayer', 'comboChip', 'comboCount',
+      'comboMult', 'comboFill', 'novaBtn', 'novaStatus', 'buffRow', 'critHint',
+      'eventLog', 'eventText', 'upgradeList', 'ownedWrap', 'ownedToggle', 'ownedList',
+      'ownedCount', 'tabBtnUpgrades', 'tabBtnPrestige', 'tabBtnAch', 'tabBtnEnd', 'tabInk',
+      'tabUpgrades', 'tabPrestige', 'tabAch', 'tabEnd', 'collapseFill', 'runEnergy',
+      'collapseBtn', 'prestigeForecast', 'protocolList', 'achCount', 'achTotal',
+      'achBonus', 'achList', 'toasts', 'welcomeDialog', 'offlineDialog', 'collapseDialog',
+      'helpDialog', 'resetDialog', 'startBtn', 'offlineAmount', 'offlineMeta',
+      'previewRun', 'previewGain', 'previewMult', 'confirmCollapse', 'confirmReset',
+      'resetBtn', 'collapseOverlay', 'coGain', 'srStatus', 'brandHome', 'fxCanvas', 'starfield',
+      'aurora', 'consoleBtn', 'consoleDialog', 'consoleLock', 'consoleUnlocked', 'consoleLoginForm',
+      'consolePass', 'consoleError', 'consoleLockBtn', 'consoleOutput', 'consoleForm', 'consoleInput',
+      'layerRibbon', 'layerNow', 'layerNote', 'layerTechBtn', 'layerCultBtn',
+      'techGame', 'cultGame', 'veinList', 'veinEps', 'cultForge', 'spiritValue', 'spiritEpsValue',
+      'spiritClickValue', 'realmMultiplier', 'cultCorePlus', 'cultBuffRow', 'cultFxCanvas',
+      'cultReactorWrap', 'cultReactor', 'cultCoreBtn', 'cultFloatLayer', 'realmChip', 'realmName',
+      'realmProgress', 'realmBtn', 'realmBtnTitle', 'realmBtnSub', 'cultHint', 'cultEventLog',
+      'cultEventText', 'cultTabBtnTech', 'cultTabBtnRealms', 'cultTabBtnAscend', 'cultTabInk',
+      'cultTabTech', 'cultTabRealms', 'cultTabAscend', 'techniqueList', 'realmList', 'daoValue',
+      'daoBonus', 'tribulationCount', 'ascensionCount', 'tribulationBadge', 'tribulationBtn',
+      'tribulationHint', 'tribulationDialog', 'tribulationRun', 'tribulationGain', 'tribulationLayer',
+      'confirmTribulation', 'attuneBadge', 'attuneBtn', 'attuneHint', 'attuneDialog', 'confirmAttune',
+      'multiverseCard', 'multiverseEnergy', 'multiverseSing', 'multiverseFill', 'multiverseBtn',
+      'multiverseHint', 'ascendCard', 'ascendBtn', 'ascendDialog', 'ascendFrom', 'ascendBonus',
+      'ascendUnlock', 'confirmAscend', 'ascendOverlay',
+    ];
+    for (const id of ids) el[id] = document.getElementById(id);
+  }
+
+  function buildGenerators() {
+    el.genList.innerHTML = `<div class="gen-list">${GENERATORS.map((g, i) => `
+      <button type="button" class="gen-card" data-gen="${g.id}" style="--accent:${g.color}">
+        <span class="gen-icon" aria-hidden="true">${g.glyph}</span>
+        <span class="gen-body">
+          <span class="gen-top">
+            <span class="gen-name">${g.name}</span>
+            <span class="gen-owned">×0</span>
+          </span>
+          <span class="gen-desc">${g.desc}</span>
+          <span class="gen-meta">
+            <span class="gen-out">+0 / 秒</span>
+            <span class="gen-share">0%</span>
+            <span class="gen-next">—</span>
+          </span>
+          <span class="gen-bar"><i></i></span>
+        </span>
+        <span class="gen-buy">
+          <span class="gen-cost">—</span>
+          <span class="gen-buylabel">购买</span>
+        </span>
+      </button>`).join('')}</div>`;
+
+    refs.gens = GENERATORS.map((g) => {
+      const card = el.genList.querySelector(`[data-gen="${g.id}"]`);
+      return {
+        card,
+        owned: card.querySelector('.gen-owned'),
+        out: card.querySelector('.gen-out'),
+        share: card.querySelector('.gen-share'),
+        next: card.querySelector('.gen-next'),
+        bar: card.querySelector('.gen-bar i'),
+        cost: card.querySelector('.gen-cost'),
+        label: card.querySelector('.gen-buylabel'),
+      };
+    });
+  }
+
+  function buildUpgrades() {
+    el.upgradeList.innerHTML = UPGRADES.map((u) => `
+      <button type="button" class="up-card" data-up="${u.id}" data-kind="${u.kind}" title="${u.desc}">
+        <span class="up-ico" aria-hidden="true">${u.icon}</span>
+        <span class="up-body">
+          <span class="up-name">${u.name}<span class="up-mult">${u.short}</span></span>
+          <span class="up-desc">${u.desc}</span>
+        </span>
+        <span class="up-cost" data-cost="${u.id}">${fmt(u.cost)}</span>
+      </button>`).join('');
+
+    refs.upgrades = {};
+    for (const u of UPGRADES) {
+      const card = el.upgradeList.querySelector(`[data-up="${u.id}"]`);
+      refs.upgrades[u.id] = { card, cost: card.querySelector('.up-cost') };
+    }
+  }
+
+  function buildProtocols() {
+    el.protocolList.innerHTML = PROTOCOLS.map((p) => `
+      <button type="button" class="protocol-card" data-protocol="${p.id}">
+        <span class="protocol-ico" aria-hidden="true">${p.glyph}</span>
+        <span class="protocol-body">
+          <span class="protocol-name">${p.name}<span class="protocol-lvl">0 / ${p.max}</span></span>
+          <span class="protocol-effect">${p.fmt(0)}</span>
+        </span>
+        <span class="protocol-cost">${p.baseCost}</span>
+      </button>`).join('');
+
+    refs.protocols = {};
+    for (const p of PROTOCOLS) {
+      const card = el.protocolList.querySelector(`[data-protocol="${p.id}"]`);
+      refs.protocols[p.id] = {
+        card,
+        lvl: card.querySelector('.protocol-lvl'),
+        effect: card.querySelector('.protocol-effect'),
+        cost: card.querySelector('.protocol-cost'),
+      };
+    }
+  }
+
+  function buildAchievements() {
+    el.achList.innerHTML = ACHIEVEMENTS.map((a) => `
+      <article class="ach-card" data-ach="${a.id}">
+        <span class="ach-ico" aria-hidden="true">${a.icon}</span>
+        <span class="ach-body">
+          <span class="ach-name">${a.name}<span>+${Math.round(a.bonus * 100)}%</span></span>
+          <span class="ach-desc">${a.desc}</span>
+          <span class="ach-progress"><i></i></span>
+        </span>
+        <span class="ach-state">0 / ${fmt(a.target)}</span>
+      </article>`).join('');
+
+    refs.achievements = {};
+    for (const a of ACHIEVEMENTS) {
+      const card = el.achList.querySelector(`[data-ach="${a.id}"]`);
+      refs.achievements[a.id] = {
+        card,
+        bar: card.querySelector('.ach-progress i'),
+        state: card.querySelector('.ach-state'),
+      };
+    }
+    el.achTotal.textContent = String(ACHIEVEMENTS.length);
+  }
+
+  function buildVeins() {
+    el.veinList.innerHTML = `<div class="gen-list">${VEINS.map((v) => `
+      <button type="button" class="gen-card vein-card" data-vein="${v.id}" style="--accent:${v.color}">
+        <span class="gen-icon" aria-hidden="true">${v.glyph}</span>
+        <span class="gen-body">
+          <span class="gen-top">
+            <span class="gen-name">${v.name}</span>
+            <span class="gen-owned">×0</span>
+          </span>
+          <span class="gen-desc">${v.desc}</span>
+          <span class="gen-meta">
+            <span class="gen-out">+0 / 秒</span>
+            <span class="gen-share">0%</span>
+            <span class="gen-next">—</span>
+          </span>
+          <span class="gen-bar"><i></i></span>
+        </span>
+        <span class="gen-buy">
+          <span class="gen-cost">—</span>
+          <span class="gen-buylabel">购买</span>
+        </span>
+      </button>`).join('')}</div>`;
+
+    refs.veins = VEINS.map((v) => {
+      const card = el.veinList.querySelector(`[data-vein="${v.id}"]`);
+      return {
+        card,
+        owned: card.querySelector('.gen-owned'),
+        out: card.querySelector('.gen-out'),
+        share: card.querySelector('.gen-share'),
+        next: card.querySelector('.gen-next'),
+        bar: card.querySelector('.gen-bar i'),
+        cost: card.querySelector('.gen-cost'),
+        label: card.querySelector('.gen-buylabel'),
+      };
+    });
+  }
+
+  function buildTechniques() {
+    el.techniqueList.innerHTML = TECHNIQUES.map((t) => `
+      <button type="button" class="up-card technique-card" data-tech="${t.id}" title="${t.desc}">
+        <span class="up-ico" aria-hidden="true">${t.glyph}</span>
+        <span class="up-body">
+          <span class="up-name">${t.name}<span class="up-mult">${CULT_REALMS[t.reqRealm].name}</span></span>
+          <span class="up-desc">${t.desc}</span>
+        </span>
+        <span class="up-cost">${fmt(t.cost)}</span>
+      </button>`).join('');
+
+    refs.techniques = {};
+    for (const t of TECHNIQUES) {
+      const card = el.techniqueList.querySelector(`[data-tech="${t.id}"]`);
+      refs.techniques[t.id] = { card, cost: card.querySelector('.up-cost') };
+    }
+  }
+
+  function buildRealms() {
+    el.realmList.innerHTML = CULT_REALMS.map((r, i) => `
+      <article class="realm-row" data-realm="${i}">
+        <span class="realm-index">${String(i).padStart(2, '0')}</span>
+        <span class="realm-info">
+          <span class="realm-title">${r.name}<b>×${fmtMult(r.mult)}</b></span>
+          <span class="realm-desc">${r.desc}</span>
+          <span class="realm-req">${i === 0 ? '起点' : `突破需 ${fmt(r.req)} 灵气`}</span>
+        </span>
+        <span class="realm-state">未至</span>
+      </article>`).join('');
+
+    refs.realms = CULT_REALMS.map((r, i) => {
+      const card = el.realmList.querySelector(`[data-realm="${i}"]`);
+      return { card, state: card.querySelector('.realm-state') };
+    });
+  }
+
+  /* ───────────────────────── Audio ───────────────────────── */
+
+  const Sound = {
+    ctx: null,
+    master: null,
+    noiseBuffer: null,
+    enabled: true,
+    lastClick: 0,
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.55;
+        this.master.connect(this.ctx.destination);
+        const length = Math.floor(this.ctx.sampleRate * 0.25);
+        this.noiseBuffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+        const data = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+      } catch (e) {
+        this.ctx = null;
+      }
+    },
+
+    active() {
+      return this.enabled && this.ctx && this.ctx.state === 'running';
+    },
+
+    tone(freq, duration, type = 'sine', volume = 0.05, slideTo = null, delay = 0) {
+      if (!this.active()) return;
+      const t0 = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + duration);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(volume, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.03);
+    },
+
+    noise(duration = 0.12, volume = 0.04, frequency = 1200) {
+      if (!this.active() || !this.noiseBuffer) return;
+      const t0 = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = frequency;
+      filter.Q.value = 0.8;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(volume, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      src.start(t0);
+      src.stop(t0 + duration);
+    },
+
+    click() {
+      const stamp = performance.now();
+      if (stamp - this.lastClick < 32) return;
+      this.lastClick = stamp;
+      const pitch = 210 + Math.min(state.combo, 60) * 9;
+      this.tone(pitch, 0.065, 'triangle', 0.035, pitch * 1.5);
+      this.tone(pitch * 2, 0.045, 'sine', 0.018, pitch * 2.4);
+    },
+
+    crit() {
+      this.tone(72, 0.22, 'sawtooth', 0.05, 48);
+      this.tone(660, 0.18, 'triangle', 0.045, 1320);
+      this.noise(0.16, 0.05, 2200);
+    },
+
+    buy() {
+      this.tone(360, 0.08, 'triangle', 0.04, 520);
+      this.tone(720, 0.1, 'sine', 0.025, 880, 0.05);
+    },
+
+    unlock() {
+      this.tone(523.25, 0.12, 'triangle', 0.04);
+      this.tone(659.25, 0.12, 'triangle', 0.04, null, 0.07);
+      this.tone(783.99, 0.22, 'sine', 0.04, null, 0.14);
+    },
+
+    milestone() {
+      this.tone(392, 0.1, 'triangle', 0.04);
+      this.tone(587.33, 0.14, 'sine', 0.04, null, 0.07);
+      this.tone(880, 0.24, 'sine', 0.035, null, 0.14);
+    },
+
+    nova() {
+      this.tone(90, 0.7, 'sawtooth', 0.05, 640);
+      this.tone(440, 0.5, 'triangle', 0.04, null, 0.08);
+      this.tone(880, 0.7, 'sine', 0.035, null, 0.16);
+      this.noise(0.5, 0.05, 900);
+    },
+
+    prestige() {
+      this.tone(60, 1.1, 'sawtooth', 0.055, 220);
+      this.tone(220, 1.2, 'sine', 0.04, 880, 0.12);
+      this.tone(523.25, 0.8, 'triangle', 0.03, null, 0.35);
+      this.tone(783.99, 0.9, 'sine', 0.025, null, 0.48);
+      this.noise(0.8, 0.035, 600);
+    },
+
+    error() {
+      this.tone(130, 0.1, 'square', 0.025);
+    },
+  };
+
+  /* ───────────────────────── Visual FX ───────────────────────── */
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const FX = {
+    canvas: null,
+    ctx: null,
+    w: 0,
+    h: 0,
+    dpr: 1,
+    particles: [],
+    last: 0,
+    idleAcc: 0,
+    enabled: true,
+
+    observer: null,
+
+    init(canvas) {
+      if (this.observer) this.observer.disconnect();
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.particles.length = 0;
+      this.resize();
+      if (typeof ResizeObserver !== 'undefined') {
+        this.observer = new ResizeObserver(() => this.resize());
+        this.observer.observe(canvas.parentElement);
+      } else {
+        window.addEventListener('resize', () => this.resize());
+      }
+    },
+
+    resize() {
+      const parent = this.canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = Math.max(1, rect.width);
+      this.h = Math.max(1, rect.height);
+      this.canvas.width = Math.round(this.w * this.dpr);
+      this.canvas.height = Math.round(this.h * this.dpr);
+      this.canvas.style.width = `${this.w}px`;
+      this.canvas.style.height = `${this.h}px`;
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    },
+
+    spawn(x, y, count, options = {}) {
+      if (!this.ctx || !state.settings.particles) return;
+      const defaultPalette = state.layer === 'cultivation'
+        ? ['#7dffcf', '#ffe6a3', '#ffb86b']
+        : ['#5ee7ff', '#bff8ff', '#a78bfa'];
+      const palette = options.colors || defaultPalette;
+      const speed = options.speed || 150;
+      const life = options.life || 0.8;
+      const size = options.size || 2.4;
+      const gravity = options.gravity != null ? options.gravity : 40;
+      const total = reducedMotion ? Math.ceil(count * 0.35) : count;
+      for (let i = 0; i < total; i += 1) {
+        if (this.particles.length > 520) break;
+        const angle = Math.random() * Math.PI * 2;
+        const force = speed * (0.25 + Math.random() * 0.9);
+        const lifespan = life * (0.55 + Math.random() * 0.7);
+        this.particles.push({
+          x, y,
+          vx: Math.cos(angle) * force,
+          vy: Math.sin(angle) * force,
+          life: lifespan,
+          maxLife: lifespan,
+          size: size * (0.5 + Math.random()),
+          color: palette[Math.floor(Math.random() * palette.length)],
+          gravity,
+          drag: 0.965,
+        });
+      }
+    },
+
+    burstCenter(count, options = {}) {
+      this.spawn(this.w / 2, this.h / 2, count, options);
+    },
+
+    update(dt) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      ctx.clearRect(0, 0, this.w, this.h);
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = this.particles.length - 1; i >= 0; i -= 1) {
+        const p = this.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.vx *= Math.pow(p.drag, dt * 60);
+        p.vy = p.vy * Math.pow(p.drag, dt * 60) + p.gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.4, p.size * (0.4 + alpha * 0.6)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      ctx.globalCompositeOperation = 'source-over';
+    },
+
+    ambient(dt) {
+      if (reducedMotion || !state.settings.particles) return;
+      this.idleAcc += dt;
+      if (this.idleAcc < 0.7) return;
+      this.idleAcc = 0;
+      if (this.particles.length > 46) return;
+      const angle = Math.random() * Math.PI * 2;
+      const radius = this.w * 0.17 * Math.random();
+      const x = this.w / 2 + Math.cos(angle) * radius;
+      const y = this.h / 2 + Math.sin(angle) * radius;
+      const colors = state.layer === 'cultivation'
+        ? (Math.random() > 0.7 ? ['#fff3c4'] : ['#7dffcf', '#ffe6a3'])
+        : (Math.random() > 0.7 ? ['#ffd166'] : ['#7defff', '#a78bfa']);
+      this.spawn(x, y, 1, {
+        colors,
+        speed: 24,
+        life: 1.4,
+        size: 1.7,
+        gravity: -18,
+      });
+    },
+  };
+
+  const Starfield = {
+    canvas: null,
+    ctx: null,
+    stars: [],
+    w: 0,
+    h: 0,
+    dpr: 1,
+    last: 0,
+
+    init(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+    },
+
+    resize() {
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = window.innerWidth;
+      this.h = window.innerHeight;
+      this.canvas.width = Math.round(this.w * this.dpr);
+      this.canvas.height = Math.round(this.h * this.dpr);
+      this.canvas.style.width = `${this.w}px`;
+      this.canvas.style.height = `${this.h}px`;
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      const count = Math.min(150, Math.round((this.w * this.h) / 14000));
+      this.stars = Array.from({ length: count }, () => ({
+        x: Math.random() * this.w,
+        y: Math.random() * this.h,
+        r: Math.random() * 1.3 + 0.25,
+        speed: Math.random() * 2.4 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        hue: Math.random() > 0.82 ? (Math.random() > 0.5 ? '#9fd8ff' : '#cbb8ff') : '#dcecff',
+        depth: Math.random() * 0.7 + 0.3,
+      }));
+      this.draw(0, true);
+    },
+
+    draw(time, staticFrame = false) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      ctx.clearRect(0, 0, this.w, this.h);
+      for (const star of this.stars) {
+        const twinkle = staticFrame ? 0.7 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 0.0012 * star.speed + star.phase));
+        ctx.globalAlpha = twinkle * star.depth * 0.8;
+        ctx.fillStyle = star.hue;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    },
+
+    update(dt, time) {
+      if (reducedMotion) return;
+      for (const star of this.stars) {
+        star.y += star.speed * dt;
+        if (star.y > this.h + 2) {
+          star.y = -2;
+          star.x = Math.random() * this.w;
+        }
+      }
+      this.draw(time);
+    },
+  };
+
+  /* ───────────────────────── Gameplay ───────────────────────── */
+
+  function addEnergy(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) return 0;
+    state.energy += amount;
+    state.runEnergy += amount;
+    state.totalEnergy += amount;
+    if (state.energy > 1e308) state.energy = 1e308;
+    if (state.runEnergy > 1e308) state.runEnergy = 1e308;
+    if (state.totalEnergy > 1e308) state.totalEnergy = 1e308;
+    return amount;
+  }
+
+  function addSpirit(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) return 0;
+    const c = state.cultivation;
+    c.spirit += amount;
+    c.runSpirit += amount;
+    c.totalSpirit += amount;
+    if (c.spirit > 1e308) c.spirit = 1e308;
+    if (c.runSpirit > 1e308) c.runSpirit = 1e308;
+    if (c.totalSpirit > 1e308) c.totalSpirit = 1e308;
+    return amount;
+  }
+
+  let lastFloatPrune = 0;
+  let shakeTimer = 0;
+
+  function spawnFloat(x, y, text, kind = '', target = el.floatLayer) {
+    const layer = target || el.floatLayer;
+    const node = document.createElement('span');
+    node.className = `float-num ${kind}`.trim();
+    node.textContent = text;
+    node.style.left = `${x}px`;
+    node.style.top = `${y}px`;
+    layer.appendChild(node);
+    const stamp = performance.now();
+    if (stamp - lastFloatPrune > 5000 || layer.childElementCount > 36) {
+      lastFloatPrune = stamp;
+      while (layer.childElementCount > 26) layer.firstElementChild.remove();
+    }
+    window.setTimeout(() => node.remove(), 1000);
+  }
+
+  function spawnRipple(x, y, crit, target = el.floatLayer) {
+    const layer = target || el.floatLayer;
+    const node = document.createElement('span');
+    node.className = `click-ripple${crit ? ' crit' : ''}`;
+    node.style.left = `${x}px`;
+    node.style.top = `${y}px`;
+    layer.appendChild(node);
+    window.setTimeout(() => node.remove(), 700);
+  }
+
+  function shake() {
+    if (reducedMotion) return;
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+    window.clearTimeout(shakeTimer);
+    shakeTimer = window.setTimeout(() => document.body.classList.remove('shake'), 320);
+  }
+
+  function flashCoreCrit() {
+    if (reducedMotion) return;
+    el.coreBtn.classList.remove('crit-flash');
+    el.reactor.classList.remove('crit');
+    void el.coreBtn.offsetWidth;
+    el.coreBtn.classList.add('crit-flash');
+    el.reactor.classList.add('crit');
+    window.setTimeout(() => {
+      el.coreBtn.classList.remove('crit-flash');
+      el.reactor.classList.remove('crit');
+    }, 380);
+  }
+
+  function flashCultCrit() {
+    if (reducedMotion || !el.cultCoreBtn) return;
+    el.cultCoreBtn.classList.remove('crit-flash');
+    el.cultReactor.classList.remove('crit');
+    void el.cultCoreBtn.offsetWidth;
+    el.cultCoreBtn.classList.add('crit-flash');
+    el.cultReactor.classList.add('crit');
+    window.setTimeout(() => {
+      el.cultCoreBtn.classList.remove('crit-flash');
+      el.cultReactor.classList.remove('crit');
+    }, 380);
+  }
+
+  function handleCoreClick(event) {
+    Sound.init();
+    const rect = el.reactorWrap.getBoundingClientRect();
+    let x = rect.width / 2;
+    let y = rect.height / 2;
+    if (event && event.detail !== 0 && Number.isFinite(event.clientX) && event.clientX !== 0) {
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+        x = rect.width / 2;
+        y = rect.height / 2;
+      }
+    }
+
+    const crit = Math.random() < critChance();
+    const amount = clickPower() * comboMultiplier() * (crit ? critMultiplier() : 1);
+    addEnergy(amount);
+
+    state.combo = Math.min(state.combo + 1, comboCap());
+    state.comboTimer = COMBO_WINDOW;
+    state.stats.clicks += 1;
+    state.stats.maxCombo = Math.max(state.stats.maxCombo, state.combo);
+    if (crit) state.stats.crits += 1;
+
+    spawnFloat(x, y, `${crit ? '暴击 ' : ''}+${fmt(amount)}`, crit ? 'crit' : '');
+    spawnRipple(x, y, crit);
+    FX.spawn(x, y, crit ? 30 : 8, crit
+      ? { colors: ['#ffd166', '#fff3c4', '#ff9f6e'], speed: 260, life: 0.7, size: 2.7, gravity: 80 }
+      : { colors: ['#5ee7ff', '#bff8ff', '#a78bfa'], speed: 130, life: 0.55, size: 2, gravity: 30 });
+
+    if (crit) {
+      Sound.crit();
+      flashCoreCrit();
+      shake();
+    } else {
+      Sound.click();
+    }
+
+    if (state.combo === 10 || state.combo === 25 || state.combo === 50 || state.combo === 100) {
+      if (state.combo === 10 || state.combo === 50) {
+        logEvent(`连击 ${state.combo}！点击收益 ×${fmtMult(comboMultiplier())}`, true);
+      }
+    }
+
+    checkAchievements();
+    updateHUD();
+    saveSoon();
+  }
+
+  function handleCultClick(event) {
+    Sound.init();
+    const rect = el.cultReactorWrap.getBoundingClientRect();
+    let x = rect.width / 2;
+    let y = rect.height / 2;
+    if (event && event.detail !== 0 && Number.isFinite(event.clientX) && event.clientX !== 0) {
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+        x = rect.width / 2;
+        y = rect.height / 2;
+      }
+    }
+
+    const c = state.cultivation;
+    const now = Date.now();
+    c.combo = now - (c.lastClickAt || 0) <= CULT_COMBO_WINDOW
+      ? Math.min((c.combo || 0) + 1, CULT_COMBO_CAP)
+      : 0;
+    c.lastClickAt = now;
+    const crit = Math.random() < cultCritChance();
+    const amount = spiritClickPower() * cultComboMultiplier() * (crit ? 8 : 1);
+    addSpirit(amount);
+    state.stats.cultClicks += 1;
+    if (crit) state.stats.cultCrits += 1;
+
+    spawnFloat(x, y, `${crit ? '暴击 ' : ''}+${fmt(amount)}`, crit ? 'crit' : '', el.cultFloatLayer);
+    spawnRipple(x, y, crit, el.cultFloatLayer);
+    FX.spawn(x, y, crit ? 30 : 8, crit
+      ? { colors: ['#ffe6a3', '#fff8db', '#ff9f6e'], speed: 260, life: 0.7, size: 2.7, gravity: 80 }
+      : { colors: ['#7dffcf', '#d8fff0', '#ffe6a3'], speed: 130, life: 0.55, size: 2, gravity: 30 });
+
+    if (crit) {
+      Sound.crit();
+      flashCultCrit();
+      shake();
+    } else {
+      Sound.click();
+    }
+
+    updateHUD();
+    saveSoon();
+  }
+
+  function buyGenerator(id) {
+    const index = GENERATORS.findIndex((g) => g.id === id);
+    if (index < 0) return;
+    const g = GENERATORS[index];
+    if (!isGeneratorUnlocked(index)) {
+      Sound.error();
+      return;
+    }
+    const owned = state.generators[g.id] || 0;
+    let count = state.buyMode === 'max' ? maxAffordable(g, owned, state.energy) : Number(state.buyMode);
+    if (!count) {
+      Sound.error();
+      return;
+    }
+    let cost = geometricCost(g, owned, count);
+    let guard = 0;
+    while (cost > state.energy && count > 0 && guard < 12) {
+      count -= 1;
+      cost = geometricCost(g, owned, count);
+      guard += 1;
+    }
+    if (count <= 0 || cost > state.energy + 1e-6) {
+      Sound.error();
+      return;
+    }
+
+    const before = milestoneCount(owned);
+    state.energy = Math.max(0, state.energy - cost);
+    state.generators[g.id] = owned + count;
+    const after = milestoneCount(state.generators[g.id]);
+
+    const card = refs.gens[index].card;
+    card.classList.remove('bought-flash');
+    void card.offsetWidth;
+    card.classList.add('bought-flash');
+    window.setTimeout(() => card.classList.remove('bought-flash'), 380);
+
+    if (after > before) {
+      const reached = MILESTONES[after - 1];
+      Sound.milestone();
+      toast('产量里程碑', `${g.name} ${reached} 台 · 产量 ×2`, 'gold', '✷');
+      logEvent(`${g.name} 达到 ${reached} 台，产量翻倍。`, true);
+      FX.burstCenter(26, { colors: [g.color, '#ffffff'], speed: 190, life: 0.7, size: 2.2 });
+    } else {
+      Sound.buy();
+    }
+
+    checkAchievements();
+    updateHUD();
+    saveSoon();
+  }
+
+  function buyUpgrade(id) {
+    const u = UPGRADE_BY_ID[id];
+    if (!u || hasUpgrade(id)) return;
+    if (!upgradeUnlocked(u)) {
+      Sound.error();
+      return;
+    }
+    if (state.energy + 1e-6 < u.cost) {
+      Sound.error();
+      return;
+    }
+    state.energy -= u.cost;
+    state.upgrades[id] = true;
+    Sound.unlock();
+    FX.burstCenter(34, { colors: ['#5ee7ff', '#a78bfa', '#ffd166'], speed: 230, life: 0.8, size: 2.4 });
+    toast('强化已激活', `${u.name} · ${u.short}`, 'violet', '◈');
+    logEvent(`强化「${u.name}」已上线：${u.desc}`, true);
+    renderOwned();
+    checkAchievements();
+    updateHUD();
+    saveSoon();
+  }
+
+  function isVeinUnlocked(index) {
+    if (index === 0) return true;
+    if ((state.cultivation.veins[VEINS[index - 1].id] || 0) > 0) return true;
+    return state.cultivation.totalSpirit >= VEINS[index].baseCost * 0.35;
+  }
+
+  function buyVein(id) {
+    const index = VEINS.findIndex((v) => v.id === id);
+    if (index < 0) return;
+    const v = VEINS[index];
+    if (!isVeinUnlocked(index)) {
+      Sound.error();
+      return;
+    }
+    const c = state.cultivation;
+    const owned = c.veins[v.id] || 0;
+    let count = c.buyMode === 'max' ? maxAffordable(v, owned, c.spirit) : Number(c.buyMode);
+    if (!count) {
+      Sound.error();
+      return;
+    }
+    let cost = geometricCost(v, owned, count);
+    let guard = 0;
+    while (cost > c.spirit && count > 0 && guard < 12) {
+      count -= 1;
+      cost = geometricCost(v, owned, count);
+      guard += 1;
+    }
+    if (count <= 0 || cost > c.spirit + 1e-6) {
+      Sound.error();
+      return;
+    }
+
+    const before = milestoneCount(owned);
+    c.spirit = Math.max(0, c.spirit - cost);
+    c.veins[v.id] = owned + count;
+    const after = milestoneCount(c.veins[v.id]);
+
+    const card = refs.veins[index].card;
+    card.classList.remove('bought-flash');
+    void card.offsetWidth;
+    card.classList.add('bought-flash');
+    window.setTimeout(() => card.classList.remove('bought-flash'), 380);
+
+    if (after > before) {
+      const reached = MILESTONES[after - 1];
+      Sound.milestone();
+      toast('灵脉共鸣', `${v.name} ${reached} 条 · 产量 ×2`, 'gold', '✷');
+      logCultEvent(`${v.name} 达到 ${reached} 条，灵脉共鸣，产量翻倍。`, true);
+      FX.burstCenter(26, { colors: [v.color, '#fff8db'], speed: 190, life: 0.7, size: 2.2 });
+    } else {
+      Sound.buy();
+    }
+
+    updateHUD();
+    saveSoon();
+  }
+
+  function buyTechnique(id) {
+    const t = TECHNIQUE_BY_ID[id];
+    const c = state.cultivation;
+    if (!t || c.techniques[id]) return;
+    if (c.realm < t.reqRealm) {
+      Sound.error();
+      return;
+    }
+    if (c.spirit + 1e-6 < t.cost) {
+      Sound.error();
+      return;
+    }
+    c.spirit -= t.cost;
+    c.techniques[id] = true;
+    Sound.unlock();
+    FX.burstCenter(34, { colors: ['#7dffcf', '#ffe6a3', '#fff8db'], speed: 230, life: 0.8, size: 2.4 });
+    toast('功法已参悟', `${t.name} · ${t.desc}`, 'violet', '☯');
+    logCultEvent(`参悟「${t.name}」：${t.desc}`, true);
+    updateHUD();
+    saveSoon();
+  }
+
+  function upgradeUnlocked(u) {
+    if (!u.req) return true;
+    const r = u.req;
+    switch (r.type) {
+      case 'total': return state.totalEnergy >= r.value;
+      case 'clicks': return state.stats.clicks >= r.value;
+      case 'crits': return state.stats.crits >= r.value;
+      case 'combo': return state.stats.maxCombo >= r.value;
+      case 'novae': return state.stats.novae >= r.value;
+      case 'collapse': return state.collapses >= r.value;
+      case 'gen': return (state.generators[r.id] || 0) >= r.value;
+      case 'upgrade': return state.upgrades[r.id] === true;
+      default: return true;
+    }
+  }
+
+  function reqText(u) {
+    const r = u.req;
+    if (!r) return '可用';
+    switch (r.type) {
+      case 'total': return `累计 ${fmt(r.value)} 能量`;
+      case 'clicks': return `点击 ${fmt(r.value)} 次`;
+      case 'crits': return `暴击 ${fmt(r.value)} 次`;
+      case 'combo': return `连击 ${r.value}`;
+      case 'novae': return `超新星 ${r.value} 次`;
+      case 'collapse': return `坍缩 ${r.value} 次`;
+      case 'gen': return `${GEN_BY_ID[r.id] ? GEN_BY_ID[r.id].name : r.id} ×${r.value}`;
+      case 'upgrade': return `需要「${UPGRADE_BY_ID[r.id] ? UPGRADE_BY_ID[r.id].name : r.id}」`;
+      default: return '未解锁';
+    }
+  }
+
+  function buyProtocol(id) {
+    const p = PROTOCOL_BY_ID[id];
+    if (!p) return;
+    const level = state.protocols[id] || 0;
+    if (level >= p.max) return;
+    const cost = Math.ceil(p.baseCost * Math.pow(p.growth, level));
+    if (state.singularities < cost) {
+      Sound.error();
+      return;
+    }
+    state.singularities -= cost;
+    state.protocols[id] = level + 1;
+    Sound.unlock();
+    toast('奇点协议', `${p.name} → Lv.${level + 1}`, 'violet', '◈');
+    logEvent(`奇点协议「${p.name}」提升至 Lv.${level + 1}。`, true);
+    updateHUD();
+    saveSoon();
+  }
+
+  function checkAchievements() {
+    let unlockedAny = false;
+    for (const a of ACHIEVEMENTS) {
+      if (state.achievements[a.id]) continue;
+      if (a.cur(state) >= a.target) {
+        state.achievements[a.id] = true;
+        unlockedAny = true;
+        toast('成就解锁', `${a.name} · 产量 +${Math.round(a.bonus * 100)}%`, 'gold', '★');
+        logEvent(`成就「${a.name}」解锁，永久产量 +${Math.round(a.bonus * 100)}%。`, true);
+        Sound.milestone();
+      }
+    }
+    if (unlockedAny) updateAchievementUI();
+  }
+
+  /* ───────────────────────── Nova ───────────────────────── */
+
+  function novaReady() {
+    return now() >= state.novaReadyAt;
+  }
+
+  function fireNova() {
+    if (!novaReady() || novaActive()) return;
+    Sound.init();
+    const burst = Math.max(totalEps(), clickPower() * 2) * 45;
+    addEnergy(burst);
+    state.novaBuffUntil = now() + novaDuration() * 1000;
+    state.novaReadyAt = now() + NOVA_COOLDOWN;
+    state.stats.novae += 1;
+
+    FX.spawn(FX.w / 2, FX.h / 2, 130, {
+      colors: ['#ffd166', '#fff3c4', '#ff9f6e', '#5ee7ff'],
+      speed: 340,
+      life: 1.15,
+      size: 3.2,
+      gravity: 50,
+    });
+    spawnFloat(FX.w / 2, FX.h / 2 - 14, `+${fmt(burst)}`, 'nova');
+    spawnRipple(FX.w / 2, FX.h / 2, true);
+    document.body.classList.remove('nova-flash');
+    void document.body.offsetWidth;
+    document.body.classList.add('nova-flash');
+    window.setTimeout(() => document.body.classList.remove('nova-flash'), 620);
+    shake();
+    Sound.nova();
+    toast('超新星爆发', `立即获得 ${fmt(burst)} 能量 · 30 秒产量增幅`, 'gold', '✸');
+    logEvent(`超新星点燃：+${fmt(burst)} 能量，产量 ×${novaMultiplier()} 持续 ${novaDuration()} 秒。`, true);
+    checkAchievements();
+    updateHUD();
+    saveSoon();
+  }
+
+  /* ───────────────────────── Prestige ───────────────────────── */
+
+  function openCollapseDialog() {
+    const gain = prestigeGain();
+    if (gain <= 0) return;
+    el.previewRun.textContent = fmt(state.runEnergy);
+    el.previewGain.textContent = `+${fmt(gain)}`;
+    el.previewMult.textContent = `×${fmtMult(1 + 0.2 * (state.totalSingularities + gain))}`;
+    showDialog(el.collapseDialog);
+  }
+
+  function performCollapse() {
+    const gain = prestigeGain();
+    if (gain <= 0) return;
+    el.collapseDialog.close();
+    Sound.init();
+    Sound.prestige();
+
+    state.stats.maxCombo = Math.max(state.stats.maxCombo, state.combo);
+    state.singularities += gain;
+    state.totalSingularities += gain;
+    state.collapses += 1;
+    if (state.runEnergy > (state.stats.bestRun || 0)) state.stats.bestRun = state.runEnergy;
+
+    const keepUpgrades = state.protocols.p_keep > 0;
+    state.energy = 0;
+    state.runEnergy = 0;
+    state.generators = Object.fromEntries(GENERATORS.map((g) => [g.id, 0]));
+    if (!keepUpgrades) state.upgrades = {};
+    state.combo = 0;
+    state.comboTimer = 0;
+    state.novaBuffUntil = 0;
+    state.novaReadyAt = now() + NOVA_FIRST_DELAY;
+
+    el.coGain.textContent = `+${fmt(gain)}`;
+    el.collapseOverlay.classList.remove('play');
+    void el.collapseOverlay.offsetWidth;
+    el.collapseOverlay.classList.add('play');
+    window.setTimeout(() => el.collapseOverlay.classList.remove('play'), 1800);
+    renderOwned();
+    checkAchievements();
+    updateHUD();
+    save();
+    logEvent(`宇宙坍缩。你获得了 ${fmt(gain)} 颗奇点，永久产量提升。`, true);
+  }
+
+  /* ───────────────────────── 科技终局 · 飞升 ───────────────────────── */
+
+  function buyMultiverse() {
+    if (!multiverseAvailable()) return;
+    if (!multiverseRequirementMet()) {
+      Sound.error();
+      return;
+    }
+    if (state.energy + 1e-6 < MULTIVERSE_COST) {
+      Sound.error();
+      return;
+    }
+    state.energy -= MULTIVERSE_COST;
+    state.multiverse.completed = true;
+    state.multiverse.everCompleted = true;
+    state.multiverse.totalCompleted += 1;
+    Sound.prestige();
+    FX.burstCenter(150, { colors: ['#5ee7ff', '#ffd166', '#ff6ec7', '#a78bfa'], speed: 360, life: 1.2, size: 3, gravity: 20 });
+    toast('多元宇宙开拓完成', '机器的坐标已写入所有宇宙的常数', 'gold', 'Ω');
+    logEvent('多元宇宙开拓完成。所有宇宙的常数里，都出现了同一座熔炉。', true);
+    updatePrismatic();
+    updateHUD();
+    save();
+  }
+
+  function openAscendDialog() {
+    if (!state.multiverse.completed) return;
+    const next = state.ascensions + 1;
+    el.ascendFrom.textContent = `${state.ascensions} → ${next}`;
+    el.ascendBonus.textContent = `+${Math.round((next * 0.5) * 100)}%`;
+    el.ascendUnlock.textContent = '玄幻层';
+    showDialog(el.ascendDialog);
+  }
+
+  function performAscension() {
+    if (!state.multiverse.completed) return;
+    el.ascendDialog.close();
+    Sound.init();
+    Sound.prestige();
+
+    state.ascensions += 1;
+    state.cultivation.unlocked = true;
+    state.multiverse.completed = false;
+    state.layer = 'cultivation';
+
+    state.energy = 0;
+    state.runEnergy = 0;
+    state.generators = Object.fromEntries(GENERATORS.map((g) => [g.id, 0]));
+    state.upgrades = {};
+    state.combo = 0;
+    state.comboTimer = 0;
+    state.novaBuffUntil = 0;
+    state.novaReadyAt = now() + NOVA_FIRST_DELAY;
+
+    el.ascendOverlay.classList.remove('play');
+    void el.ascendOverlay.offsetWidth;
+    el.ascendOverlay.classList.add('play');
+    window.setTimeout(() => el.ascendOverlay.classList.remove('play'), 2800);
+
+    switchLayer('cultivation', { silent: true });
+    checkAchievements();
+    updatePrismatic();
+    updateHUD();
+    save();
+    toast('飞升成功', '科技层已化作道基，玄幻层开启', 'gold', '☯');
+    logCultEvent('你从机器的灰烬里听见一声鹤鸣。灵台已开，玄幻层开启。', true);
+  }
+
+  /* ───────────────────────── 玄幻层 · 境界 / 渡劫 / 归一 ───────────────────────── */
+
+  function breakthrough() {
+    const c = state.cultivation;
+    if (c.realm >= CULT_REALMS.length - 1) {
+      openTribulationDialog();
+      return;
+    }
+    const next = CULT_REALMS[c.realm + 1];
+    if (c.spirit + 1e-6 < next.req) {
+      Sound.error();
+      return;
+    }
+    c.spirit -= next.req;
+    c.realm += 1;
+    c.bestRealm = Math.max(c.bestRealm, c.realm);
+    Sound.milestone();
+    FX.burstCenter(80, { colors: ['#7dffcf', '#ffe6a3', '#fff8db'], speed: 300, life: 0.95, size: 2.8, gravity: 10 });
+    toast('境界突破', `${next.name} · 全局产量 ×${fmtMult(next.mult)}`, 'gold', '☯');
+    logCultEvent(`破境入「${next.name}」，灵台轰鸣，天地灵气倒灌。`, true);
+    if (c.realm === CULT_REALMS.length - 1) {
+      toast('天劫将至', '在渡劫境积累 1.00Sx 灵气，可引动九重天劫', 'danger', '⚡');
+    }
+    updateHUD();
+    save();
+  }
+
+  function openTribulationDialog() {
+    if (!canTribulate()) return;
+    el.tribulationRun.textContent = fmt(state.cultivation.runSpirit);
+    el.tribulationGain.textContent = `+${tribulationGain()} 道韵`;
+    el.tribulationLayer.textContent = `+${Math.round((state.cultivation.dao + tribulationGain()) * DAO_BONUS * 100)}%`;
+    showDialog(el.tribulationDialog);
+  }
+
+  function performTribulation() {
+    if (!canTribulate()) return;
+    const gain = tribulationGain();
+    el.tribulationDialog.close();
+    Sound.init();
+    Sound.prestige();
+
+    const c = state.cultivation;
+    c.dao += gain;
+    c.tribulations += 1;
+    c.spirit = 0;
+    c.runSpirit = 0;
+    c.realm = 0;
+    c.veins = Object.fromEntries(VEINS.map((v) => [v.id, 0]));
+    c.techniques = {};
+
+    document.body.classList.remove('tribulation-flash');
+    void document.body.offsetWidth;
+    document.body.classList.add('tribulation-flash');
+    window.setTimeout(() => document.body.classList.remove('tribulation-flash'), 900);
+    FX.burstCenter(180, { colors: ['#ffe6a3', '#ffffff', '#c6a8ff', '#ff9f6e'], speed: 400, life: 1.25, size: 3.2, gravity: 60 });
+
+    updateHUD();
+    save();
+    toast('渡过九重天劫', `道韵 +${gain} · 永久全局产量提升`, 'danger', '⚡');
+    logCultEvent(`九重天劫落下，你活了下来。道韵 +${gain}，本层重置。`, true);
+  }
+
+  function openAttuneDialog() {
+    if (!canAttune()) return;
+    showDialog(el.attuneDialog);
+  }
+
+  function performAttunement() {
+    if (!canAttune()) return;
+    el.attuneDialog.close();
+    state.cultivation.attuned = true;
+    Sound.init();
+    Sound.prestige();
+    FX.burstCenter(220, { colors: ['#ff6ec7', '#5ee7ff', '#ffd166', '#7dffcf', '#a78bfa'], speed: 430, life: 1.4, size: 3.4, gravity: 10 });
+    updatePrismatic();
+    updateHUD();
+    save();
+    toast('万界归一', '科技与玄幻合成同一道公式，终局炫彩已开启', 'rainbow', '∞');
+    logEvent('万界归一。冷光与灵气叠进同一道公式，宇宙开始显色。', true);
+    logCultEvent('万界归一。你终于看清，机器与大道本是同一条路的两种写法。', true);
+  }
+
+  /* ───────────────────────── UI updating ───────────────────────── */
+
+  function updateTopBar(pm) {
+    if (state.layer === 'cultivation') {
+      setText(el.topLabelSing, '灵气');
+      setText(el.topSingularity, fmt(state.cultivation.spirit));
+      el.topSingularity.parentElement.title = `灵气 ${exact(state.cultivation.spirit)} · 本轮累计 ${fmt(state.cultivation.runSpirit)} · 境界 ${realmData().name}`;
+      setText(el.topMultiplier, `×${fmtMult(pm)}`);
+      el.topMultiplier.parentElement.title = `玄幻层全局产量倍率 ×${fmtMult(pm)}`;
+    } else {
+      setText(el.topLabelSing, '奇点');
+      setText(el.topSingularity, fmt(state.singularities));
+      el.topSingularity.parentElement.title = `可用奇点 ${fmt(state.singularities)} · 累计 ${fmt(state.totalSingularities)} · 全局产量 +${fmt(20 * state.totalSingularities)}%`;
+      setText(el.topMultiplier, `×${fmtMult(pm)}`);
+      el.topMultiplier.parentElement.title = `科技层全局产量倍率 ×${fmtMult(pm)}`;
+    }
+    setText(el.rateMultiplier, `×${fmtMult(pm)}`);
+  }
+
+  let buffSignature = '';
+
+  function updateBuffRow() {
+    const hasNova = novaActive();
+    const hasCombo = state.combo >= 10;
+    const signature = `${hasNova ? 'nova' : ''}|${hasCombo ? `combo:${fmtMult(comboMultiplier())}` : ''}`;
+
+    if (signature !== buffSignature) {
+      buffSignature = signature;
+      const chunks = [];
+      if (hasNova) {
+        chunks.push(`<span class="buff-pill"><span>超新星</span><b>×${fmt(novaMultiplier())}</b><span class="buff-time" id="buffTime"></span></span>`);
+      }
+      if (hasCombo) {
+        chunks.push(`<span class="buff-pill" style="border-color:rgba(94,231,255,.3);background:rgba(94,231,255,.07);color:var(--cyan)"><span>连击</span><b>×${fmtMult(comboMultiplier())}</b></span>`);
+      }
+      el.buffRow.innerHTML = chunks.join('');
+    }
+
+    const buffTime = document.getElementById('buffTime');
+    if (buffTime) setText(buffTime, `剩余 ${fmtClock(state.novaBuffUntil - now())}`);
+  }
+
+  function updateCombo() {
+    const active = state.combo > 0;
+    el.comboChip.hidden = !active;
+    if (active) {
+      setText(el.comboCount, `×${fmt(state.combo)}`);
+      setText(el.comboMult, `点击 ×${fmtMult(comboMultiplier())}`);
+      el.comboFill.style.transform = `scaleX(${clamp(state.comboTimer / COMBO_WINDOW, 0, 1)})`;
+    }
+  }
+
+  function updateNova() {
+    const active = novaActive();
+    const ready = novaReady();
+    el.novaBtn.hidden = !ready || active;
+    if (active) {
+      el.novaStatus.hidden = true;
+    } else if (ready) {
+      el.novaStatus.hidden = true;
+    } else {
+      el.novaStatus.hidden = false;
+      el.novaStatus.classList.remove('hot');
+      setText(el.novaStatus, `超新星 · 冷却 ${fmtClock(state.novaReadyAt - now())}`);
+    }
+  }
+
+  function updateGeneratorCards(pm, genEps) {
+    const total = genEps || 1;
+    const mode = state.buyMode;
+    GENERATORS.forEach((g, i) => {
+      const view = refs.gens[i];
+      const owned = state.generators[g.id] || 0;
+      const unlocked = isGeneratorUnlocked(i);
+      const unit = genUnitEps(g, owned, pm);
+      const output = owned * unit;
+      const share = output > 0 ? Math.round((output / total) * 100) : 0;
+      const next = nextMilestone(owned);
+      const prev = [...MILESTONES].reverse().find((m) => m <= owned) || 0;
+      const bar = next ? clamp((owned - prev) / (next - prev), 0, 1) : 1;
+
+      setText(view.owned, `×${fmt(owned)}`);
+      setText(view.out, `+${fmt(output)} / 秒`);
+      setText(view.share, `${share}%`);
+      view.bar.style.width = `${(bar * 100).toFixed(1)}%`;
+
+      let count;
+      if (mode === 'max') count = maxAffordable(g, owned, state.energy);
+      else count = Number(mode);
+      const shownCount = count > 0 ? count : 1;
+      const cost = geometricCost(g, owned, shownCount);
+      const canBuy = unlocked && count > 0 && state.energy + 1e-6 >= cost;
+
+      if (!unlocked) {
+        setText(view.next, `累计 ${fmt(g.baseCost * 0.4)} 能量解锁`);
+        setText(view.cost, '锁定');
+        setText(view.label, '未解锁');
+      } else if (next) {
+        setText(view.next, `还差 ${fmt(next - owned)} 台 → ×2`);
+        setText(view.cost, fmt(cost));
+        setText(view.label, mode === 'max' ? (count > 0 ? `购买 ×${fmt(count)}` : '购买 MAX') : `购买 ×${mode}`);
+      } else {
+        setText(view.next, '里程碑已满');
+        setText(view.cost, fmt(cost));
+        setText(view.label, mode === 'max' ? (count > 0 ? `购买 ×${fmt(count)}` : '购买 MAX') : `购买 ×${mode}`);
+      }
+
+      view.card.classList.toggle('is-locked', !unlocked);
+      view.card.classList.toggle('can-buy', canBuy);
+      view.card.disabled = !canBuy;
+      view.card.setAttribute('aria-label', `${g.name}，拥有 ${owned} 台，每秒产出 ${fmt(output)}，${unlocked ? `购买 ${fmt(count)} 台需要 ${fmt(cost)} 能量` : '尚未解锁'}`);
+    });
+  }
+
+  function updateUpgradeCards() {
+    for (const u of UPGRADES) {
+      const view = refs.upgrades[u.id];
+      if (!view) continue;
+      const bought = hasUpgrade(u.id);
+      const unlocked = upgradeUnlocked(u);
+      const affordable = state.energy + 1e-6 >= u.cost;
+      view.card.classList.toggle('is-bought', bought);
+      view.card.classList.toggle('is-locked', !unlocked && !bought);
+      view.card.classList.toggle('can-buy', unlocked && affordable && !bought);
+      view.card.disabled = bought || !unlocked || !affordable;
+      if (!unlocked && !bought) {
+        setText(view.cost, reqText(u));
+      } else {
+        setText(view.cost, fmt(u.cost));
+      }
+    }
+  }
+
+  function updatePrestigeUI() {
+    const gain = prestigeGain();
+    const ratio = clamp(state.runEnergy / PRESTIGE_REQ, 0, 1);
+    el.collapseFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    setText(el.runEnergy, fmt(state.runEnergy));
+
+    if (gain > 0) {
+      el.collapseBtn.disabled = false;
+      setText(el.collapseBtn, `坍缩 · +${fmt(gain)} 奇点`);
+      el.prestigeForecast.innerHTML = `坍缩可获得 <b>${fmt(gain)}</b> 奇点 · 全局产量 +${fmt(20 * gain)}%`;
+    } else {
+      el.collapseBtn.disabled = true;
+      setText(el.collapseBtn, state.runEnergy > 0 ? `还需 ${fmt(PRESTIGE_REQ - state.runEnergy)} 能量` : '尚未达到坍缩门槛');
+      el.prestigeForecast.innerHTML = `还需获得 <b>${fmt(Math.max(0, PRESTIGE_REQ - state.runEnergy))}</b> 本局能量`;
+    }
+
+    for (const p of PROTOCOLS) {
+      const view = refs.protocols[p.id];
+      if (!view) continue;
+      const level = state.protocols[p.id] || 0;
+      const maxed = level >= p.max;
+      const cost = maxed ? 0 : Math.ceil(p.baseCost * Math.pow(p.growth, level));
+      setText(view.lvl, `${level} / ${p.max}`);
+      if (p.id === 'p_keep') {
+        setText(view.effect, level > 0 ? '坍缩后保留全部强化' : '解锁：坍缩后保留全部强化');
+      } else {
+        setText(view.effect, maxed ? p.fmt(level) : `${p.fmt(level)} → ${p.fmt(level + 1)}`);
+      }
+      setText(view.cost, maxed ? '满级' : fmt(cost));
+      view.card.classList.toggle('maxed', maxed);
+      view.card.disabled = maxed || state.singularities < cost;
+      view.card.setAttribute('aria-label', `${p.name}，等级 ${level} / ${p.max}，${maxed ? '已满级' : `升级需要 ${cost} 奇点`}`);
+    }
+  }
+
+  function updateAchievementUI() {
+    let unlocked = 0;
+    for (const a of ACHIEVEMENTS) {
+      const view = refs.achievements[a.id];
+      if (!view) continue;
+      const isUnlocked = !!state.achievements[a.id];
+      if (isUnlocked) unlocked += 1;
+      const current = Math.min(a.cur(state), a.target);
+      view.card.classList.toggle('unlocked', isUnlocked);
+      view.bar.style.width = `${clamp(current / a.target, 0, 1) * 100}%`;
+      setText(view.state, isUnlocked ? '已解锁' : `${fmt(current)} / ${fmt(a.target)}`);
+    }
+    setText(el.achCount, String(unlocked));
+    setText(el.achBonus, `+${Math.round(achievementBonus() * 100)}% 产量`);
+  }
+
+  function updateEndUI() {
+    const completed = state.multiverse.completed;
+    const ratio = clamp(state.energy / MULTIVERSE_COST, 0, 1);
+    el.multiverseFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    setText(el.multiverseEnergy, `${fmt(state.energy)} / ${fmt(MULTIVERSE_COST)}`);
+    setText(el.multiverseSing, `${fmt(state.totalSingularities)} / ${MULTIVERSE_SING_REQ}`);
+
+    if (completed) {
+      el.multiverseBtn.disabled = true;
+      setText(el.multiverseBtn, '工程已完成 · 坐标已写入');
+      setText(el.multiverseHint, '打开飞升协议，离开科技层。');
+      el.multiverseCard.classList.add('is-complete');
+      el.ascendCard.hidden = false;
+    } else {
+      el.multiverseCard.classList.remove('is-complete');
+      el.ascendCard.hidden = true;
+      if (!multiverseRequirementMet()) {
+        el.multiverseBtn.disabled = true;
+        setText(el.multiverseBtn, '开拓尚未开始');
+        setText(el.multiverseHint, `需要累计 ${MULTIVERSE_SING_REQ} 颗奇点，并通过坍缩获得。`);
+      } else if (state.energy + 1e-6 < MULTIVERSE_COST) {
+        el.multiverseBtn.disabled = true;
+        setText(el.multiverseBtn, `还需 ${fmt(MULTIVERSE_COST - state.energy)} 能量`);
+        setText(el.multiverseHint, '能量达标后，可启动不可逆的多元宇宙开拓。');
+      } else {
+        el.multiverseBtn.disabled = false;
+        setText(el.multiverseBtn, '启动多元宇宙开拓');
+        setText(el.multiverseHint, '启动后将消耗全部所需能量，并永久记录这次开拓。');
+      }
+    }
+  }
+
+  function updateCultBuffRow() {
+    const c = state.cultivation;
+    const signature = `${c.dao}|${state.ascensions}|${c.attuned}|${c.realm}|${c.combo || 0}`;
+    if (signature === updateCultBuffRow.last) return;
+    updateCultBuffRow.last = signature;
+    const chunks = [`<span class="buff-pill cult"><span>境界</span><b>${realmData().name}</b></span>`];
+    if (c.combo > 0) chunks.push(`<span class="buff-pill cult-combo"><span>共鸣</span><b>×${fmtMult(cultComboMultiplier())}</b><span class="buff-time">${c.combo} 连</span></span>`);
+    if (c.dao > 0) chunks.push(`<span class="buff-pill"><span>道韵</span><b>+${Math.round(c.dao * DAO_BONUS * 100)}%</b></span>`);
+    if (state.ascensions > 0) chunks.push(`<span class="buff-pill"><span>飞升</span><b>×${fmtMult(ascensionMultiplier())}</b></span>`);
+    if (c.attuned) chunks.push(`<span class="buff-pill rainbow"><span>归一</span><b>×2.00</b></span>`);
+    el.cultBuffRow.innerHTML = chunks.join('');
+  }
+
+  function updateVeinCards(pm, veinEps) {
+    const total = veinEps || 1;
+    const c = state.cultivation;
+    const mode = c.buyMode;
+    VEINS.forEach((v, i) => {
+      const view = refs.veins[i];
+      if (!view) return;
+      const owned = c.veins[v.id] || 0;
+      const unlocked = isVeinUnlocked(i);
+      const unit = veinUnitEps(v, owned, pm);
+      const output = owned * unit;
+      const share = output > 0 ? Math.round((output / total) * 100) : 0;
+      const next = nextMilestone(owned);
+      const prev = [...MILESTONES].reverse().find((m) => m <= owned) || 0;
+      const bar = next ? clamp((owned - prev) / (next - prev), 0, 1) : 1;
+
+      setText(view.owned, `×${fmt(owned)}`);
+      setText(view.out, `+${fmt(output)} / 秒`);
+      setText(view.share, `${share}%`);
+      view.bar.style.width = `${(bar * 100).toFixed(1)}%`;
+
+      const count = mode === 'max' ? maxAffordable(v, owned, c.spirit) : Number(mode);
+      const shownCount = count > 0 ? count : 1;
+      const cost = geometricCost(v, owned, shownCount);
+      const canBuy = unlocked && count > 0 && c.spirit + 1e-6 >= cost;
+
+      if (!unlocked) {
+        setText(view.next, `累计 ${fmt(v.baseCost * 0.35)} 灵气解锁`);
+        setText(view.cost, '锁定');
+        setText(view.label, '未解锁');
+      } else if (next) {
+        setText(view.next, `还差 ${fmt(next - owned)} 条 → ×2`);
+        setText(view.cost, fmt(cost));
+        setText(view.label, mode === 'max' ? (count > 0 ? `购买 ×${fmt(count)}` : '购买 MAX') : `购买 ×${mode}`);
+      } else {
+        setText(view.next, '灵脉已满阶');
+        setText(view.cost, fmt(cost));
+        setText(view.label, mode === 'max' ? (count > 0 ? `购买 ×${fmt(count)}` : '购买 MAX') : `购买 ×${mode}`);
+      }
+
+      view.card.classList.toggle('is-locked', !unlocked);
+      view.card.classList.toggle('can-buy', canBuy);
+      view.card.disabled = !canBuy;
+      view.card.setAttribute('aria-label', `${v.name}，拥有 ${owned} 条，每秒产出 ${fmt(output)}，${unlocked ? `购买 ${fmt(count)} 条需要 ${fmt(cost)} 灵气` : '尚未解锁'}`);
+    });
+  }
+
+  function updateTechniqueCards() {
+    const c = state.cultivation;
+    for (const t of TECHNIQUES) {
+      const view = refs.techniques[t.id];
+      if (!view) continue;
+      const bought = !!c.techniques[t.id];
+      const unlocked = c.realm >= t.reqRealm;
+      const affordable = c.spirit + 1e-6 >= t.cost;
+      view.card.classList.toggle('is-bought', bought);
+      view.card.classList.toggle('is-locked', !unlocked && !bought);
+      view.card.classList.toggle('can-buy', unlocked && affordable && !bought);
+      view.card.disabled = bought || !unlocked || !affordable;
+      setText(view.cost, bought ? '已参悟' : !unlocked ? `${CULT_REALMS[t.reqRealm].name}解锁` : fmt(t.cost));
+    }
+  }
+
+  function updateRealmUI() {
+    const c = state.cultivation;
+    CULT_REALMS.forEach((r, i) => {
+      const view = refs.realms[i];
+      if (!view) return;
+      const current = i === c.realm;
+      const passed = i < c.realm;
+      view.card.classList.toggle('current', current);
+      view.card.classList.toggle('passed', passed);
+      setText(view.state, current ? '当前' : passed ? '已过' : '未至');
+    });
+    setText(el.realmName, realmData().name);
+    setText(el.realmMultiplier, realmData().name);
+    el.realmChip.classList.toggle('max', c.realm === CULT_REALMS.length - 1);
+
+    if (c.realm < CULT_REALMS.length - 1) {
+      const next = CULT_REALMS[c.realm + 1];
+      const enough = c.spirit + 1e-6 >= next.req;
+      setText(el.realmProgress, enough ? `可突破 · ${next.name}` : `下一境 ${next.name} · 还需 ${fmt(Math.max(0, next.req - c.spirit))}`);
+      el.realmBtn.disabled = !enough;
+      setText(el.realmBtnTitle, `突破 · ${next.name}`);
+      setText(el.realmBtnSub, `${fmt(next.req)} 灵气 · ×${fmtMult(next.mult)}`);
+      el.realmBtn.classList.remove('ready-tribulation');
+    } else {
+      const ready = canTribulate();
+      setText(el.realmProgress, ready ? '九重天劫已至' : `渡劫境 · 还需 ${fmt(Math.max(0, TRIBULATION_REQ - c.runSpirit))} 本局灵气`);
+      el.realmBtn.disabled = !ready;
+      setText(el.realmBtnTitle, '渡劫 · 九重天劫');
+      setText(el.realmBtnSub, ready ? `可获 ${tribulationGain()} 道韵 · 本层重置` : '积累 1.00Sx 本局灵气');
+      el.realmBtn.classList.toggle('ready-tribulation', ready);
+    }
+  }
+
+  function updateDaoUI() {
+    const c = state.cultivation;
+    setText(el.daoValue, fmt(c.dao));
+    setText(el.daoBonus, `+${Math.round(c.dao * DAO_BONUS * 100)}%`);
+    setText(el.tribulationCount, String(c.tribulations));
+    setText(el.ascensionCount, String(state.ascensions));
+    const ready = canTribulate();
+    el.tribulationBtn.disabled = !ready;
+    setText(el.tribulationBtn, ready ? `引动天劫 · +${tribulationGain()} 道韵` : '天劫未至');
+    setText(el.tribulationHint, ready
+      ? `本局灵气 ${fmt(c.runSpirit)} · 天劫将重置本层进度`
+      : c.realm === CULT_REALMS.length - 1
+        ? `还需积累 ${fmt(Math.max(0, TRIBULATION_REQ - c.runSpirit))} 本局灵气。`
+        : '抵达渡劫境，并积累 1.00Sx 灵气。');
+    setText(el.tribulationBadge, ready ? '已至' : c.tribulations > 0 ? `已渡 ${c.tribulations} 次` : '未至');
+
+    const attuneReady = canAttune();
+    el.attuneBtn.disabled = !attuneReady;
+    setText(el.attuneBtn, c.attuned ? '万界已归一' : attuneReady ? '归一 · 开启终局炫彩' : '尚未满足条件');
+    setText(el.attuneBadge, c.attuned ? '已完成' : attuneReady ? '可归一' : '未开启');
+    setText(el.attuneHint, c.attuned
+      ? '科技与玄幻已合一。终局炫彩形态生效。'
+      : !state.multiverse.everCompleted
+        ? '需要先在科技层完成「多元宇宙开拓」。'
+        : c.tribulations < 1
+          ? '需要至少渡过一次九重天劫。'
+          : '条件已满足，可以尝试归一。');
+  }
+
+  function updateCultHUD() {
+    const pm = cultProductionMultiplier();
+    const veins = veinEpsTotal(pm);
+    const click = spiritClickPower(pm);
+    const eps = veins + cultAutoRate() * click;
+    const c = state.cultivation;
+
+    setText(el.spiritValue, fmt(c.spirit));
+    el.spiritValue.title = exact(c.spirit);
+    setText(el.spiritEpsValue, `+${fmt(eps)}`);
+    setText(el.spiritClickValue, `+${fmt(click)}`);
+    setText(el.cultCorePlus, `+${fmt(click)}`);
+    setText(el.veinEps, `+${fmt(veins)} / 秒`);
+    setText(el.realmMultiplier, realmData().name);
+    setText(el.cultHint, `点击灵台吐纳灵气 · 暴击 ×8 · 当前境界 ${realmData().name}`);
+
+    updateTopBar(pm);
+    updateCultBuffRow();
+    updateVeinCards(pm, veins);
+    updateTechniqueCards();
+    updateRealmUI();
+    updateDaoUI();
+  }
+
+  function updatePrismatic() {
+    const autoPhase = state.cultivation.attuned ? 2 : (state.multiverse.everCompleted || state.ascensions > 0 ? 1 : 0);
+    let phase = autoPhase;
+    if (state.settings.rainbowMode === 'on') phase = 2;
+    else if (state.settings.rainbowMode === 'off') phase = 0;
+    document.body.classList.toggle('prismatic', phase >= 1);
+    document.body.classList.toggle('prismatic-max', phase >= 2);
+    if (el.aurora) el.aurora.setAttribute('aria-hidden', 'true');
+  }
+
+  function updateHUD() {
+    if (state.layer === 'cultivation') {
+      updateCultHUD();
+      return;
+    }
+    const pm = productionMultiplier();
+    const genEps = genEpsTotal(pm);
+    const click = clickPower(pm);
+    const eps = genEps + autoRate() * click;
+
+    setText(el.energyValue, fmt(state.energy));
+    el.energyValue.title = exact(state.energy);
+    setText(el.epsValue, `+${fmt(eps)}`);
+    setText(el.clickValue, `+${fmt(click)}`);
+    setText(el.corePlus, `+${fmt(click)}`);
+    setText(el.genEps, `+${fmt(genEps)} / 秒`);
+    setText(el.critHint, `×${fmt(critMultiplier())}`);
+
+    updateTopBar(pm);
+    updateBuffRow();
+    updateCombo();
+    updateNova();
+    updateGeneratorCards(pm, genEps);
+    updateUpgradeCards();
+    updatePrestigeUI();
+    updateAchievementUI();
+    updateEndUI();
+  }
+
+  function updateFastUI() {
+    if (state.layer === 'cultivation') {
+      setText(el.spiritValue, fmt(state.cultivation.spirit));
+      setText(el.spiritEpsValue, `+${fmt(cultTotalEps())}`);
+      return;
+    }
+    const pm = productionMultiplier();
+    setText(el.energyValue, fmt(state.energy));
+    setText(el.epsValue, `+${fmt(genEpsTotal(pm) + autoRate() * clickPower(pm))}`);
+  }
+
+  function renderOwned() {
+    const bought = UPGRADES.filter((u) => hasUpgrade(u.id));
+    el.ownedWrap.hidden = bought.length === 0;
+    setText(el.ownedCount, String(bought.length));
+    el.ownedList.innerHTML = bought.map((u) => `<div class="owned-item"><span>${u.name}</span><b>${u.short}</b></div>`).join('');
+  }
+
+  /* ───────────────────────── Tabs ───────────────────────── */
+
+  let activeTab = 'upgrades';
+
+  function switchTab(tab) {
+    activeTab = tab;
+    const map = {
+      upgrades: [el.tabBtnUpgrades, el.tabUpgrades, 0],
+      prestige: [el.tabBtnPrestige, el.tabPrestige, 1],
+      ach: [el.tabBtnAch, el.tabAch, 2],
+      end: [el.tabBtnEnd, el.tabEnd, 3],
+    };
+    for (const key of Object.keys(map)) {
+      const [btn, panel, index] = map[key];
+      const selected = key === tab;
+      btn.setAttribute('aria-selected', String(selected));
+      panel.hidden = !selected;
+      if (selected) {
+        el.tabInk.style.transform = `translateX(calc(${index * 100}% + ${index * 3}px))`;
+      }
+    }
+  }
+
+  let activeCultTab = 'tech';
+
+  function switchCultTab(tab) {
+    activeCultTab = tab;
+    const map = {
+      tech: [el.cultTabBtnTech, el.cultTabTech, 0],
+      realms: [el.cultTabBtnRealms, el.cultTabRealms, 1],
+      ascend: [el.cultTabBtnAscend, el.cultTabAscend, 2],
+    };
+    for (const key of Object.keys(map)) {
+      const [btn, panel, index] = map[key];
+      const selected = key === tab;
+      btn.setAttribute('aria-selected', String(selected));
+      panel.hidden = !selected;
+      if (selected) {
+        el.cultTabInk.style.transform = `translateX(calc(${index * 100}% + ${index * 3}px))`;
+      }
+    }
+  }
+
+  function updateLayerRibbon() {
+    const unlocked = state.cultivation.unlocked;
+    el.layerRibbon.hidden = !unlocked;
+    if (!unlocked) return;
+    const isCult = state.layer === 'cultivation';
+    el.layerNow.textContent = isCult ? '玄幻层' : '科技层';
+    el.layerTechBtn.classList.toggle('active', !isCult);
+    el.layerCultBtn.classList.toggle('active', isCult);
+    el.layerNote.textContent = isCult
+      ? `飞升 ${state.ascensions} 次 · 道韵 ${fmt(state.cultivation.dao)}`
+      : '机器是舟，渡你去看另一片海。';
+  }
+
+  function switchLayer(layer, opts = {}) {
+    if (layer === 'cultivation' && !state.cultivation.unlocked) return;
+    state.layer = layer;
+    const isCult = layer === 'cultivation';
+    document.body.classList.toggle('cult-layer', isCult);
+    el.techGame.hidden = isCult;
+    el.cultGame.hidden = !isCult;
+    updateLayerRibbon();
+
+    if (isCult) {
+      FX.init(el.cultFxCanvas);
+      switchCultTab(activeCultTab);
+    } else {
+      FX.init(el.fxCanvas);
+      switchTab(activeTab);
+    }
+
+    updateHUD();
+    if (!opts.silent) {
+      logEvent(isCult ? '已进入玄幻层。灵台在机器的残骸上亮起。' : '已回到科技层。反应堆重新点火。', true);
+      saveSoon();
+    }
+  }
+
+  /* ───────────────────────── Toasts & log ───────────────────────── */
+
+  function toast(title, sub, kind = '', icon = '◆') {
+    if (!el.toasts) return;
+    while (el.toasts.childElementCount >= 2) el.toasts.firstElementChild.remove();
+    const node = document.createElement('div');
+    node.className = `toast ${kind}`.trim();
+    const iconEl = document.createElement('span');
+    iconEl.className = 'toast-ico';
+    iconEl.textContent = icon;
+    const body = document.createElement('span');
+    body.className = 'toast-body';
+    const t = document.createElement('span');
+    t.className = 'toast-title';
+    t.textContent = title;
+    const s = document.createElement('span');
+    s.className = 'toast-sub';
+    s.textContent = sub;
+    body.append(t, s);
+    node.append(iconEl, body);
+    el.toasts.appendChild(node);
+    window.setTimeout(() => {
+      node.classList.add('out');
+      window.setTimeout(() => node.remove(), 320);
+    }, 3600);
+  }
+
+  let logTimer = 0;
+  function logEvent(text, hot = false) {
+    if (!el.eventText) return;
+    el.eventText.textContent = text;
+    el.eventLog.classList.toggle('hot', hot);
+    el.eventLog.title = text;
+    window.clearTimeout(logTimer);
+    if (hot) logTimer = window.setTimeout(() => el.eventLog.classList.remove('hot'), 5000);
+  }
+
+  let cultLogTimer = 0;
+  function logCultEvent(text, hot = false) {
+    if (!el.cultEventText) return;
+    el.cultEventText.textContent = text;
+    el.cultEventLog.classList.toggle('hot', hot);
+    el.cultEventLog.title = text;
+    window.clearTimeout(cultLogTimer);
+    if (hot) cultLogTimer = window.setTimeout(() => el.cultEventLog.classList.remove('hot'), 5000);
+  }
+
+  /* ───────────────────────── Save / load ───────────────────────── */
+
+  let saveSoonTimer = 0;
+  let saveFlashTimer = 0;
+
+  function showSaveState(mode) {
+    if (!el.saveIndicator) return;
+    el.saveIndicator.classList.remove('saving', 'error');
+    if (mode === 'saving') {
+      el.saveIndicator.classList.add('saving');
+      setText(el.saveText, '保存中');
+    } else if (mode === 'error') {
+      el.saveIndicator.classList.add('error');
+      setText(el.saveText, '无法保存');
+    } else {
+      setText(el.saveText, '已保存');
+    }
+  }
+
+  function serializeState() {
+    return {
+      v: SAVE_VERSION,
+      energy: state.energy,
+      runEnergy: state.runEnergy,
+      totalEnergy: state.totalEnergy,
+      generators: state.generators,
+      upgrades: state.upgrades,
+      protocols: state.protocols,
+      achievements: state.achievements,
+      singularities: state.singularities,
+      totalSingularities: state.totalSingularities,
+      collapses: state.collapses,
+      layer: state.layer,
+      ascensions: state.ascensions,
+      multiverse: state.multiverse,
+      cultivation: state.cultivation,
+      stats: state.stats,
+      settings: state.settings,
+      buyMode: state.buyMode,
+      novaReadyAt: state.novaReadyAt,
+      novaBuffUntil: 0,
+      lastSave: now(),
+      startedAt: state.startedAt,
+      seenWelcome: state.seenWelcome,
+    };
+  }
+
+  function save() {
+    if (resetting) return;
+    const data = serializeState();
+    state.lastSave = data.lastSave;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      showSaveState('saved');
+    } catch (e) {
+      storageOK = false;
+      showSaveState('error');
+    }
+  }
+
+  function saveSoon() {
+    showSaveState('saving');
+    window.clearTimeout(saveSoonTimer);
+    saveSoonTimer = window.setTimeout(save, 700);
+  }
+
+  function loadGame() {
+    let raw = null;
+    try {
+      const stored = localStorage.getItem(SAVE_KEY);
+      if (stored) raw = JSON.parse(stored);
+    } catch (e) {
+      storageOK = false;
+    }
+    if (!raw) {
+      state = freshState();
+      return;
+    }
+
+    state = normalizeState(raw);
+    const stamp = now();
+    const away = (stamp - state.lastSave) / 1000;
+    state.novaBuffUntil = 0;
+
+    if (away > 60) {
+      const offlineLayer = state.layer;
+      const eps = offlineLayer === 'cultivation' ? cultTotalEps() : totalEps();
+      const gain = eps * Math.min(away, OFFLINE_CAP) * offlineEfficiency();
+      if (gain > 0 && Number.isFinite(gain)) {
+        if (offlineLayer === 'cultivation') addSpirit(gain);
+        else addEnergy(gain);
+        pendingOffline = {
+          seconds: away,
+          gain,
+          efficiency: offlineEfficiency(),
+          capped: away > OFFLINE_CAP,
+          layer: offlineLayer,
+        };
+      }
+    }
+
+    state.combo = 0;
+    state.comboTimer = 0;
+    state.lastSave = stamp;
+    state.novaReadyAt = Math.min(state.novaReadyAt, stamp + NOVA_FIRST_DELAY);
+  }
+
+  /* ───────────────────────── Dialogs ───────────────────────── */
+
+  function showDialog(dialog) {
+    if (!dialog) return;
+    document.querySelectorAll('dialog[open]').forEach((d) => {
+      if (d !== dialog) d.close();
+    });
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function closeDialog(dialog) {
+    if (dialog && dialog.open) dialog.close();
+  }
+
+  function showOfflineReport() {
+    if (!pendingOffline) return;
+    const { seconds, gain, efficiency, capped, layer } = pendingOffline;
+    el.offlineAmount.textContent = `+${fmt(gain)} ${layer === 'cultivation' ? '灵气' : '能量'}`;
+    const capText = capped ? ' · 已达 12 小时上限' : '';
+    el.offlineMeta.textContent = `离线 ${fmtDuration(seconds)} · 效率 ${Math.round(efficiency * 100)}%${capText}`;
+    showDialog(el.offlineDialog);
+    pendingOffline = null;
+  }
+
+  function openHelp() {
+    Sound.init();
+    Sound.tone(420, 0.08, 'sine', 0.03);
+    showDialog(el.helpDialog);
+  }
+
+  /* ───────────────────────── Ticking ───────────────────────── */
+
+  let achievementAcc = 0;
+
+  function tick(dt) {
+    state.stats.playTime += dt;
+
+    const eps = activeTotalEps();
+    if (eps > 0) {
+      if (state.layer === 'cultivation') addSpirit(eps * dt);
+      else addEnergy(eps * dt);
+    }
+
+    if (state.combo > 0) {
+      state.comboTimer -= dt;
+      if (state.comboTimer <= 0) {
+        state.combo = 0;
+        state.comboTimer = 0;
+      }
+    }
+
+    const cult = state.cultivation;
+    if (cult.combo > 0 && Date.now() - (cult.lastClickAt || 0) > CULT_COMBO_WINDOW) {
+      cult.combo = 0;
+      if (state.layer === 'cultivation') updateCultBuffRow();
+    }
+
+    if (state.settings.particles) FX.ambient(dt);
+
+    achievementAcc += dt;
+    if (achievementAcc >= 0.5) {
+      achievementAcc = 0;
+      checkAchievements();
+    }
+  }
+
+  /* ───────────────────────── Console ───────────────────────── */
+
+  let consoleAuthed = false;
+  let consoleHistory = [];
+  let consoleHistoryIndex = 0;
+
+  function consolePrint(text, kind = '') {
+    if (!el.consoleOutput) return;
+    const line = document.createElement('div');
+    line.className = `console-line ${kind}`.trim();
+    line.textContent = text;
+    el.consoleOutput.appendChild(line);
+    while (el.consoleOutput.children.length > 80) el.consoleOutput.firstElementChild.remove();
+    el.consoleOutput.scrollTop = el.consoleOutput.scrollHeight;
+  }
+
+  function consoleHelp() {
+    const lines = [
+      '可用命令：',
+      '  help                         显示本帮助',
+      '  status                       查看科技层 / 玄幻层状态',
+      '  give <energy|spirit|singularity|dao|ascension> <数值>',
+      '  layer <tech|cultivation>     切换层级',
+      '  unlock                       强制解锁玄幻层',
+      '  multiverse                   完成「多元宇宙开拓」',
+      '  ascend                       执行飞升（需先完成开拓）',
+      '  tribulation                  立即引动九重天劫',
+      '  attune                       归一 · 开启终局炫彩',
+      '  rainbow <on|off|auto>        控制炫彩形态',
+      '  passwd <新密码>              修改控制台密码',
+      '  save / clear / close / reset',
+    ];
+    lines.forEach((line) => consolePrint(line));
+  }
+
+  function parseAmount(value) {
+    const raw = String(value || '').trim().replace(/,/g, '').toLowerCase();
+    if (!raw) return NaN;
+    const direct = Number(raw);
+    if (Number.isFinite(direct)) return direct;
+    const match = raw.match(/^([0-9]*\.?[0-9]+)\s*([a-z]+)$/);
+    if (!match) return NaN;
+    const units = { k: 1e3, m: 1e6, b: 1e9, t: 1e12, qa: 1e15, qi: 1e18, sx: 1e21 };
+    const factor = units[match[2]];
+    if (!factor) return NaN;
+    return Number(match[1]) * factor;
+  }
+
+  function consoleStatus() {
+    consolePrint(`科技层 · 能量 ${fmt(state.energy)} / 奇点 ${fmt(state.singularities)} / 总奇点 ${fmt(state.totalSingularities)}`);
+    consolePrint(`科技倍率 ×${fmtMult(productionMultiplier())} · 多元宇宙 ${state.multiverse.completed ? '已完成' : state.multiverse.everCompleted ? '曾完成' : '未开启'} · 飞升 ${state.ascensions} 次`);
+    consolePrint(`玄幻层 · ${state.cultivation.unlocked ? '已解锁' : '未解锁'} / 灵气 ${fmt(state.cultivation.spirit)} / 境界 ${realmData().name} / 道韵 ${fmt(state.cultivation.dao)} / 天劫 ${state.cultivation.tribulations} 次`);
+    consolePrint(`当前层级：${state.layer === 'cultivation' ? '玄幻层' : '科技层'} · 自动存档 ${storageOK ? '正常' : '失败'}`);
+  }
+
+  function consoleRun(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return;
+    consolePrint(`root@forge:~$ ${raw}`, 'input');
+    const match = raw.match(/^(\S+)\s*(.*)$/);
+    const cmd = (match ? match[1] : '').toLowerCase();
+    const rest = match ? match[2].trim() : '';
+    const args = rest ? rest.split(/\s+/) : [];
+
+    if (cmd === 'help') { consoleHelp(); return; }
+    if (cmd === 'status') { consoleStatus(); return; }
+    if (cmd === 'clear') { el.consoleOutput.innerHTML = ''; consolePrint('终端已清空。', 'ok'); return; }
+    if (cmd === 'close') { closeDialog(el.consoleDialog); return; }
+    if (cmd === 'save') { save(); consolePrint('存档已写入本地。', 'ok'); return; }
+    if (cmd === 'version') { consolePrint('SINGULARITY FORGE v2.0 · ROOT TERMINAL', 'ok'); return; }
+    if (cmd === 'reset') { showDialog(el.resetDialog); consolePrint('已打开重置确认。', 'warn'); return; }
+    if (cmd === 'layer') {
+      if (args[0] === 'tech') { switchLayer('tech'); consolePrint('已切换到科技层。', 'ok'); }
+      else if (args[0] === 'cultivation' || args[0] === 'cult') {
+        if (!state.cultivation.unlocked) consolePrint('玄幻层尚未解锁。先执行 unlock。', 'err');
+        else { switchLayer('cultivation'); consolePrint('已切换到玄幻层。', 'ok'); }
+      } else consolePrint('用法：layer tech | layer cultivation', 'err');
+      return;
+    }
+    if (cmd === 'unlock') {
+      state.cultivation.unlocked = true;
+      state.ascensions = Math.max(1, state.ascensions);
+      state.cultivation.unlocked = true;
+      updateLayerRibbon();
+      switchLayer('cultivation');
+      updatePrismatic();
+      saveSoon();
+      consolePrint('玄幻层已解锁。灵台在机器的残骸上亮起。', 'ok');
+      return;
+    }
+    if (cmd === 'give') {
+      const type = (args[0] || '').toLowerCase();
+      const amount = parseAmount(args[1]);
+      if (!type || !Number.isFinite(amount) || amount <= 0) {
+        consolePrint('用法：give <energy|spirit|singularity|dao|ascension> <正数>', 'err');
+        return;
+      }
+      if (type === 'energy') { addEnergy(amount); consolePrint(`已注入 ${fmt(amount)} 能量。`, 'ok'); }
+      else if (type === 'spirit') {
+        if (!state.cultivation.unlocked) { consolePrint('玄幻层尚未解锁。', 'err'); return; }
+        addSpirit(amount); consolePrint(`已注入 ${fmt(amount)} 灵气。`, 'ok');
+      } else if (type === 'singularity' || type === 'sing') {
+        const n = Math.floor(amount);
+        state.singularities += n;
+        state.totalSingularities += n;
+        consolePrint(`已写入 ${fmt(n)} 颗奇点。`, 'ok');
+      } else if (type === 'dao') {
+        state.cultivation.dao += Math.floor(amount);
+        consolePrint(`已写入 ${fmt(Math.floor(amount))} 道韵。`, 'ok');
+      } else if (type === 'ascension' || type === 'asc') {
+        state.ascensions += Math.floor(amount);
+        state.cultivation.unlocked = true;
+        updateLayerRibbon();
+        updatePrismatic();
+        consolePrint(`飞升次数 +${Math.floor(amount)}。`, 'ok');
+      } else { consolePrint('未知资源类型。', 'err'); return; }
+      updateHUD();
+      saveSoon();
+      return;
+    }
+    if (cmd === 'multiverse') {
+      state.multiverse.completed = true;
+      state.multiverse.everCompleted = true;
+      state.multiverse.totalCompleted += 1;
+      updateHUD();
+      updatePrismatic();
+      saveSoon();
+      consolePrint('多元宇宙开拓完成。飞升协议已解锁。', 'ok');
+      return;
+    }
+    if (cmd === 'ascend') {
+      if (!state.multiverse.completed) { consolePrint('尚未完成「多元宇宙开拓」。先执行 multiverse。', 'err'); return; }
+      performAscension();
+      consolePrint('飞升完成。你已离开科技层。', 'ok');
+      return;
+    }
+    if (cmd === 'tribulation' || cmd === 'tribulate') {
+      if (!canTribulate()) { consolePrint('天劫未至：需要渡劫境与 1.00Sx 本局灵气。', 'err'); return; }
+      const tribulationReward = tribulationGain();
+      performTribulation();
+      consolePrint('九重天劫已过。道韵 +' + tribulationReward + '。', 'ok');
+      return;
+    }
+    if (cmd === 'attune') {
+      if (!canAttune()) { consolePrint('归一条件未满足：需完成多元宇宙开拓，并至少渡过一次天劫。', 'err'); return; }
+      performAttunement();
+      consolePrint('万界归一。终局炫彩形态已开启。', 'ok');
+      return;
+    }
+    if (cmd === 'rainbow') {
+      const mode = (args[0] || '').toLowerCase();
+      if (!['on', 'off', 'auto'].includes(mode)) { consolePrint('用法：rainbow on | off | auto', 'err'); return; }
+      state.settings.rainbowMode = mode;
+      updatePrismatic();
+      saveSoon();
+      consolePrint(`炫彩形态：${mode === 'on' ? '强制开启' : mode === 'off' ? '关闭' : '自动'}。`, 'ok');
+      return;
+    }
+    if (cmd === 'passwd') {
+      const next = rest.trim();
+      if (next.length < 1 || next.length > 32) { consolePrint('密码长度需为 1–32 个字符。', 'err'); return; }
+      state.settings.consolePass = next;
+      saveSoon();
+      consolePrint('控制台密码已更新。', 'ok');
+      return;
+    }
+    consolePrint(`未知命令：${cmd}。输入 help 查看命令。`, 'err');
+  }
+
+  function setConsoleAuth(auth) {
+    consoleAuthed = auth;
+    el.consoleLock.hidden = auth;
+    el.consoleUnlocked.hidden = !auth;
+    el.consoleError.textContent = '';
+    el.consolePass.value = '';
+    if (auth) {
+      if (!el.consoleOutput.dataset.ready) {
+        el.consoleOutput.dataset.ready = '1';
+        consolePrint('SINGULARITY FORGE ROOT TERMINAL v2.0', 'ok');
+        consolePrint(`已接入：${new Date().toLocaleString('zh-CN', { hour12: false })}`);
+        consolePrint('输入 help 查看命令。');
+      }
+      window.setTimeout(() => el.consoleInput.focus(), 30);
+    } else {
+      window.setTimeout(() => el.consolePass.focus(), 30);
+    }
+  }
+
+  function openConsole() {
+    Sound.init();
+    Sound.tone(520, 0.06, 'square', 0.02);
+    showDialog(el.consoleDialog);
+    if (consoleAuthed) setConsoleAuth(true);
+    else window.setTimeout(() => el.consolePass.focus(), 60);
+  }
+
+  function tryConsoleLogin(event) {
+    event.preventDefault();
+    const pass = el.consolePass.value.trim();
+    if (pass !== state.settings.consolePass) {
+      el.consoleError.textContent = '密码错误。核心拒绝接入。';
+      el.consoleDialog.classList.remove('shake');
+      void el.consoleDialog.offsetWidth;
+      el.consoleDialog.classList.add('shake');
+      Sound.error();
+      return;
+    }
+    setConsoleAuth(true);
+    Sound.tone(880, 0.08, 'sine', 0.03);
+  }
+
+  /* ───────────────────────── Boot ───────────────────────── */
+
+  let lastTick = now();
+  let uiAccumulator = 0;
+
+  function economyLoop() {
+    const stamp = now();
+    if (document.hidden) {
+      lastTick = stamp;
+      return;
+    }
+    let dt = (stamp - lastTick) / 1000;
+    lastTick = stamp;
+    if (!Number.isFinite(dt) || dt <= 0) return;
+    dt = Math.min(dt, 2);
+    tick(dt);
+    uiAccumulator += dt;
+    if (uiAccumulator >= 0.1) {
+      uiAccumulator = 0;
+      updateHUD();
+    }
+  }
+
+  function visualLoop(stamp) {
+    if (!Starfield.last) Starfield.last = stamp;
+    if (!FX.last) FX.last = stamp;
+    const dt = Math.min((stamp - FX.last) / 1000, 0.05);
+    FX.last = stamp;
+    Starfield.last = stamp;
+    Starfield.update(dt, stamp);
+    FX.update(dt);
+    window.requestAnimationFrame(visualLoop);
+  }
+
+  function bindEvents() {
+    el.coreBtn.addEventListener('click', handleCoreClick);
+    el.cultCoreBtn.addEventListener('click', handleCultClick);
+
+    el.veinList.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-vein]');
+      if (!card) return;
+      buyVein(card.dataset.vein);
+    });
+
+    el.techniqueList.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-tech]');
+      if (!card) return;
+      buyTechnique(card.dataset.tech);
+    });
+
+    document.querySelectorAll('[data-cult-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cultivation.buyMode = btn.dataset.cultMode;
+        document.querySelectorAll('[data-cult-mode]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        Sound.init();
+        Sound.tone(500, 0.05, 'sine', 0.02);
+        updateHUD();
+        saveSoon();
+      });
+      btn.setAttribute('aria-pressed', String(btn.dataset.cultMode === state.cultivation.buyMode));
+    });
+
+    el.realmBtn.addEventListener('click', () => {
+      if (state.cultivation.realm >= CULT_REALMS.length - 1) openTribulationDialog();
+      else breakthrough();
+    });
+    el.tribulationBtn.addEventListener('click', openTribulationDialog);
+    el.confirmTribulation.addEventListener('click', performTribulation);
+    el.attuneBtn.addEventListener('click', openAttuneDialog);
+    el.confirmAttune.addEventListener('click', performAttunement);
+    el.multiverseBtn.addEventListener('click', buyMultiverse);
+    el.ascendBtn.addEventListener('click', openAscendDialog);
+    el.confirmAscend.addEventListener('click', performAscension);
+
+    el.layerTechBtn.addEventListener('click', () => switchLayer('tech'));
+    el.layerCultBtn.addEventListener('click', () => switchLayer('cultivation'));
+
+    el.consoleBtn.addEventListener('click', openConsole);
+    el.consoleLoginForm.addEventListener('submit', tryConsoleLogin);
+    el.consoleForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = el.consoleInput.value;
+      if (!value.trim()) return;
+      consoleHistory.push(value);
+      if (consoleHistory.length > 40) consoleHistory.shift();
+      consoleHistoryIndex = consoleHistory.length;
+      consoleRun(value);
+      el.consoleInput.value = '';
+      saveSoon();
+    });
+    el.consoleLockBtn.addEventListener('click', () => setConsoleAuth(false));
+    el.consoleInput.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!consoleHistory.length) return;
+        consoleHistoryIndex = Math.max(0, consoleHistoryIndex - 1);
+        el.consoleInput.value = consoleHistory[consoleHistoryIndex] || '';
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        consoleHistoryIndex = Math.min(consoleHistory.length, consoleHistoryIndex + 1);
+        el.consoleInput.value = consoleHistory[consoleHistoryIndex] || '';
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.ctrlKey && event.shiftKey && (event.key === '`' || event.key === '~')) {
+        event.preventDefault();
+        openConsole();
+      }
+    });
+
+    el.genList.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-gen]');
+      if (!card) return;
+      buyGenerator(card.dataset.gen);
+    });
+
+    el.upgradeList.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-up]');
+      if (!card) return;
+      buyUpgrade(card.dataset.up);
+    });
+
+    el.protocolList.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-protocol]');
+      if (!card) return;
+      buyProtocol(card.dataset.protocol);
+    });
+
+    document.querySelectorAll('.buy-modes button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.buyMode = btn.dataset.mode;
+        document.querySelectorAll('.buy-modes button').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        Sound.init();
+        Sound.tone(480, 0.05, 'sine', 0.02);
+        updateHUD();
+        saveSoon();
+      });
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.buyMode));
+    });
+
+    document.querySelectorAll('.tabs [role="tab"][data-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        switchTab(tab.dataset.tab);
+        Sound.init();
+        Sound.tone(560, 0.05, 'sine', 0.018);
+      });
+    });
+
+    document.querySelectorAll('[data-cult-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        switchCultTab(tab.dataset.cultTab);
+        Sound.init();
+        Sound.tone(620, 0.05, 'sine', 0.018);
+      });
+    });
+
+    el.novaBtn.addEventListener('click', fireNova);
+    el.collapseBtn.addEventListener('click', openCollapseDialog);
+    el.confirmCollapse.addEventListener('click', performCollapse);
+
+    el.soundBtn.addEventListener('click', () => {
+      state.settings.sound = !state.settings.sound;
+      Sound.enabled = state.settings.sound;
+      el.soundBtn.setAttribute('aria-pressed', String(state.settings.sound));
+      el.soundBtn.setAttribute('aria-label', state.settings.sound ? '关闭音效' : '开启音效');
+      if (state.settings.sound) {
+        Sound.init();
+        Sound.tone(660, 0.1, 'sine', 0.035);
+      }
+      saveSoon();
+    });
+
+    el.helpBtn.addEventListener('click', openHelp);
+    el.resetBtn.addEventListener('click', () => {
+      closeDialog(el.helpDialog);
+      showDialog(el.resetDialog);
+    });
+
+    el.confirmReset.addEventListener('click', () => {
+      resetting = true;
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* noop */ }
+      window.location.reload();
+    });
+
+    el.startBtn.addEventListener('click', () => {
+      state.seenWelcome = true;
+      Sound.init();
+      Sound.unlock();
+      FX.burstCenter(60, { colors: ['#5ee7ff', '#a78bfa', '#ffd166'], speed: 240, life: 1, size: 2.6 });
+      closeDialog(el.welcomeDialog);
+      save();
+      logEvent('核心已点燃。第一次点击，永远是最重要的一次。', true);
+      if (pendingOffline) window.setTimeout(showOfflineReport, 500);
+      if (state.layer === 'cultivation') el.cultCoreBtn.focus({ preventScroll: true });
+      else el.coreBtn.focus({ preventScroll: true });
+    });
+
+    el.welcomeDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+    });
+
+    el.ownedToggle.addEventListener('click', () => {
+      const expanded = el.ownedToggle.getAttribute('aria-expanded') === 'true';
+      el.ownedToggle.setAttribute('aria-expanded', String(!expanded));
+      el.ownedList.hidden = expanded;
+    });
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dialog = btn.closest('dialog');
+        closeDialog(dialog);
+      });
+    });
+
+    document.querySelectorAll('dialog').forEach((dialog) => {
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog && dialog !== el.welcomeDialog) closeDialog(dialog);
+      });
+    });
+
+    el.brandHome.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (state.layer === 'cultivation') el.cultCoreBtn.focus({ preventScroll: true });
+      else el.coreBtn.focus({ preventScroll: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        save();
+      } else {
+        const stamp = now();
+        const away = (stamp - lastTick) / 1000;
+        if (away > 60) {
+          const eps = activeTotalEps();
+          const gain = eps * away * 0.5;
+          if (gain > 0) {
+            if (state.layer === 'cultivation') addSpirit(gain);
+            else addEnergy(gain);
+            const unit = state.layer === 'cultivation' ? '灵气' : '能量';
+            toast(state.layer === 'cultivation' ? '灵台持续吐纳' : '核心持续运转', `离开 ${fmtDuration(away)}，获得 +${fmt(gain)} ${unit}`, 'green', '◷');
+            logEvent(`你离开的 ${fmtDuration(away)} 里，${state.layer === 'cultivation' ? '灵台以 50% 效率继续吐纳' : '核心以 50% 效率继续运转'}。`, true);
+          }
+        }
+        lastTick = stamp;
+        updateHUD();
+      }
+    });
+
+    window.addEventListener('pagehide', save);
+    window.addEventListener('beforeunload', () => {
+      if (!resetting) save();
+    });
+
+    window.setInterval(save, 5000);
+    window.setInterval(economyLoop, 100);
+    window.requestAnimationFrame(visualLoop);
+  }
+
+  function init() {
+    cacheDom();
+    loadGame();
+    Sound.enabled = state.settings.sound;
+    FX.enabled = state.settings.particles;
+
+    buildGenerators();
+    buildUpgrades();
+    buildProtocols();
+    buildAchievements();
+    buildVeins();
+    buildTechniques();
+    buildRealms();
+    renderOwned();
+
+    el.soundBtn.setAttribute('aria-pressed', String(state.settings.sound));
+    el.soundBtn.setAttribute('aria-label', state.settings.sound ? '关闭音效' : '开启音效');
+    el.ownedToggle.setAttribute('aria-expanded', 'false');
+    el.ownedList.hidden = true;
+
+    switchTab('upgrades');
+    switchLayer(state.cultivation.unlocked ? state.layer : 'tech', { silent: true });
+    updatePrismatic();
+    updateHUD();
+    Starfield.init(el.starfield);
+    bindEvents();
+
+    lastTick = now();
+    if (!state.seenWelcome) {
+      showDialog(el.welcomeDialog);
+    } else if (pendingOffline) {
+      window.setTimeout(showOfflineReport, 900);
+    }
+
+    if (!storageOK) {
+      showSaveState('error');
+      logEvent('浏览器禁止了本地存储，本次进度可能无法保留。', true);
+    } else if (state.seenWelcome) {
+      logEvent('熔炉重新上线。所有设施继续运转。', false);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();

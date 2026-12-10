@@ -1,0 +1,167 @@
+/* ==========================================================================
+   site-motion.css · 全站悬停 / 焦点微交互
+   最后加载，只负责「可点击控件的状态反馈」，不改布局与配色。
+   原则：150–300ms、只动 transform/box-shadow/颜色、尊重 prefers-reduced-motion。
+   ========================================================================== */
+
+:root {
+  --dwk-ease-out: cubic-bezier(.22, .68, .36, 1);
+  --dwk-ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+}
+
+/* 1) 基础过渡层 ------------------------------------------------------------
+   只声明会用的属性，避免 `transition: all` 引起意外的布局动画。 */
+button,
+.link-card,
+.site-nav a,
+.panel a,
+.tab-btn,
+.inv-tab,
+.album-tab,
+.record-tab,
+.gambling-tab,
+.draw-btn,
+.game-action,
+.ctrl-btn {
+  transition:
+    transform 220ms var(--dwk-ease-out),
+    box-shadow 220ms var(--dwk-ease-out),
+    border-color 220ms var(--dwk-ease-out),
+    background-color 220ms var(--dwk-ease-out),
+    color 200ms var(--dwk-ease-out),
+    filter 220ms var(--dwk-ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+  /* 2) 按钮：轻微抬起 + 柔和阴影，按下时回落 ------------------------------
+     :where() 把排除项的选择器权重归零，保证各页自带的 hover（如抽卡页的
+     .btn-hover 放大、.draw-btn 光晕）始终优先于这一层通用规则。 */
+  button:where(:not([disabled]):not(.draw-card):not(.ms-cell)):hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 24px -10px rgb(0 0 0 / 72%),
+      0 0 0 1px rgb(255 255 255 / 10%);
+  }
+
+  button:where(:not([disabled]):not(.draw-card):not(.ms-cell)):active {
+    transform: translateY(0) scale(.985);
+    box-shadow: 0 4px 12px -6px rgb(0 0 0 / 60%);
+  }
+
+  /* 3) 卡片：抬得更高，描边同时亮起（首页入口 / 图鉴卡） ------------------ */
+  .link-card:hover {
+    transform: translateY(-6px) scale(1.012);
+    border-color: #fff;
+    box-shadow:
+      0 22px 48px -18px rgb(0 0 0 / 72%),
+      0 0 0 1px rgb(255 224 183 / 45%);
+  }
+
+  .link-card:active {
+    transform: translateY(-2px) scale(.998);
+  }
+
+  /* 4) 光泽扫过：只给主 CTA，避免满屏都在闪 ------------------------------ */
+  .link-card,
+  .draw-btn,
+  #title-screen button,
+  .game-action {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .link-card::after,
+  .draw-btn::after,
+  #title-screen button::after,
+  .game-action::after {
+    content: '';
+    position: absolute;
+    inset: -40% -10%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg,
+        transparent 38%,
+        rgb(255 255 255 / 26%) 50%,
+        transparent 62%);
+    transform: translateX(-140%);
+    transition: transform 720ms var(--dwk-ease-out);
+  }
+
+  .link-card:hover::after,
+  .draw-btn:hover::after,
+  #title-screen button:hover::after,
+  .game-action:hover::after {
+    transform: translateX(140%);
+  }
+
+  .link-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 5) 文字链接：下划线从左扫入，不改变行高 ------------------------------ */
+  .site-nav a,
+  .panel a {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 1px;
+    transition: background-size 260ms var(--dwk-ease-out), color 200ms var(--dwk-ease-out);
+  }
+
+  .site-nav a:hover,
+  .panel a:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* 6) 键盘焦点：全站统一的可见焦点环 -------------------------------------- */
+:focus-visible {
+  outline: 2px solid rgb(255 224 183 / 92%);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 7) 触摸设备：:hover 会「粘住」不散，关掉位移与光泽，只保留颜色反馈 ------ */
+@media (hover: none) {
+
+  button:where(:not([disabled]):not(.draw-card):not(.ms-cell)):hover,
+  .link-card:hover,
+  #title-screen button:hover,
+  .draw-btn:hover,
+  .game-action:hover {
+    transform: none;
+  }
+
+  button:where(:not([disabled]):not(.draw-card):not(.ms-cell)):active {
+    transform: scale(.985);
+  }
+
+  .link-card::after,
+  .draw-btn::after,
+  #title-screen button::after,
+  .game-action::after {
+    display: none;
+  }
+}
+
+/* 8) 减少动态效果：只保留颜色反馈 ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+  button:hover,
+  .link-card:hover,
+  .link-card:active,
+  button:active {
+    transform: none;
+  }
+
+  .link-card::after,
+  .draw-btn::after,
+  #title-screen button::after,
+  .game-action::after {
+    display: none;
+  }
+}

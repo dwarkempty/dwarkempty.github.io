@@ -77,7 +77,30 @@
       content: "";
     }
 
-    .intro { max-width: 700px; padding: 74px 0 46px; }
+    .intro {
+      position: relative;
+      isolation: isolate;
+      max-width: 700px;
+      padding: 74px 0 46px;
+    }
+
+    /* 文案区的局部暗角：只压暗文字所在的左侧，不整体降低插画亮度 */
+    .intro::before {
+      position: absolute;
+      z-index: -1;
+      inset: -26px -64px -30px -56px;
+      border-radius: 32px;
+      background: radial-gradient(
+        118% 96% at 6% 44%,
+        rgb(9 14 12 / 76%) 0%,
+        rgb(9 14 12 / 54%) 42%,
+        rgb(9 14 12 / 18%) 66%,
+        transparent 78%
+      );
+      filter: blur(8px);
+      content: "";
+      pointer-events: none;
+    }
     h1 {
       margin: 0;
       font-size: clamp(42px, 7vw, 76px);
@@ -176,6 +199,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/site-motion.css">
 </head>
 <body>
   <main class="page">

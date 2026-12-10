@@ -93,12 +93,30 @@ body {
 
 .sakura-petal {
     position: absolute;
+    top: 0;
+    left: 0;
     color: #f9a8d4;
     font-size: 13px;
-    animation: petalFall linear forwards;
+    animation: petalFall var(--dur, 10s) linear forwards;
     pointer-events: none;
     z-index: 20;
-    text-shadow: 0 0 6px #f9a8d4;
+    opacity: .8;
+    filter: saturate(.9);
+    will-change: transform, opacity;
+}
+
+/* 花瓣：从屏幕上方飘落到下方，横向摆动 + 自转，两端淡入淡出 */
+@keyframes petalFall {
+    0% {
+        transform: translate3d(0, -8vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    10% { opacity: var(--o, .85); }
+    55% { transform: translate3d(var(--sway, 6vw), 54vh, 0) rotate(200deg); }
+    100% {
+        transform: translate3d(calc(var(--sway, 6vw) * -0.7), 112vh, 0) rotate(380deg);
+        opacity: 0;
+    }
 }
 
 .diary-page {

@@ -66,19 +66,23 @@ function updateProgress() {
 function spawnSakura(count = 12) {
     const container = document.getElementById('sakura-container');
     if (!container) return;
+    // 尊重系统的「减少动态效果」设置
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     for (let i = 0; i < count; i++) {
         setTimeout(() => {
             const p = document.createElement('div');
             p.className = 'sakura-petal';
-            p.innerHTML = Math.random() > 0.5 ? '❀' : '🌸';
+            p.innerHTML = Math.random() > 0.25 ? '❀' : '🌸';
+            const dur = Math.random() * 8 + 7;
             p.style.left = Math.random() * 100 + 'vw';
-            p.style.top = '-10px';
-            p.style.animationDuration = (Math.random() * 9 + 6) + 's';
-            p.style.opacity = Math.random() * 0.5 + 0.45;
-            p.style.fontSize = (Math.random() * 9 + 11) + 'px';
+            p.style.fontSize = (Math.random() * 8 + 10) + 'px';
+            // 由 CSS 变量驱动：下落时长、横向摆幅、峰值透明度
+            p.style.setProperty('--dur', dur.toFixed(2) + 's');
+            p.style.setProperty('--sway', (Math.random() * 18 - 9).toFixed(1) + 'vw');
+            p.style.setProperty('--o', (Math.random() * 0.4 + 0.35).toFixed(2));
             container.appendChild(p);
-            setTimeout(() => p.remove(), 16000);
-        }, i * 28);
+            setTimeout(() => p.remove(), dur * 1000 + 600);
+        }, i * 30);
     }
 }
 
@@ -674,9 +678,9 @@ function initGame() {
     
     setInterval(() => {
         if (!document.getElementById('title-screen').classList.contains('hidden')) {
-            spawnSakura(5);
+            spawnSakura(4);
         }
-    }, 420);
+    }, 760);
     
     const titleArea = document.getElementById('title-screen');
     if (titleArea) {

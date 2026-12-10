@@ -17,6 +17,10 @@
   const TRIBULATION_REQ = 1e18;
   const DAO_BONUS = 0.1;
   const ATTUNE_BONUS = 1;
+  const ASCENSION_COLLAPSE_REQ = 3;
+  // 升级成本只吃“全局永久加成”的 90%，且科技/玄幻各自独立计算。
+  const COST_INFLATION_RATE = 0.9;
+  const MOBILE = window.matchMedia('(max-width: 700px)').matches;
 
   const COMBO_WINDOW = 1.6;
   const MILESTONES = [10, 25, 50, 100, 200, 350, 500];
@@ -276,6 +280,7 @@
       singularities: 0,
       totalSingularities: 0,
       collapses: 0,
+      ascensionCollapses: 0,
       layer: 'tech',
       ascensions: 0,
       multiverse: { completed: false, everCompleted: false, totalCompleted: 0 },
@@ -308,6 +313,12 @@
     s.singularities = Math.floor(s.singularities);
     s.totalSingularities = Math.floor(s.totalSingularities);
     s.collapses = Math.floor(s.collapses);
+    // 旧存档没有本轮计数；至少按历史坍缩数补足一次飞升资格。
+    s.ascensionCollapses = clamp(
+      Math.floor(safeNumber(raw.ascensionCollapses, Math.min(ASCENSION_COLLAPSE_REQ, s.collapses))),
+      0,
+      999
+    );
 
     if (raw.generators && typeof raw.generators === 'object') {
       for (const g of GENERATORS) s.generators[g.id] = Math.floor(safeNumber(raw.generators[g.id], 0));
@@ -383,6 +394,35 @@
     let bonus = 0;
     for (const a of ACHIEVEMENTS) if (state.achievements[a.id]) bonus += a.bonus;
     return bonus;
+  }
+
+  // 科技层永久加成只取奇点带来的部分；“成本成长”是它的 90%。
+  function techPrestigeBonus() {
+    return 1 + 0.2 * state.totalSingularities;
+  }
+
+  function cultPrestigeBonus() {
+    return 1 + DAO_BONUS * state.cultivation.dao;
+  }
+
+  function techCostMultiplier() {
+    return 1 + COST_INFLATION_RATE * (techPrestigeBonus() - 1);
+  }
+
+  function cultCostMultiplier() {
+    return 1 + COST_INFLATION_RATE * (cultPrestigeBonus() - 1);
+  }
+
+  function upgradeCost(u) {
+    return Math.ceil(u.cost * techCostMultiplier());
+  }
+
+  function techniqueCost(t) {
+    return Math.ceil(t.cost * cultCostMultiplier());
+  }
+
+  function canAscend() {
+    return state.ascensionCollapses >= ASCENSION_COLLAPSE_REQ;
   }
 
   function novaActive() {
@@ -963,7 +1003,7 @@
       const parent = this.canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.dpr = Math.min(window.devicePixelRatio || 1, MOBILE ? 1 : 2);
       this.w = Math.max(1, rect.width);
       this.h = Math.max(1, rect.height);
       this.canvas.width = Math.round(this.w * this.dpr);
@@ -983,9 +1023,10 @@
       const life = options.life || 0.8;
       const size = options.size || 2.4;
       const gravity = options.gravity != null ? options.gravity : 40;
-      const total = reducedMotion ? Math.ceil(count * 0.35) : count;
+      const total = reducedMotion || MOBILE ? Math.ceil(count * 0.45) : count;
+      const maxParticles = MOBILE ? 120 : 520;
       for (let i = 0; i < total; i += 1) {
-        if (this.particles.length > 520) break;
+        if (this.particles.length > maxParticles) break;
         const angle = Math.random() * Math.PI * 2;
         const force = speed * (0.25 + Math.random() * 0.9);
         const lifespan = life * (0.55 + Math.random() * 0.7);
@@ -1028,7 +1069,7 @@
         ctx.globalAlpha = alpha;
         ctx.fillStyle = p.color;
         ctx.shadowColor = p.color;
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = MOBILE ? 0 : 8;
         ctx.beginPath();
         ctx.arc(p.x, p.y, Math.max(0.4, p.size * (0.4 + alpha * 0.6)), 0, Math.PI * 2);
         ctx.fill();
@@ -1042,9 +1083,9 @@
     ambient(dt) {
       if (reducedMotion || !state.settings.particles) return;
       this.idleAcc += dt;
-      if (this.idleAcc < 0.7) return;
+      if (this.idleAcc < (MOBILE ? 1.2 : 0.7)) return;
       this.idleAcc = 0;
-      if (this.particles.length > 46) return;
+      if (this.particles.length > (MOBILE ? 24 : 46)) return;
       const angle = Math.random() * Math.PI * 2;
       const radius = this.w * 0.17 * Math.random();
       const x = this.w / 2 + Math.cos(angle) * radius;
@@ -1079,7 +1120,7 @@
     },
 
     resize() {
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.dpr = Math.min(window.devicePixelRatio || 1, MOBILE ? 1 : 2);
       this.w = window.innerWidth;
       this.h = window.innerHeight;
       this.canvas.width = Math.round(this.w * this.dpr);
@@ -1087,7 +1128,7 @@
       this.canvas.style.width = `${this.w}px`;
       this.canvas.style.height = `${this.h}px`;
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const count = Math.min(150, Math.round((this.w * this.h) / 14000));
+      const count = MOBILE ? 45 : Math.min(150, Math.round((this.w * this.h) / 14000));
       this.stars = Array.from({ length: count }, () => ({
         x: Math.random() * this.w,
         y: Math.random() * this.h,
@@ -1116,7 +1157,7 @@
     },
 
     update(dt, time) {
-      if (reducedMotion) return;
+      if (reducedMotion || MOBILE) return;
       for (const star of this.stars) {
         star.y += star.speed * dt;
         if (star.y > this.h + 2) {
@@ -1250,7 +1291,6 @@
     if (crit) {
       Sound.crit();
       flashCoreCrit();
-      shake();
     } else {
       Sound.click();
     }
@@ -1262,7 +1302,8 @@
     }
 
     checkAchievements();
-    updateHUD();
+    updateFastUI();
+    updateCombo();
     saveSoon();
   }
 
@@ -1301,12 +1342,12 @@
     if (crit) {
       Sound.crit();
       flashCultCrit();
-      shake();
     } else {
       Sound.click();
     }
 
-    updateHUD();
+    updateFastUI();
+    updateCultBuffRow();
     saveSoon();
   }
 
@@ -1369,11 +1410,12 @@
       Sound.error();
       return;
     }
-    if (state.energy + 1e-6 < u.cost) {
+    const cost = upgradeCost(u);
+    if (state.energy + 1e-6 < cost) {
       Sound.error();
       return;
     }
-    state.energy -= u.cost;
+    state.energy -= cost;
     state.upgrades[id] = true;
     Sound.unlock();
     FX.burstCenter(34, { colors: ['#5ee7ff', '#a78bfa', '#ffd166'], speed: 230, life: 0.8, size: 2.4 });
@@ -1451,11 +1493,12 @@
       Sound.error();
       return;
     }
-    if (c.spirit + 1e-6 < t.cost) {
+    const cost = techniqueCost(t);
+    if (c.spirit + 1e-6 < cost) {
       Sound.error();
       return;
     }
-    c.spirit -= t.cost;
+    c.spirit -= cost;
     c.techniques[id] = true;
     Sound.unlock();
     FX.burstCenter(34, { colors: ['#7dffcf', '#ffe6a3', '#fff8db'], speed: 230, life: 0.8, size: 2.4 });
@@ -1590,6 +1633,7 @@
     state.singularities += gain;
     state.totalSingularities += gain;
     state.collapses += 1;
+    state.ascensionCollapses = Math.min(999, state.ascensionCollapses + 1);
     if (state.runEnergy > (state.stats.bestRun || 0)) state.stats.bestRun = state.runEnergy;
 
     const keepUpgrades = state.protocols.p_keep > 0;
@@ -1640,22 +1684,23 @@
   }
 
   function openAscendDialog() {
-    if (!state.multiverse.completed) return;
+    if (!canAscend()) return;
     const next = state.ascensions + 1;
     el.ascendFrom.textContent = `${state.ascensions} → ${next}`;
     el.ascendBonus.textContent = `+${Math.round((next * 0.5) * 100)}%`;
-    el.ascendUnlock.textContent = '玄幻层';
+    el.ascendUnlock.textContent = `${state.ascensionCollapses} / ${ASCENSION_COLLAPSE_REQ} 次坍缩`;
     showDialog(el.ascendDialog);
   }
 
   function performAscension() {
-    if (!state.multiverse.completed) return;
+    if (!canAscend()) return;
     el.ascendDialog.close();
     Sound.init();
     Sound.prestige();
 
     state.ascensions += 1;
     state.cultivation.unlocked = true;
+    state.ascensionCollapses = 0;
     state.multiverse.completed = false;
     state.layer = 'cultivation';
 
@@ -1885,7 +1930,8 @@
       if (!view) continue;
       const bought = hasUpgrade(u.id);
       const unlocked = upgradeUnlocked(u);
-      const affordable = state.energy + 1e-6 >= u.cost;
+      const cost = upgradeCost(u);
+      const affordable = state.energy + 1e-6 >= cost;
       view.card.classList.toggle('is-bought', bought);
       view.card.classList.toggle('is-locked', !unlocked && !bought);
       view.card.classList.toggle('can-buy', unlocked && affordable && !bought);
@@ -1893,7 +1939,8 @@
       if (!unlocked && !bought) {
         setText(view.cost, reqText(u));
       } else {
-        setText(view.cost, fmt(u.cost));
+        setText(view.cost, fmt(cost));
+        view.cost.title = `坍缩使强化成本 ×${techCostMultiplier().toFixed(2)}`;
       }
     }
   }
@@ -1959,12 +2006,10 @@
     if (completed) {
       el.multiverseBtn.disabled = true;
       setText(el.multiverseBtn, '工程已完成 · 坐标已写入');
-      setText(el.multiverseHint, '打开飞升协议，离开科技层。');
+      setText(el.multiverseHint, '工程已完成。万界归一需要它；飞升只需本轮 3 次坍缩。');
       el.multiverseCard.classList.add('is-complete');
-      el.ascendCard.hidden = false;
     } else {
       el.multiverseCard.classList.remove('is-complete');
-      el.ascendCard.hidden = true;
       if (!multiverseRequirementMet()) {
         el.multiverseBtn.disabled = true;
         setText(el.multiverseBtn, '开拓尚未开始');
@@ -1979,19 +2024,36 @@
         setText(el.multiverseHint, '启动后将消耗全部所需能量，并永久记录这次开拓。');
       }
     }
+
+    // 飞升不再绑定多元宇宙；本轮坍缩 3 次即可。
+    const ascendReady = canAscend();
+    el.ascendCard.hidden = !ascendReady;
+    if (ascendReady) {
+      el.ascendBtn.disabled = false;
+      el.ascendBtn.setAttribute('aria-label', `飞升，已满足本轮 ${ASCENSION_COLLAPSE_REQ} 次坍缩条件`);
+    }
   }
 
   function updateCultBuffRow() {
     const c = state.cultivation;
-    const signature = `${c.dao}|${state.ascensions}|${c.attuned}|${c.realm}|${c.combo || 0}`;
-    if (signature === updateCultBuffRow.last) return;
-    updateCultBuffRow.last = signature;
-    const chunks = [`<span class="buff-pill cult"><span>境界</span><b>${realmData().name}</b></span>`];
-    if (c.combo > 0) chunks.push(`<span class="buff-pill cult-combo"><span>共鸣</span><b>×${fmtMult(cultComboMultiplier())}</b><span class="buff-time">${c.combo} 连</span></span>`);
-    if (c.dao > 0) chunks.push(`<span class="buff-pill"><span>道韵</span><b>+${Math.round(c.dao * DAO_BONUS * 100)}%</b></span>`);
-    if (state.ascensions > 0) chunks.push(`<span class="buff-pill"><span>飞升</span><b>×${fmtMult(ascensionMultiplier())}</b></span>`);
-    if (c.attuned) chunks.push(`<span class="buff-pill rainbow"><span>归一</span><b>×2.00</b></span>`);
-    el.cultBuffRow.innerHTML = chunks.join('');
+    const hasCombo = c.combo > 0;
+    const signature = `${c.dao}|${state.ascensions}|${c.attuned}|${c.realm}|${hasCombo}`;
+    if (signature !== updateCultBuffRow.last) {
+      updateCultBuffRow.last = signature;
+      const chunks = [`<span class="buff-pill cult"><span>境界</span><b>${realmData().name}</b></span>`];
+      if (hasCombo) chunks.push(`<span class="buff-pill cult-combo"><span>共鸣</span><b>×${fmtMult(cultComboMultiplier())}</b><span class="buff-time">${c.combo} 连</span></span>`);
+      if (c.dao > 0) chunks.push(`<span class="buff-pill"><span>道韵</span><b>+${Math.round(c.dao * DAO_BONUS * 100)}%</b></span>`);
+      if (state.ascensions > 0) chunks.push(`<span class="buff-pill"><span>飞升</span><b>×${fmtMult(ascensionMultiplier())}</b></span>`);
+      if (c.attuned) chunks.push(`<span class="buff-pill rainbow"><span>归一</span><b>×2.00</b></span>`);
+      el.cultBuffRow.innerHTML = chunks.join('');
+    }
+    const comboPill = el.cultBuffRow.querySelector('.cult-combo');
+    if (comboPill) {
+      const value = comboPill.querySelector('b');
+      const timer = comboPill.querySelector('.buff-time');
+      if (value) setText(value, `×${fmtMult(cultComboMultiplier())}`);
+      if (timer) setText(timer, `${c.combo} 连`);
+    }
   }
 
   function updateVeinCards(pm, veinEps) {
@@ -2048,28 +2110,20 @@
       if (!view) continue;
       const bought = !!c.techniques[t.id];
       const unlocked = c.realm >= t.reqRealm;
-      const affordable = c.spirit + 1e-6 >= t.cost;
+      const cost = techniqueCost(t);
+      const affordable = c.spirit + 1e-6 >= cost;
       view.card.classList.toggle('is-bought', bought);
       view.card.classList.toggle('is-locked', !unlocked && !bought);
       view.card.classList.toggle('can-buy', unlocked && affordable && !bought);
       view.card.disabled = bought || !unlocked || !affordable;
-      setText(view.cost, bought ? '已参悟' : !unlocked ? `${CULT_REALMS[t.reqRealm].name}解锁` : fmt(t.cost));
+      setText(view.cost, bought ? '已参悟' : !unlocked ? `${CULT_REALMS[t.reqRealm].name}解锁` : fmt(cost));
+      if (!bought && unlocked) view.cost.title = `道韵使功法成本 ×${cultCostMultiplier().toFixed(2)}`;
     }
   }
 
-  function updateRealmUI() {
+  function updateRealmChip() {
     const c = state.cultivation;
-    CULT_REALMS.forEach((r, i) => {
-      const view = refs.realms[i];
-      if (!view) return;
-      const current = i === c.realm;
-      const passed = i < c.realm;
-      view.card.classList.toggle('current', current);
-      view.card.classList.toggle('passed', passed);
-      setText(view.state, current ? '当前' : passed ? '已过' : '未至');
-    });
     setText(el.realmName, realmData().name);
-    setText(el.realmMultiplier, realmData().name);
     el.realmChip.classList.toggle('max', c.realm === CULT_REALMS.length - 1);
 
     if (c.realm < CULT_REALMS.length - 1) {
@@ -2088,6 +2142,20 @@
       setText(el.realmBtnSub, ready ? `可获 ${tribulationGain()} 道韵 · 本层重置` : '积累 1.00Sx 本局灵气');
       el.realmBtn.classList.toggle('ready-tribulation', ready);
     }
+  }
+
+  function updateRealmUI() {
+    const c = state.cultivation;
+    CULT_REALMS.forEach((r, i) => {
+      const view = refs.realms[i];
+      if (!view) return;
+      const current = i === c.realm;
+      const passed = i < c.realm;
+      view.card.classList.toggle('current', current);
+      view.card.classList.toggle('passed', passed);
+      setText(view.state, current ? '当前' : passed ? '已过' : '未至');
+    });
+    updateRealmChip();
   }
 
   function updateDaoUI() {
@@ -2133,14 +2201,15 @@
     setText(el.cultCorePlus, `+${fmt(click)}`);
     setText(el.veinEps, `+${fmt(veins)} / 秒`);
     setText(el.realmMultiplier, realmData().name);
+    updateRealmChip();
     setText(el.cultHint, `点击灵台吐纳灵气 · 暴击 ×8 · 当前境界 ${realmData().name}`);
 
     updateTopBar(pm);
     updateCultBuffRow();
     updateVeinCards(pm, veins);
-    updateTechniqueCards();
-    updateRealmUI();
-    updateDaoUI();
+    if (activeCultTab === 'tech') updateTechniqueCards();
+    else if (activeCultTab === 'realms') updateRealmUI();
+    else updateDaoUI();
   }
 
   function updatePrismatic() {
@@ -2176,21 +2245,26 @@
     updateCombo();
     updateNova();
     updateGeneratorCards(pm, genEps);
-    updateUpgradeCards();
-    updatePrestigeUI();
-    updateAchievementUI();
-    updateEndUI();
+    if (activeTab === 'upgrades') updateUpgradeCards();
+    else if (activeTab === 'prestige') updatePrestigeUI();
+    else if (activeTab === 'ach') updateAchievementUI();
+    else if (activeTab === 'end') updateEndUI();
   }
 
   function updateFastUI() {
     if (state.layer === 'cultivation') {
+      const pm = cultProductionMultiplier();
       setText(el.spiritValue, fmt(state.cultivation.spirit));
       setText(el.spiritEpsValue, `+${fmt(cultTotalEps())}`);
+      setText(el.spiritClickValue, `+${fmt(spiritClickPower(pm))}`);
+      setText(el.cultCorePlus, `+${fmt(spiritClickPower(pm))}`);
       return;
     }
     const pm = productionMultiplier();
     setText(el.energyValue, fmt(state.energy));
     setText(el.epsValue, `+${fmt(genEpsTotal(pm) + autoRate() * clickPower(pm))}`);
+    setText(el.clickValue, `+${fmt(clickPower(pm))}`);
+    setText(el.corePlus, `+${fmt(clickPower(pm))}`);
   }
 
   function renderOwned() {
@@ -2221,6 +2295,7 @@
         el.tabInk.style.transform = `translateX(calc(${index * 100}% + ${index * 3}px))`;
       }
     }
+    updateHUD();
   }
 
   let activeCultTab = 'tech';
@@ -2241,6 +2316,7 @@
         el.cultTabInk.style.transform = `translateX(calc(${index * 100}% + ${index * 3}px))`;
       }
     }
+    updateHUD();
   }
 
   function updateLayerRibbon() {
@@ -2359,6 +2435,7 @@
       singularities: state.singularities,
       totalSingularities: state.totalSingularities,
       collapses: state.collapses,
+      ascensionCollapses: state.ascensionCollapses,
       layer: state.layer,
       ascensions: state.ascensions,
       multiverse: state.multiverse,
@@ -2525,7 +2602,7 @@
       '  layer <tech|cultivation>     切换层级',
       '  unlock                       强制解锁玄幻层',
       '  multiverse                   完成「多元宇宙开拓」',
-      '  ascend                       执行飞升（需先完成开拓）',
+      '  ascend                       执行飞升（需本轮坍缩 3 次）',
       '  tribulation                  立即引动九重天劫',
       '  attune                       归一 · 开启终局炫彩',
       '  rainbow <on|off|auto>        控制炫彩形态',
@@ -2551,7 +2628,8 @@
   function consoleStatus() {
     consolePrint(`科技层 · 能量 ${fmt(state.energy)} / 奇点 ${fmt(state.singularities)} / 总奇点 ${fmt(state.totalSingularities)}`);
     consolePrint(`科技倍率 ×${fmtMult(productionMultiplier())} · 多元宇宙 ${state.multiverse.completed ? '已完成' : state.multiverse.everCompleted ? '曾完成' : '未开启'} · 飞升 ${state.ascensions} 次`);
-    consolePrint(`玄幻层 · ${state.cultivation.unlocked ? '已解锁' : '未解锁'} / 灵气 ${fmt(state.cultivation.spirit)} / 境界 ${realmData().name} / 道韵 ${fmt(state.cultivation.dao)} / 天劫 ${state.cultivation.tribulations} 次`);
+    consolePrint(`飞升进度：本轮坍缩 ${state.ascensionCollapses} / ${ASCENSION_COLLAPSE_REQ} · 强化成本 ×${techCostMultiplier().toFixed(2)}`);
+    consolePrint(`玄幻层 · ${state.cultivation.unlocked ? '已解锁' : '未解锁'} / 灵气 ${fmt(state.cultivation.spirit)} / 境界 ${realmData().name} / 道韵 ${fmt(state.cultivation.dao)} / 功法成本 ×${cultCostMultiplier().toFixed(2)} / 天劫 ${state.cultivation.tribulations} 次`);
     consolePrint(`当前层级：${state.layer === 'cultivation' ? '玄幻层' : '科技层'} · 自动存档 ${storageOK ? '正常' : '失败'}`);
   }
 
@@ -2631,7 +2709,10 @@
       return;
     }
     if (cmd === 'ascend') {
-      if (!state.multiverse.completed) { consolePrint('尚未完成「多元宇宙开拓」。先执行 multiverse。', 'err'); return; }
+      if (!canAscend()) {
+        consolePrint(`本轮还需 ${Math.max(0, ASCENSION_COLLAPSE_REQ - state.ascensionCollapses)} 次奇点坍缩才能飞升。`, 'err');
+        return;
+      }
       performAscension();
       consolePrint('飞升完成。你已离开科技层。', 'ok');
       return;
@@ -2715,6 +2796,8 @@
 
   let lastTick = now();
   let uiAccumulator = 0;
+  let fullUiAccumulator = 0;
+  let visualAccumulator = 0;
 
   function economyLoop() {
     const stamp = now();
@@ -2728,8 +2811,13 @@
     dt = Math.min(dt, 2);
     tick(dt);
     uiAccumulator += dt;
+    fullUiAccumulator += dt;
     if (uiAccumulator >= 0.1) {
       uiAccumulator = 0;
+      updateFastUI();
+    }
+    if (fullUiAccumulator >= (MOBILE ? 0.4 : 0.3)) {
+      fullUiAccumulator = 0;
       updateHUD();
     }
   }
@@ -2740,8 +2828,17 @@
     const dt = Math.min((stamp - FX.last) / 1000, 0.05);
     FX.last = stamp;
     Starfield.last = stamp;
-    Starfield.update(dt, stamp);
-    FX.update(dt);
+    if (!MOBILE) {
+      Starfield.update(dt, stamp);
+      FX.update(dt);
+    } else {
+      // 手机端把 Canvas 降到 ~30fps，并把星空换成静态帧。
+      visualAccumulator += dt;
+      if (visualAccumulator >= 0.033) {
+        FX.update(visualAccumulator);
+        visualAccumulator = 0;
+      }
+    }
     window.requestAnimationFrame(visualLoop);
   }
 

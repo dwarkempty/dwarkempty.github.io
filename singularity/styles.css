@@ -775,7 +775,7 @@ button {
   cursor: pointer;
   color: #fff;
   background: transparent;
-  transition: transform 0.14s var(--ease-out), filter 0.2s;
+  transition: transform 0.14s var(--ease-out);
 }
 .core-inner {
   position: absolute;
@@ -811,7 +811,7 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: inset 0 0 26px rgba(255, 255, 255, 0.16);
 }
-.core:hover { transform: scale(1.025); filter: brightness(1.06); }
+.core:hover { transform: scale(1.025); }
 .core:active { transform: scale(0.965); }
 .core:focus-visible { outline-offset: 8px; }
 .core-glyph {
@@ -849,10 +849,9 @@ button {
   line-height: 1.15;
 }
 .core.crit-flash .core-inner {
-  animation: crit-core 0.36s var(--ease-out);
+  animation: crit-core 0.3s var(--ease-out);
 }
-.reactor.crit .ring-c { filter: drop-shadow(0 0 14px rgba(255, 209, 102, 0.9)); }
-.reactor.crit .halo { background: radial-gradient(circle, rgba(255, 209, 102, 0.32), transparent 66%); }
+.reactor.crit .ring-c { filter: none; }
 
 .float-layer {
   position: absolute;
@@ -1840,9 +1839,9 @@ dialog[open]::backdrop { animation: fade-in 0.3s ease both; }
   100% { opacity: 0; transform: scale(3.1); }
 }
 @keyframes crit-core {
-  0% { filter: brightness(1); }
-  25% { filter: brightness(2.1) saturate(1.4); }
-  100% { filter: brightness(1); }
+  0% { transform: scale(1); }
+  28% { transform: scale(1.055); }
+  100% { transform: scale(1); }
 }
 @keyframes nova-ready {
   0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.18), 0 0 26px -10px rgba(255, 209, 102, 0.5); }
@@ -2806,5 +2805,42 @@ body.prismatic:not(.cult-layer) .core-inner {
   background:
     radial-gradient(circle at 34% 27%, #ffffff 0%, #eaffff 6%, #5ee7ff 16%, #a78bfa 38%, #ff6ec7 58%, #ffd166 78%, #24104f 100%);
   animation: core-breathe 4.6s ease-in-out infinite;
+}
+
+/* v3 移动端性能：减少全屏滤镜、背景模糊与持续动画，把帧预算留给点击反馈。 */
+@media (max-width: 700px) {
+  .topbar,
+  .panel,
+  .panel-foot,
+  .modal,
+  .toast {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .aurora { display: none !important; }
+  .halo {
+    animation: none !important;
+    filter: blur(16px);
+  }
+  .ring-a, .ring-b, .ring-c, .ring-d, .orbit {
+    animation: none !important;
+  }
+  .ring-c { filter: none; }
+  .core-inner::before {
+    animation-duration: 18s;
+    filter: blur(5px);
+  }
+  .prismatic .core-inner,
+  body.cult-layer.prismatic-max .core-inner {
+    animation: core-breathe 5.2s ease-in-out infinite !important;
+  }
+  .prismatic-max .app { animation: none !important; }
+  .prismatic .brand-name,
+  .prismatic .energy-value,
+  .prismatic .hero-title,
+  .prismatic-max .realm-chip.max strong {
+    animation: none !important;
+  }
+  .hud, .topbar { will-change: auto; }
 }
 

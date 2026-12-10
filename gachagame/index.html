@@ -290,12 +290,13 @@
     <div class="bg-zinc-900 rounded-3xl p-8 max-w-lg w-full mx-4">
       <div class="flex justify-between items-center mb-6">
         <h3 class="text-3xl font-bold">💣 扫雷</h3>
-        <button onclick="document.getElementById('minesweeperModal').classList.add('hidden')" class="text-4xl text-gray-400 hover:text-white">×</button>
+        <button onclick="window.hideMinesweeper()" aria-label="关闭" class="text-4xl text-gray-400 hover:text-white">×</button>
       </div>
+      <p id="mineScore" class="mb-4 text-sm text-amber-200">预计 1000 耀星 · 已标记 0/10 雷</p>
       <div id="minesweeperBoard" class="grid grid-cols-8 gap-1 bg-zinc-950 p-4 rounded-2xl mb-6"></div>
-      <div class="flex justify-between text-sm">
+      <div class="flex justify-between items-center text-sm">
         <div>剩余雷数：<span id="mineCount">10</span></div>
-        <button onclick="window.startMinesweeper()" class="px-6 py-2 bg-red-600 hover:bg-red-700 rounded-2xl">开始新局</button>
+        <button onclick="window.startMinesweeper(8,8,10)" class="px-6 py-2 bg-red-600 hover:bg-red-700 rounded-2xl">开始新局</button>
       </div>
     </div>
   </div>
@@ -316,5 +317,6 @@
   <script src="js/ui.js"></script>
   <script src="js/album.js"></script>
   <script src="js/main.js"></script>
+  <script src="../assets/site-effects.js" defer></script>
 </body>
 </html>

@@ -18,6 +18,7 @@ function showDrawAnimation(results, poolType) {
   const skipButton = document.getElementById("skipDrawReveal");
   if (!modal || !container || !title) return;
   container.innerHTML = "";
+  container.classList.toggle("is-single", results.length === 1);
   modal.classList.remove("hidden");
   const isTen = results.length > 1;
   title.innerHTML = `<div class="draw-heading"><span>${poolType === "char" ? "✧" : "⚔"}</span><div><strong>${poolType === "char" ? (isTen ? "十连角色" : "单抽角色") : (isTen ? "十连武器" : "单抽武器")}</strong><small>${isTen ? "命运的十次回响" : "新的相遇"}</small></div></div>`;

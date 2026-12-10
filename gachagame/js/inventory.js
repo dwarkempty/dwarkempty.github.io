@@ -195,40 +195,80 @@ function showCharacterDetail(index) {
   modal.querySelector(".detail-dialog")?.scrollTo(0, 0);
 }
 
-function showCharacterLore(index) {
-  const item = player.owned[index];
-  const char = window.getCharacterData(item.charId);
+function escapeLoreHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-  const loreHTML = `
-    <div class="fixed inset-0 bg-black/80 flex items-center justify-center z-[100000]">
-      <div class="bg-zinc-900 rounded-3xl max-w-2xl w-full mx-4 p-8 overflow-auto max-h-[90vh]">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-3xl font-bold">${char.name} 详细描述</h3>
-          <button onclick="window.closeCharacterLore()" class="text-4xl leading-none text-gray-400 hover:text-white">×</button>
-        </div>
-        
-        <div class="prose prose-invert max-w-none">
-          <h4 class="text-orange-400 text-xl mb-3">人物背景</h4>
-          <p class="text-gray-200 leading-relaxed text-lg">${char.description || '这位冒险者有着神秘的过去，目前暂无详细记载……'}</p>
-          
-          <h4 class="text-orange-400 text-xl mt-10 mb-3">技能描述</h4>
-          <div class="bg-zinc-800 rounded-3xl p-6 text-gray-300">
-            <p class="text-base">（技能描述暂未实装）</p>
-            <p class="mt-6 text-sm text-gray-400">未来可在此处展示该角色的主动技能、被动技能、专属故事等详细内容。</p>
+// 把设定文本按行渲染：小标题、台词、备注各自有独立样式，长段落自动分段
+function renderLoreText(text) {
+  const lines = String(text).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  return lines.map(line => {
+    const safe = escapeLoreHtml(line);
+    if (/^(所属势力|身份|关键词|核心机制|被动技能|普攻|战技|终结技|天赋|额外能力|星魂|命途)[：:]/.test(line)) {
+      return `<p class="lore-heading">${safe}</p>`;
+    }
+    if (/^["“「『]/.test(line)) return `<p class="lore-quote">${safe}</p>`;
+    if (/^[【\[]/.test(line)) return `<p class="lore-note">${safe}</p>`;
+    return `<p class="lore-line">${safe}</p>`;
+  }).join("");
+}
+
+function showCharacterLore(indexOrId) {
+  const char = typeof indexOrId === "number" && player.owned[indexOrId]
+    ? window.getCharacterData(player.owned[indexOrId].charId)
+    : window.getCharacterData(indexOrId);
+  if (!char) return;
+
+  const loreSource = char.lore || char.description;
+  const loreHTML = loreSource
+    ? renderLoreText(loreSource)
+    : `<p class="lore-line">这位冒险者有着神秘的过去，目前暂无详细记载……</p>`;
+  const skillsHTML = char.skills
+    ? renderLoreText(char.skills)
+    : `<p class="lore-line">该角色的技能设定仍在补完中。</p>`;
+
+  const modalHTML = `
+    <div class="lore-backdrop">
+      <div class="lore-dialog" role="dialog" aria-modal="true" aria-label="${escapeLoreHtml(char.name)} 详细描述">
+        <div class="lore-head">
+          <div>
+            <span class="lore-rarity rarity-${char.rarity.toLowerCase()}">${char.rarity}</span>
+            <h3>${escapeLoreHtml(char.name)}</h3>
+            <p class="lore-sub">${escapeLoreHtml(char.category || "")}</p>
           </div>
+          <button onclick="window.closeCharacterLore()" class="lore-close" aria-label="关闭">×</button>
         </div>
-        
-        <div class="text-center mt-10">
-          <button onclick="window.closeCharacterLore()" class="px-10 py-4 bg-zinc-700 hover:bg-zinc-600 rounded-3xl text-lg font-bold">关闭窗口</button>
+
+        <section class="lore-section">
+          <h4>人物背景</h4>
+          <div class="lore-body">${loreHTML}</div>
+        </section>
+
+        <section class="lore-section">
+          <h4>技能设定</h4>
+          <div class="lore-body">${skillsHTML}</div>
+        </section>
+
+        <div class="lore-foot">
+          <button onclick="window.closeCharacterLore()" class="lore-close-btn">关闭</button>
         </div>
       </div>
     </div>`;
 
+  window.closeCharacterLore();
   const div = document.createElement("div");
   div.id = "characterLoreModal";
-  div.innerHTML = loreHTML;
+  div.innerHTML = modalHTML;
   document.body.appendChild(div);
 }
+
+window.showCharacterLoreById = function(charId) {
+  showCharacterLore(charId);
+};
 
 window.closeCharacterLore = function() {
   const modal = document.getElementById("characterLoreModal");

@@ -35,6 +35,18 @@ function renderAlbum() {
             div.click();
           }
         };
+      } else {
+        // 未解锁也允许查看公开设定，避免角色资料在页面上永远看不到
+        div.setAttribute("role", "button");
+        div.setAttribute("aria-label", `${char.name} 设定预览（未解锁）`);
+        div.tabIndex = 0;
+        div.onclick = () => window.showCharacterLoreById(char.id);
+        div.onkeydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            div.click();
+          }
+        };
       }
       grid.appendChild(div);
     });

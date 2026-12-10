@@ -147,7 +147,21 @@ function hideGambling() {
     coinBusy = false;
     setBetBusy(false);
   }
+  // 21 点中途关闭：按弃局处理，锁定本局并复位按钮，避免下次打开时整体卡死
+  if (blackjackRoundActive && !blackjackRoundSettled) forfeitBlackjack();
   document.getElementById("gamblingModal").classList.add("hidden");
+}
+
+function forfeitBlackjack() {
+  blackjackRoundSettled = true;
+  blackjackRoundActive = false;
+  const unit = BET_RULES[blackjackBetCurrency] ? BET_RULES[blackjackBetCurrency].label : "筹码";
+  updateGameResult("blackjackResult", `本局已弃置，赌注 ${blackjackBet} ${unit} 不退还`, "lose");
+  document.getElementById("hitBtn").disabled = true;
+  document.getElementById("standBtn").disabled = true;
+  document.getElementById("startBlackjackBtn").disabled = false;
+  setBetBusy(false);
+  window.saveGame();
 }
 
 document.addEventListener("keydown", event => {
@@ -328,10 +342,10 @@ function startBlackjack() {
   document.getElementById("dealerScore").textContent = `明牌：${cardValue(dealerHand[0])}`;
   document.getElementById("blackjackBetInfo").textContent = `本局下注：${bet.bet} ${bet.label} · 庄家软17停牌`;
   updateGameResult("blackjackResult", "请选择要牌或停牌", "pending");
+  setBetBusy(true);
   document.getElementById("hitBtn").disabled = false;
   document.getElementById("standBtn").disabled = false;
   document.getElementById("startBlackjackBtn").disabled = true;
-  setBetBusy(true);
 
   const playerNatural = handScore(playerHand) === 21;
   const dealerNatural = handScore(dealerHand) === 21;
@@ -388,7 +402,9 @@ function endBlackjack(outcome) {
     updateCurrencyDisplay();
     updateGameResult("blackjackResult", `${outcome === "natural" ? "Blackjack！" : "胜出！"}返还 ${payout} ${unit}（${multiplier}×）`, "win");
   } else {
-    updateGameResult("blackjackResult", `爆牌，损失 ${blackjackBet} ${unit}`, "lose");
+    const busted = handScore(playerHand) > 21;
+    const reason = busted ? "爆牌" : "点数落后";
+    updateGameResult("blackjackResult", `${reason}，损失 ${blackjackBet} ${unit}`, "lose");
   }
   document.getElementById("hitBtn").disabled = true;
   document.getElementById("standBtn").disabled = true;
@@ -410,13 +426,32 @@ function hideMinesweeper() {
   minesweeperGameOver = false;
 }
 
-function startMinesweeper(rows, cols, mines) {
+// 奖励只按「当前正确标记的雷数」实时计算，取消标记会同步扣回，避免反复插旗刷奖励
+function refreshMinesweeperReward() {
+  let correct = 0;
+  let flagged = 0;
+  for (let r = 0; r < mineRows; r++) {
+    for (let c = 0; c < mineCols; c++) {
+      const cell = minesweeperBoard[r][c];
+      if (!cell.flagged) continue;
+      flagged++;
+      if (cell.mine) correct++;
+    }
+  }
+  minesweeperReward = 1000 + correct * 500;
+  const scoreEl = document.getElementById("mineScore");
+  if (scoreEl) scoreEl.textContent = `预计 ${minesweeperReward} 耀星 · 已标记 ${correct}/${mineCount} 雷`;
+  const remainEl = document.getElementById("mineCount");
+  if (remainEl) remainEl.textContent = Math.max(0, mineCount - flagged);
+}
+
+function startMinesweeper(rows = 8, cols = 8, mines = 10) {
   mineRows = rows; mineCols = cols; mineCount = mines;
   currentMinesweeperScore = 0;
-  minesweeperReward = 0;
+  minesweeperReward = 1000;
   minesweeperGameOver = false;
   const scoreEl = document.getElementById("mineScore");
-  if (scoreEl) scoreEl.textContent = "0 钻石";
+  if (scoreEl) scoreEl.textContent = `预计 1000 耀星 · 已标记 0/${mines} 雷`;
   minesweeperBoard = Array(rows).fill().map(() => Array(cols).fill().map(() => ({revealed: false, mine: false, flagged: false, adjacent: 0})));
   let placed = 0;
   while (placed < mines) {
@@ -482,7 +517,7 @@ function floodFill(r, c) {
     cellEl.classList.add("ms-revealed-safe");
     if (cellData.adjacent > 0) {
       cellEl.textContent = cellData.adjacent;
-      cellEl.style.color = ["#1e90ff","#00b700","#ff0000","#800080","#ffa500","#00ffff","#000000","#808080"][cellData.adjacent-1];
+      cellEl.style.color = ["#1565c0","#2e7d32","#c62828","#6a1b9a","#bf360c","#00695c","#212121","#4e342e"][cellData.adjacent-1];
     }
   }
   if (cellData.adjacent === 0) {
@@ -500,10 +535,7 @@ function handleMineFlag(r, c) {
   cellData.flagged = !cellData.flagged;
   const cellEl = document.querySelector(`[data-r="${r}"][data-c="${c}"]`);
   if (cellEl) cellEl.textContent = cellData.flagged ? "🚩" : "";
-  if (cellData.flagged && cellData.mine) {
-    minesweeperReward += 500;
-    document.getElementById("mineScore").textContent = `${minesweeperReward} 钻石`;
-  }
+  refreshMinesweeperReward();
 }
 
 function checkWin() {
@@ -535,6 +567,7 @@ function stopMinesweeper() {
     }
   }
   if (safeCellsLeft === 0) {
+    refreshMinesweeperReward();
     player.yaoXing += minesweeperReward;
     document.getElementById("yaoXing").textContent = player.yaoXing;
     window.saveGame();

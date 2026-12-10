@@ -42,7 +42,7 @@
 .stat-box { transition: all 0.4s ease; }
 .modal-content { animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .ms-cell { width: 42px; height: 42px; font-size: 22px; display: flex; align-items: center; justify-content: center; user-select: none; border: 2px solid #374151; }
-.ms-revealed-safe { background-color: #10b981 !important; color: white; }
+.ms-revealed-safe { background-color: #e8eef5 !important; color: #1f2937; box-shadow: inset 0 0 0 1px #c3ced9; }
 .ms-unrevealed { background-color: #4b5563 !important; }
 .star-1 { color: #22c55e; text-shadow: 0 0 8px #22c55e; }
 .star-2 { color: #3b82f6; text-shadow: 0 0 8px #3b82f6; }
@@ -497,4 +497,42 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* 单抽结果：一张卡时居中放大，避免被 auto-fit 拉成又窄又扁的一条 */
+.draw-results.is-single { grid-template-columns: minmax(0, 380px); justify-content: center; }
+.draw-results.is-single .draw-card { min-height: 462px; }
+.draw-results.is-single .draw-card-front img { height: 386px; object-position: center 18%; }
+.draw-results.is-single .draw-card-front b { font-size: 1.05rem; }
+@media (max-width: 680px) {
+  .draw-results.is-single { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+  .draw-results.is-single .draw-card { min-height: 400px; }
+  .draw-results.is-single .draw-card-front img { height: 300px; }
+}
+/* ===== 角色设定/详细描述弹窗 ===== */
+.lore-backdrop { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgb(6 8 12 / 82%); backdrop-filter: blur(6px); }
+.lore-dialog { width: min(760px, 100%); max-height: 88vh; overflow-y: auto; padding: 1.6rem 1.7rem 1.3rem; border: 1px solid rgb(255 255 255 / 12%); border-radius: 18px; background: linear-gradient(180deg, #1b1622, #14111a); box-shadow: 0 30px 70px rgb(0 0 0 / 55%); color: #ece7f1; }
+.lore-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.lore-head h3 { margin: .35rem 0 .2rem; font-size: 1.55rem; font-weight: 700; letter-spacing: .02em; }
+.lore-sub { margin: 0; font-size: .82rem; color: #b9aecb; }
+.lore-rarity { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; background: rgb(255 255 255 / 10%); color: #ffd6ec; }
+.lore-rarity.rarity-ssr, .lore-rarity.rarity-ur { background: linear-gradient(135deg, #f9a8d4, #c084fc); color: #221227; }
+.lore-close { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 8%); color: #e7dff0; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.lore-close:hover { background: rgb(255 255 255 / 16%); }
+.lore-section { margin-top: 1.2rem; }
+.lore-section h4 { margin: 0 0 .6rem; padding-left: .6rem; border-left: 3px solid #f9a8d4; font-size: .95rem; font-weight: 700; color: #ffd6ec; letter-spacing: .06em; }
+.lore-body { padding: 1rem 1.1rem; border: 1px solid rgb(255 255 255 / 8%); border-radius: 12px; background: rgb(255 255 255 / 3%); }
+.lore-body p { margin: 0 0 .75rem; font-size: .95rem; line-height: 1.85; color: #ddd6e6; }
+.lore-body p:last-child { margin-bottom: 0; }
+.lore-body .lore-heading { margin: .9rem 0 .35rem; font-size: .92rem; font-weight: 700; color: #ffd6ec; }
+.lore-body .lore-heading:first-child { margin-top: 0; }
+.lore-body .lore-quote { padding-left: .7rem; border-left: 2px solid rgb(249 168 212 / 45%); color: #f0e6f5; font-style: italic; }
+.lore-body .lore-note { padding: .45rem .7rem; border-radius: 8px; background: rgb(249 168 212 / 10%); color: #ffd6ec; font-size: .86rem; }
+.lore-foot { display: flex; justify-content: center; margin-top: 1.4rem; }
+.lore-close-btn { padding: .55rem 2.2rem; border: 1px solid rgb(255 255 255 / 18%); border-radius: 999px; background: rgb(255 255 255 / 8%); color: #f2ecf6; font-size: .92rem; cursor: pointer; }
+.lore-close-btn:hover { background: rgb(255 255 255 / 16%); }
+@media (max-width: 680px) {
+  .lore-dialog { padding: 1.1rem 1rem 1rem; max-height: 92vh; }
+  .lore-head h3 { font-size: 1.25rem; }
+  .lore-body p { font-size: .9rem; line-height: 1.75; }
 }

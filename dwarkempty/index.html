@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- 页面访问锁：密码仅以 SHA-256 摘要校验，源码无明文 -->
+  <script src="../assets/page-lock.js"></script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#17211e">
   <meta name="description" content="Dwarkempty 的个人资料、常用名称、主页链接与个人爱好。">
   <meta property="og:type" content="website">
@@ -182,6 +185,15 @@
   <link rel="stylesheet" href="../assets/site-motion.css">
 </head>
 <body>
+<noscript>
+  <style>
+    body > *:not(.dwk-noscript) { display: none !important; }
+    .dwk-noscript { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center;
+      padding: 24px; background: #0b0d12; color: #cbd8ea; text-align: center;
+      font: 15px/1.7 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+  </style>
+  <div class="dwk-noscript">需要启用 JavaScript 才能查看这个页面。</div>
+</noscript>
   <main class="page">
     <div class="topline">DWARKEMPTY'S PLACE</div>
     <h1>关于我</h1>

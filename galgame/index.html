@@ -16,7 +16,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://dwarkempty.github.io/galgame/">
     <meta name="theme-color" content="#17141d">
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <meta name="robots" content="noindex, nofollow">
+    <!-- 页面访问锁：密码仅以 SHA-256 摘要校验，源码无明文 -->
+    <script src="../assets/page-lock.js"></script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/font-awesome.css">
     <link rel="stylesheet" href="../assets/fonts.css">
@@ -24,6 +27,15 @@
   <link rel="stylesheet" href="../assets/site-motion.css">
 </head>
 <body class="bg-zinc-950 text-white overflow-hidden">
+<noscript>
+  <style>
+    body > *:not(.dwk-noscript) { display: none !important; }
+    .dwk-noscript { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center;
+      padding: 24px; background: #0b0d12; color: #cbd8ea; text-align: center;
+      font: 15px/1.7 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+  </style>
+  <div class="dwk-noscript">需要启用 JavaScript 才能查看这个页面。</div>
+</noscript>
     <!-- TITLE SCREEN -->
     <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden">
         <div class="title-backdrop" aria-hidden="true"></div>

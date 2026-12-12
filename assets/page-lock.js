@@ -8,30 +8,15 @@
  * 校验在前端完成，属于「门」而不是「保险箱」——能挡住随手翻页面的人，
  * 挡不住直接请求文件内容（静态站点的固有限制）。
  *
- * 解锁状态记在 sessionStorage：同一标签页刷新不用重输，关掉浏览器就重新上锁。
+ * 每次进入页面都重新验证，不记忆、不落盘。
  */
 (function () {
   'use strict';
 
   // 站点加锁页面
-  var GATE_HASH = 'b37c5beba77d6a640487a8dae4e3ebc6595864af2ccd2e55c494c604606c39e5';
-  var STORAGE_KEY = 'dwk:gate';
+  var GATE_HASH = 'b7ab30a912521ac36e433a5cfc8b5c1037884487af45ae5311ced235ee77faef';
   var MAX_TRIES = 5;          // 连错几次开始冷却
   var COOLDOWN_MS = 30000;    // 冷却时长
-
-  var unlockKey = null;
-
-  function isUnlocked() {
-    try {
-      return sessionStorage.getItem(STORAGE_KEY) === GATE_HASH;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function markUnlocked() {
-    try { sessionStorage.setItem(STORAGE_KEY, GATE_HASH); } catch (e) { /* 隐私模式忽略 */ }
-  }
 
   async function sha256(text) {
     if (window.crypto && window.crypto.subtle && window.isSecureContext) {
@@ -44,10 +29,7 @@
     return '';
   }
 
-  // 已解锁：什么都不做，页面照常渲染
-  if (isUnlocked()) return;
-
-  // 未解锁：立刻藏住正文，避免内容闪一下
+  // 每次进入都上锁：立刻藏住正文，避免内容闪一下
   document.documentElement.classList.add('dwk-gate-locked');
 
   var style = document.createElement('style');
@@ -160,7 +142,6 @@
       button.disabled = false;
 
       if (digest && digest === GATE_HASH) {
-        markUnlocked();
         document.documentElement.classList.remove('dwk-gate-locked');
         gate.remove();
         var st = document.getElementById('dwk-gate-style');

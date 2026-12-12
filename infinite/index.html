@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#05060e" />
+<meta name="description" content="无限 —— 从科幻到玄幻、修仙、玄学与超逻辑的五层增量宇宙。" />
+<title>无限 · INFINITY</title>
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="DWARKEMPTY'S PLACE" />
+<meta property="og:title" content="无限 · INFINITY" />
+<meta property="og:description" content="Dwarkempty 制作的五层宇宙增量游戏：科幻、玄幻、修仙、玄学、超逻辑，一路写到无穷。" />
+<meta property="og:url" content="https://dwarkempty.github.io/infinite/" />
+<meta property="og:image" content="https://dwarkempty.github.io/assets/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="https://dwarkempty.github.io/infinite/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.35' stop-color='%235ee7ff'/%3E%3Cstop offset='1' stop-color='%237b5cff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23050814'/%3E%3Ccircle cx='32' cy='32' r='17' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%235ee7ff' stroke-opacity='.4' stroke-dasharray='3 5'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="../assets/site-motion.css" />
+<style>
+  /* 返回站点主页：与其它子页保持一致的胶囊样式 */
+  .dwk-back {
+    position: fixed;
+    z-index: 60;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 7px 11px;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 999px;
+    background: rgb(8 12 26 / 62%);
+    color: #dbe6ff;
+    font-size: 13px;
+    line-height: 1;
+    text-decoration: none;
+    letter-spacing: .04em;
+    backdrop-filter: blur(10px);
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .dwk-back:hover {
+    background: rgb(14 20 40 / 82%);
+    border-color: rgb(94 231 255 / 55%);
+    transform: translateY(-1px);
+  }
+  .dwk-back svg { width: 13px; height: 13px; }
+  @media (min-width: 861px) {
+    .app .topbar { padding-left: 138px; }
+  }
+  @media (max-width: 860px) {
+    .app .topbar { padding-top: 64px; }
+  }
+</style>
+</head>
+<body>
+<a class="dwk-back" href="../" aria-label="返回 Dwarkempty 主页">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5 8 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>返回主页</span>
+</a>
+
+<canvas id="starfield" aria-hidden="true"></canvas>
+<div class="aurora" id="aurora" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="无限首页" id="brandHome">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 3 42 13.5v21L24 45 6 34.5v-21L24 3Z" stroke="currentColor" stroke-opacity=".35"/>
+          <path d="M24 10.5 35.5 17v14L24 37.5 12.5 31V17L24 10.5Z" stroke="currentColor" stroke-opacity=".6"/>
+          <circle cx="24" cy="24" r="7" fill="url(#brandGlow)"/>
+          <defs>
+            <radialGradient id="brandGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(21 21) rotate(48) scale(12)">
+              <stop stop-color="#fff"/><stop offset=".45" stop-color="#5ee7ff"/><stop offset="1" stop-color="#ff6ec7"/>
+            </radialGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">无限</span>
+        <span class="brand-sub">INFINITY · FIVE REALMS</span>
+      </span>
+    </a>
+
+    <div class="top-stats">
+      <div class="stat-chip" title="奇点：每次坍缩获得的永久资源">
+        <span class="chip-dot violet"></span>
+        <span class="chip-label" id="topLabelSing">奇点</span>
+        <strong id="topSingularity">0</strong>
+      </div>
+      <div class="stat-chip" title="所有产量的总倍率">
+        <span class="chip-dot cyan"></span>
+        <span class="chip-label">全局倍率</span>
+        <strong id="topMultiplier">×1.00</strong>
+      </div>
+      <div class="save-indicator" id="saveIndicator" title="进度会自动保存在本机">
+        <span class="save-dot"></span><span id="saveText">已保存</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="consoleBtn" type="button" aria-label="打开控制台" title="控制台 · 需要密码">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="m7 9.5 3 2.7-3 2.7M13 15.4h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭音效" title="音效开关">
+        <svg class="ico-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4Z" fill="currentColor"/>
+          <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="ico-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4Z" fill="currentColor"/>
+          <path d="m16.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="helpBtn" type="button" aria-label="玩法说明" title="玩法说明">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M9.7 9.2a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.8-1.1 1.5v.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="12" cy="16.6" r="1" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layer-ribbon" id="layerRibbon" hidden>
+    <span class="layer-rune" aria-hidden="true">◈</span>
+    <span class="layer-now">当前层级 · <b id="layerNow">科技层</b></span>
+    <div class="layer-btns" role="group" aria-label="切换层级">
+      <button type="button" id="layerTechBtn" data-layer="tech" class="active">A · 科幻</button>
+      <button type="button" id="layerCultBtn" data-layer="cultivation">B · 玄幻</button>
+      <button type="button" id="layerXianBtn" data-layer="xian" disabled> C · 修仙</button>
+      <button type="button" id="layerMetaBtn" data-layer="meta" disabled>D · 玄学</button>
+      <button type="button" id="layerLogicBtn" data-layer="logic" disabled>E · 超逻辑</button>
+    </div>
+    <span class="layer-note" id="layerNote">机器是舟，渡你去看另一片海。</span>
+  </div>
+
+  <main class="game" id="techGame">
+    <!-- ───────────── 设施 ───────────── -->
+    <aside class="panel gen-panel" aria-labelledby="genPanelTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">FABRICATION</p>
+          <h2 id="genPanelTitle">设施</h2>
+        </div>
+        <div class="buy-modes" role="group" aria-label="购买数量">
+          <button type="button" data-mode="1" class="active">×1</button>
+          <button type="button" data-mode="10">×10</button>
+          <button type="button" data-mode="max">MAX</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="genList"></div>
+      <div class="panel-foot">
+        <span>设施总产量</span>
+        <strong id="genEps">+0 / 秒</strong>
+      </div>
+    </aside>
+
+    <!-- ───────────── 熔炉核心 ───────────── -->
+    <section class="forge" id="forge" aria-labelledby="forgeTitle">
+      <div class="forge-head">
+        <p class="eyebrow">REACTOR CORE · 反应堆核心</p>
+        <h2 id="forgeTitle" class="sr-only">熔炉核心</h2>
+        <div class="energy-row">
+          <span class="energy-value" id="energyValue">0</span>
+          <span class="energy-unit">E</span>
+        </div>
+        <div class="rate-row">
+          <span class="rate"><span class="live-dot" aria-hidden="true"></span><span id="epsValue">+0</span> / 秒</span>
+          <span class="rate-divider" aria-hidden="true"></span>
+          <span class="rate rate-muted">每次点击 <strong id="clickValue">+1</strong></span>
+          <span class="rate rate-mult">全局 <strong id="rateMultiplier">×1.00</strong></span>
+        </div>
+        <div class="buff-row" id="buffRow" aria-live="polite"></div>
+        <div class="cosmic-banner" id="cosmicBanner" hidden>
+          <span class="cosmic-ico" id="cosmicIco" aria-hidden="true">✸</span>
+          <span class="cosmic-copy">
+            <strong id="cosmicTitle">宇宙潮涌</strong>
+            <small id="cosmicDesc">产量提升</small>
+          </span>
+          <span class="cosmic-time" id="cosmicTime">0:00</span>
+          <button type="button" class="cosmic-act" id="cosmicActBtn" hidden>稳定</button>
+        </div>
+      </div>
+
+      <div class="reactor-wrap" id="reactorWrap">
+        <canvas id="fxCanvas" aria-hidden="true"></canvas>
+        <div class="reactor" id="reactor">
+          <div class="halo" aria-hidden="true"></div>
+          <div class="ring ring-a" aria-hidden="true"><span class="ring-node"></span></div>
+          <div class="ring ring-b" aria-hidden="true"></div>
+          <div class="ring ring-c" aria-hidden="true"></div>
+          <div class="ring ring-d" aria-hidden="true"><span class="ring-node"></span></div>
+          <div class="orbit orbit-1" aria-hidden="true"><span></span><span></span></div>
+          <div class="orbit orbit-2" aria-hidden="true"><span></span></div>
+          <div class="core-shadow" aria-hidden="true"></div>
+          <button class="core" id="coreBtn" type="button" aria-label="注入能量，每次点击获得能量">
+            <span class="core-inner"></span>
+            <span class="core-glyph">◈</span>
+            <span class="core-readout">
+              <span class="core-label">注入能量</span>
+              <span class="core-plus" id="corePlus">+1</span>
+            </span>
+          </button>
+        </div>
+        <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+      </div>
+
+      <div class="under-core">
+        <div class="combo-chip" id="comboChip" hidden>
+          <span class="combo-label">连击</span>
+          <strong id="comboCount">×0</strong>
+          <span class="combo-mult" id="comboMult">点击 ×1.00</span>
+          <span class="combo-timer"><i id="comboFill"></i></span>
+        </div>
+        <button class="nova-btn" id="novaBtn" type="button" hidden>
+          <span class="nova-spark" aria-hidden="true">✸</span>
+          <span class="nova-copy"><strong>超新星</strong><small>点击引爆 · 产量 ×7</small></span>
+          <span class="nova-glow" aria-hidden="true"></span>
+        </button>
+        <div class="nova-status" id="novaStatus">超新星 · 充能中</div>
+      </div>
+
+      <p class="core-hint" id="coreHint">
+        点击核心注入能量<span class="hint-sep">·</span><span>暴击 <b id="critHint">×8</b></span><span class="hint-sep">·</span><span>连续点击叠加连击</span>
+      </p>
+
+      <div class="event-log" id="eventLog" aria-live="polite">
+        <span class="log-caret" aria-hidden="true">›</span>
+        <span id="eventText">熔炉已上线，等待第一次注入。</span>
+      </div>
+    </section>
+
+    <!-- ───────────── 强化 / 奇点 / 成就 ───────────── -->
+    <aside class="panel up-panel" aria-label="强化与奇点">
+      <div class="tabs" role="tablist" aria-label="面板分类" data-count="4">
+        <button type="button" role="tab" id="tabBtnUpgrades" aria-selected="true" aria-controls="tabUpgrades" data-tab="upgrades">强化</button>
+        <button type="button" role="tab" id="tabBtnPrestige" aria-selected="false" aria-controls="tabPrestige" data-tab="prestige">奇点</button>
+        <button type="button" role="tab" id="tabBtnAch" aria-selected="false" aria-controls="tabAch" data-tab="ach">成就</button>
+        <button type="button" role="tab" id="tabBtnEnd" aria-selected="false" aria-controls="tabEnd" data-tab="end">终局</button>
+        <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
+      </div>
+
+      <div class="panel-scroll">
+        <section role="tabpanel" id="tabUpgrades" aria-labelledby="tabBtnUpgrades" class="tab-panel">
+          <div class="tab-intro">
+            <p class="eyebrow">AMPLIFICATION</p>
+            <p>一次性强化，永久生效<span class="dim">（坍缩后重置）</span>。</p>
+          </div>
+          <div id="upgradeList" class="upgrade-list"></div>
+          <div id="ownedWrap" class="owned-wrap" hidden>
+            <button type="button" class="owned-toggle" id="ownedToggle" aria-expanded="false">
+              <span>已获得的强化</span><span id="ownedCount">0</span><span class="chev" aria-hidden="true">⌄</span>
+            </button>
+            <div class="owned-list" id="ownedList" hidden></div>
+          </div>
+        </section>
+
+        <section role="tabpanel" id="tabPrestige" aria-labelledby="tabBtnPrestige" class="tab-panel" hidden>
+          <div class="prestige-card">
+            <div class="prestige-visual" aria-hidden="true">
+              <span class="pv-ring"></span><span class="pv-ring pv-ring-2"></span>
+              <span class="pv-core"></span>
+            </div>
+            <p class="eyebrow">COLLAPSE PROTOCOL</p>
+            <h3>奇点坍缩</h3>
+            <p class="prestige-desc">重置本局能量、设施与强化，换取永久奇点。<br/>每颗奇点提供 <b>+20%</b> 全局产量。</p>
+            <div class="collapse-meter" aria-hidden="true"><i id="collapseFill"></i></div>
+            <div class="collapse-nums">
+              <span>本局能量 <b id="runEnergy">0</b></span>
+              <span>门槛 <b>100M</b></span>
+            </div>
+            <button type="button" class="btn-primary" id="collapseBtn" disabled>尚未达到坍缩门槛</button>
+            <p class="prestige-forecast" id="prestigeForecast">坍缩可获得 <b>0</b> 奇点</p>
+          </div>
+
+          <div class="section-head">
+            <h3>奇点协议</h3>
+            <span>永久保留</span>
+          </div>
+          <p class="section-sub">消耗奇点，解锁跨周目能力。奇点余额同时提供产量加成。</p>
+          <div id="protocolList" class="protocol-list"></div>
+        </section>
+
+        <section role="tabpanel" id="tabAch" aria-labelledby="tabBtnAch" class="tab-panel" hidden>
+          <div class="tab-intro">
+            <p class="eyebrow">RECORDS</p>
+            <p>每项成就提供永久产量加成，坍缩后保留。</p>
+          </div>
+          <div class="ach-summary">
+            <span>已解锁</span><strong><span id="achCount">0</span> / <span id="achTotal">0</span></strong>
+            <span class="ach-bonus" id="achBonus">+0% 产量</span>
+          </div>
+          <div id="achList" class="ach-list"></div>
+        </section>
+
+        <section role="tabpanel" id="tabEnd" aria-labelledby="tabBtnEnd" class="tab-panel" hidden>
+          <div class="end-hero">
+            <p class="eyebrow">FINAL PROJECT</p>
+            <h3>把宇宙，做成最后一件产品。</h3>
+            <p class="lead">科技层走到尽头，不是更多的设施，而是一道门。本轮完成 3 次奇点坍缩即可飞升；「多元宇宙开拓」则是可选的终局工程，为万界归一补上最后一块坐标。</p>
+            <div class="end-path" aria-hidden="true">
+              <span class="done">设施</span><i>→</i><span class="done">奇点</span><i>→</i><span>坍缩 3 次</span><i>→</i><span>飞升</span>
+            </div>
+          </div>
+
+          <article class="project-card" id="multiverseCard">
+            <div class="project-head">
+              <div class="project-sigil" aria-hidden="true">◉</div>
+              <div>
+                <p class="project-kicker">PROJECT Ω · 不可逆工程</p>
+                <h3>多元宇宙开拓</h3>
+                <p class="project-kicker">把熔炉的坐标写进所有宇宙的常数里。完成后，为「万界归一」补上最后一块。</p>
+              </div>
+            </div>
+            <div class="project-reqs">
+              <span>能量 <b id="multiverseEnergy">0 / 1.00T</b></span>
+              <span>累计奇点 <b id="multiverseSing">0 / 12</b></span>
+            </div>
+            <div class="collapse-meter" aria-hidden="true"><i id="multiverseFill"></i></div>
+            <button type="button" class="btn-primary" id="multiverseBtn" disabled>开拓尚未开始</button>
+            <p class="project-hint" id="multiverseHint">需要 1.00T 能量与累计 12 颗奇点。</p>
+          </article>
+
+          <article class="ascend-card" id="ascendCard" hidden>
+            <p class="eyebrow">ASCENSION PROTOCOL</p>
+            <h3>机器之后，是大道。</h3>
+            <p>本轮完成 <b>3 次奇点坍缩</b>即可飞升。飞升会清空科技层本局，开启玄幻层；你在科技层积累的奇点与成就会化作道基。</p>
+            <button type="button" class="btn-primary btn-rainbow" id="ascendBtn">飞升 · 入玄幻 <span aria-hidden="true">→</span></button>
+          </article>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ═════════════ 玄幻层 · B 层 ═════════════ -->
+  <main class="game cult-game" id="cultGame" hidden>
+    <aside class="panel gen-panel cult-panel" aria-labelledby="veinPanelTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">SPIRIT VEINS</p>
+          <h2 id="veinPanelTitle">灵脉</h2>
+        </div>
+        <div class="buy-modes" role="group" aria-label="购买灵脉数量">
+          <button type="button" data-cult-mode="1" class="active">×1</button>
+          <button type="button" data-cult-mode="10">×10</button>
+          <button type="button" data-cult-mode="max">MAX</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="veinList"></div>
+      <div class="panel-foot">
+        <span>灵脉总产量</span>
+        <strong id="veinEps">+0 / 秒</strong>
+      </div>
+    </aside>
+
+    <section class="forge cult-forge" id="cultForge" aria-labelledby="cultForgeTitle">
+      <div class="forge-head">
+        <p class="eyebrow">SPIRIT CORE · 灵台</p>
+        <h2 id="cultForgeTitle" class="sr-only">灵台</h2>
+        <div class="energy-row">
+          <span class="energy-value" id="spiritValue">0</span>
+          <span class="energy-unit">灵</span>
+        </div>
+        <div class="rate-row">
+          <span class="rate"><span class="live-dot" aria-hidden="true"></span><span id="spiritEpsValue">+0</span> / 秒</span>
+          <span class="rate-divider" aria-hidden="true"></span>
+          <span class="rate rate-muted">每次吐纳 <strong id="spiritClickValue">+1</strong></span>
+          <span class="rate rate-mult">境界 <strong id="realmMultiplier">凡人</strong></span>
+        </div>
+        <div class="buff-row" id="cultBuffRow" aria-live="polite"></div>
+      </div>
+
+      <div class="reactor-wrap cult-reactor-wrap" id="cultReactorWrap">
+        <canvas id="cultFxCanvas" aria-hidden="true"></canvas>
+        <div class="reactor cult-reactor" id="cultReactor">
+          <div class="halo" aria-hidden="true"></div>
+          <div class="ring ring-a" aria-hidden="true"><span class="ring-node"></span></div>
+          <div class="ring ring-b" aria-hidden="true"></div>
+          <div class="ring ring-c" aria-hidden="true"></div>
+          <div class="ring ring-d" aria-hidden="true"><span class="ring-node"></span></div>
+          <div class="orbit orbit-1" aria-hidden="true"><span></span><span></span></div>
+          <div class="orbit orbit-2" aria-hidden="true"><span></span></div>
+          <div class="core-shadow" aria-hidden="true"></div>
+          <button class="core cult-core" id="cultCoreBtn" type="button" aria-label="吐纳灵气，每次点击获得灵气">
+            <span class="core-inner"></span>
+            <span class="core-glyph">☯</span>
+            <span class="core-readout">
+              <span class="core-label">吐纳灵气</span>
+              <span class="core-plus" id="cultCorePlus">+1</span>
+            </span>
+          </button>
+        </div>
+        <div class="float-layer" id="cultFloatLayer" aria-hidden="true"></div>
+      </div>
+
+      <div class="under-core">
+        <div class="realm-chip" id="realmChip">
+          <span class="realm-chip-label">境界</span>
+          <strong id="realmName">凡人</strong>
+          <span class="realm-progress" id="realmProgress">下一境 · 炼气</span>
+        </div>
+        <button class="nova-btn realm-btn" id="realmBtn" type="button">
+          <span class="nova-spark" aria-hidden="true">☯</span>
+          <span class="nova-copy"><strong id="realmBtnTitle">突破</strong><small id="realmBtnSub">引气入体</small></span>
+          <span class="nova-glow" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <p class="core-hint" id="cultHint">
+        点击灵台吐纳灵气<span class="hint-sep">·</span><span>灵脉自动汇聚</span><span class="hint-sep">·</span><span>突破境界解锁更高倍率</span>
+      </p>
+
+      <div class="event-log" id="cultEventLog" aria-live="polite">
+        <span class="log-caret" aria-hidden="true">›</span>
+        <span id="cultEventText">灵台已开，等待第一口真气。</span>
+      </div>
+    </section>
+
+    <aside class="panel up-panel cult-up-panel" aria-label="功法与境界">
+      <div class="tabs" role="tablist" aria-label="玄幻层面板" data-count="3">
+        <button type="button" role="tab" id="cultTabBtnTech" aria-selected="true" aria-controls="cultTabTech" data-cult-tab="tech">功法</button>
+        <button type="button" role="tab" id="cultTabBtnRealms" aria-selected="false" aria-controls="cultTabRealms" data-cult-tab="realms">境界</button>
+        <button type="button" role="tab" id="cultTabBtnAscend" aria-selected="false" aria-controls="cultTabAscend" data-cult-tab="ascend">飞升</button>
+        <span class="tab-ink" id="cultTabInk" aria-hidden="true"></span>
+      </div>
+
+      <div class="panel-scroll">
+        <section role="tabpanel" id="cultTabTech" aria-labelledby="cultTabBtnTech" class="tab-panel">
+          <div class="tab-intro">
+            <p class="eyebrow">TECHNIQUES</p>
+            <p>以灵气参悟功法，永久生效<span class="dim">（渡劫后重置）</span>。</p>
+          </div>
+          <div id="techniqueList" class="upgrade-list"></div>
+        </section>
+
+        <section role="tabpanel" id="cultTabRealms" aria-labelledby="cultTabBtnRealms" class="tab-panel" hidden>
+          <div class="tab-intro">
+            <p class="eyebrow">REALMS</p>
+            <p>境界越高，吐纳与灵脉越强。抵达渡劫境后，可引动九重天劫。</p>
+          </div>
+          <div id="realmList" class="realm-list"></div>
+          <div class="realm-note">
+            <b>渡劫</b>：重置境界、灵气与灵脉，换取永久「道韵」。道韵每点提供 +10% 全局产量。
+          </div>
+        </section>
+
+        <section role="tabpanel" id="cultTabAscend" aria-labelledby="cultTabBtnAscend" class="tab-panel" hidden>
+          <div class="dao-card">
+            <p class="eyebrow">DAO RHYTHM</p>
+            <div class="dao-main"><span>道韵</span><strong id="daoValue">0</strong></div>
+            <div class="dao-grid">
+              <div><span>全局加成</span><b id="daoBonus">+0%</b></div>
+              <div><span>渡过天劫</span><b id="tribulationCount">0</b></div>
+              <div><span>飞升次数</span><b id="ascensionCount">0</b></div>
+            </div>
+          </div>
+
+          <div class="cult-card artifact-card">
+            <div class="cult-card-head">
+              <div><p class="eyebrow">ARTIFACTS</p><h3>法宝</h3></div>
+              <span class="cult-badge">道韵锻造</span>
+            </div>
+            <p>用道韵铸成本命法宝，永久生效，渡劫也不会遗失。</p>
+            <div id="artifactList" class="artifact-list"></div>
+          </div>
+
+          <div class="cult-card ascend-c-card" id="ascendCcard" hidden>
+            <div class="cult-card-head">
+              <div><p class="eyebrow">CULTIVATION ASCENSION</p><h3>渡天劫 · 飞升修仙层</h3></div>
+              <span class="cult-badge gold">已渡天劫</span>
+            </div>
+            <p>九重天劫已过，凡躯不再是容器。进入 C 层，以「源」重铸仙体，踏上真仙之路。</p>
+            <button type="button" class="btn-primary btn-rainbow" id="ascendCBtn">飞升 · 入修仙层 →</button>
+            <p class="cult-hint">修仙层保留科技与玄幻成果；道韵、法宝与奇点会化作仙基。</p>
+          </div>
+
+          <div class="cult-card tribulation-card">
+            <div class="cult-card-head">
+              <div><p class="eyebrow">TRIBULATION</p><h3>九重天劫</h3></div>
+              <span class="cult-badge" id="tribulationBadge">未至</span>
+            </div>
+            <p>在渡劫境积累 <b>1.00Sx</b> 灵气后，可引动天劫。天劫会重置本层进度，并根据本轮积累赐予道韵。</p>
+            <button type="button" class="btn-primary" id="tribulationBtn" disabled>天劫未至</button>
+            <p class="cult-hint" id="tribulationHint">抵达渡劫境，并积累 1.00Sx 灵气。</p>
+          </div>
+
+          <div class="cult-card attune-card">
+            <div class="cult-card-head">
+              <div><p class="eyebrow">FINAL ATTUNEMENT</p><h3>万界归一</h3></div>
+              <span class="cult-badge gold" id="attuneBadge">未开启</span>
+            </div>
+            <p>科技层的「多元宇宙开拓」与玄幻层的「九重天劫」都完成后，可将两层法则合一，进入终局炫彩形态。</p>
+            <button type="button" class="btn-primary btn-rainbow" id="attuneBtn" disabled>尚未满足条件</button>
+            <p class="cult-hint" id="attuneHint">需要完成多元宇宙开拓，并至少渡过一次天劫。</p>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ═════════════ 修仙层 · C 层 ═════════════ -->
+  <main class="game xian-game" id="xianGame" hidden>
+    <aside class="panel gen-panel cult-panel xian-panel" aria-labelledby="sourceNodePanelTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">SOURCE NEXUS</p>
+          <h2 id="sourceNodePanelTitle">源脉</h2>
+        </div>
+        <div class="buy-modes" role="group" aria-label="购买源脉数量">
+          <button type="button" data-source-mode="1" class="active">×1</button>
+          <button type="button" data-source-mode="10">×10</button>
+          <button type="button" data-source-mode="max">MAX</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="sourceNodeList"></div>
+      <div class="panel-foot">
+        <span>源脉总产量</span>
+        <strong id="sourceNodeEps">+0 / 秒</strong>
+      </div>
+    </aside>
+
+    <section class="forge cult-forge xian-forge" id="xianForge" aria-labelledby="xianForgeTitle">
+      <div class="forge-head">
+        <p class="eyebrow">SOURCE CORE · 源核</p>
+        <h2 id="xianForgeTitle" class="sr-only">源核</h2>
+        <div class="energy-row">
+          <span class="energy-value" id="sourceValue">0</span>
+          <span class="energy-unit">源</span>
+        </div>
+        <div class="rate-row">
+          <span class="rate"><span class="live-dot" aria-hidden="true"></span><span id="sourceEpsValue">+0</span> / 秒</span>
+          <span class="rate-divider" aria-hidden="true"></span>
+          <span class="rate rate-muted">每次凝源 <strong id="sourceClickValue">+1</strong></span>
+          <span class="rate rate-mult">仙途 <strong id="sourceRealmValue">真仙</strong></span>
+        </div>
+        <div class="buff-row" id="sourceBuffRow" aria-live="polite"></div>
+        <div class="chaos-banner" id="chaosBanner" hidden>
+          <span class="cosmic-ico" aria-hidden="true">◈</span>
+          <span class="cosmic-copy">
+            <strong>混沌侵袭</strong>
+            <small id="chaosDesc">源脉产量被侵蚀 55%</small>
+          </span>
+          <span class="cosmic-time" id="chaosTime">0:00</span>
+          <button type="button" class="cosmic-act danger" id="chaosActBtn">镇压</button>
+        </div>
+      </div>
+
+      <div class="reactor-wrap cult-reactor-wrap" id="xianReactorWrap">
+        <canvas id="xianFxCanvas" aria-hidden="true"></canvas>
+        <div class="reactor cult-reactor xian-reactor" id="xianReactor">
+          <div class="halo" aria-hidden="true"></div>
+          <div class="ring ring-a" aria-hidden="true"><span class="ring-node"></span></div>
+          <div class="ring ring-b" aria-hidden="true"></div>
+          <div class="ring ring-c" aria-hidden="true"></div>
+          <div class="ring ring-d" aria-hidden="true"><span class="ring-node"></span></div>
+          <div class="orbit orbit-1" aria-hidden="true"><span></span><span></span></div>
+          <div class="orbit orbit-2" aria-hidden="true"><span></span></div>
+          <div class="core-shadow" aria-hidden="true"></div>
+          <button class="core cult-core xian-core" id="sourceCoreBtn" type="button" aria-label="凝聚源，每次点击获得源">
+            <span class="core-inner"></span>
+            <span class="core-glyph">源</span>
+            <span class="core-readout">
+              <span class="core-label">凝聚源</span>
+              <span class="core-plus" id="sourceCorePlus">+1</span>
+            </span>
+          </button>
+        </div>
+        <div class="float-layer" id="sourceFloatLayer" aria-hidden="true"></div>
+      </div>
+
+      <div class="under-core">
+        <div class="realm-chip src-realm-chip" id="sourceRealmChip">
+          <span class="realm-chip-label">仙途</span>
+          <strong id="sourceRealmName">真仙</strong>
+          <span class="realm-progress" id="sourceRealmProgress">下一境 · 玄仙</span>
+        </div>
+        <button class="nova-btn realm-btn" id="sourceRealmBtn" type="button">
+          <span class="nova-spark" aria-hidden="true">仙</span>
+          <span class="nova-copy"><strong id="sourceRealmBtnTitle">突破</strong><small id="sourceRealmBtnSub">凝聚仙体</small></span>
+          <span class="nova-glow" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <p class="core-hint" id="sourceHint">
+        点击源核凝聚源<span class="hint-sep">·</span><span>源脉自动生长</span><span class="hint-sep">·</span><span>大道改变规则</span>
+      </p>
+
+      <div class="event-log" id="sourceEventLog" aria-live="polite">
+        <span class="log-caret" aria-hidden="true">›</span>
+        <span id="sourceEventText">你已越过天劫，源核在废墟中睁开眼。</span>
+      </div>
+    </section>
+
+    <aside class="panel up-panel cult-up-panel xian-up-panel" aria-label="大道与仙途">
+      <div class="tabs" role="tablist" aria-label="修仙层面板" data-count="3">
+        <button type="button" role="tab" id="sourceTabBtnLaws" aria-selected="true" aria-controls="sourceTabLaws" data-source-tab="laws">大道</button>
+        <button type="button" role="tab" id="sourceTabBtnRealms" aria-selected="false" aria-controls="sourceTabRealms" data-source-tab="realms">仙途</button>
+        <button type="button" role="tab" id="sourceTabBtnEnd" aria-selected="false" aria-controls="sourceTabEnd" data-source-tab="end">超脱</button>
+        <span class="tab-ink" id="sourceTabInk" aria-hidden="true"></span>
+      </div>
+
+      <div class="panel-scroll">
+        <section role="tabpanel" id="sourceTabLaws" aria-labelledby="sourceTabBtnLaws" class="tab-panel">
+          <div class="tab-intro">
+            <p class="eyebrow">LAWS OF SOURCE</p>
+            <p>以源参悟大道，永久生效。大道不随仙途重置。</p>
+          </div>
+          <div id="lawList" class="upgrade-list"></div>
+        </section>
+
+        <section role="tabpanel" id="sourceTabRealms" aria-labelledby="sourceTabBtnRealms" class="tab-panel" hidden>
+          <div class="tab-intro">
+            <p class="eyebrow">IMMORTAL PATH</p>
+            <p>真仙之上还有六境。每境提升源脉与凝源的效率。</p>
+          </div>
+          <div id="sourceRealmList" class="realm-list"></div>
+          <div class="realm-note">
+            <b>仙途</b>：突破消耗源，不重置源脉与大道。抵达仙帝后，可尝试「超脱」。
+          </div>
+        </section>
+
+        <section role="tabpanel" id="sourceTabEnd" aria-labelledby="sourceTabBtnEnd" class="tab-panel" hidden>
+          <div class="dao-card xian-dao-card">
+            <p class="eyebrow">ETERNAL SOURCE</p>
+            <div class="dao-main"><span>源</span><strong id="sourceTotal">0</strong></div>
+            <div class="dao-grid">
+              <div><span>仙途</span><b id="sourceRealmStat">真仙</b></div>
+              <div><span>混沌侵袭</span><b id="chaosCount">0</b></div>
+              <div><span>大道</span><b id="lawCount">0 / 6</b></div>
+            </div>
+          </div>
+          <div class="cult-card transcend-card">
+            <div class="cult-card-head">
+              <div><p class="eyebrow">TRANSCENDENCE</p><h3>超脱 · 定义之外</h3></div>
+              <span class="cult-badge gold" id="transcendBadge">未至</span>
+            </div>
+            <p>仙帝不是终点。集齐足够「源」，把自身从这套规则里删掉，进入 D 层「玄学 / 哲学」。</p>
+            <button type="button" class="btn-primary btn-rainbow" id="transcendBtn" disabled>尚未抵达仙帝</button>
+            <p class="cult-hint" id="transcendHint">抵达仙帝，并积累 1.00T 源。</p>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ═════════════ D/E 玄学 · 超逻辑 ═════════════ -->
+  <main class="meta-game" id="metaGame" hidden>
+    <div class="meta-shell">
+      <p class="eyebrow" id="metaEyebrow">D · PHILOSOPHY</p>
+      <h1 id="metaTitle">玄学层 · 定义</h1>
+      <p class="meta-lead" id="metaLead">你从仙帝的躯壳里走出来，第一次看见“规则”本身。</p>
+      <div class="meta-runes" id="metaRunes" aria-hidden="true"><span>道</span><span>因</span><span>空</span></div>
+      <div class="meta-choices" id="metaChoices"></div>
+      <p class="meta-note" id="metaNote">在 D 层，你不再生产数字；你定义数字为何存在。</p>
+    </div>
+  </main>
+</div>
+
+<!-- 飞升全屏演出 -->
+<div class="ascend-overlay" id="ascendOverlay" aria-hidden="true">
+  <div class="ascend-rays" aria-hidden="true"></div>
+  <div class="ascend-word">飞升</div>
+  <div class="ascend-line">科技之上，另有大道</div>
+</div>
+
+<!-- 提示条 -->
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 开场 -->
+<dialog class="modal welcome-modal" id="welcomeDialog">
+  <div class="welcome-orbit" aria-hidden="true"><span></span><span></span><i></i></div>
+  <p class="eyebrow">A FIVE-LAYER IDLE EXPERIMENT</p>
+  <h2>你唤醒了一台<br/><span class="grad-text">不该存在的机器</span></h2>
+  <p class="modal-lead">从一台机器开始，穿过科幻、玄幻、修仙、玄学与超逻辑五层宇宙。每一次坍缩、飞升、渡劫与超脱，都是另一条规则在等你。</p>
+  <ul class="welcome-list">
+    <li><span>01</span><b>点击核心</b>产生能量，连击与暴击让数字暴涨。</li>
+    <li><span>02</span><b>购买设施</b>让产出自动运转，挂机也能变强。</li>
+    <li><span>03</span><b>坍缩成奇点</b>获得永久倍率，冲击更大的数字。</li>
+    <li><span>04</span><b>飞升入玄幻</b>本轮完成 3 次奇点坍缩，踏入另一条规则。</li>
+    <li><span>05</span><b>渡劫、超脱</b>修完仙途，定义规则，最后书写无限。</li>
+  </ul>
+  <button type="button" class="btn-primary btn-lg" id="startBtn">点燃熔炉 <span aria-hidden="true">→</span></button>
+  <p class="modal-foot">进度自动保存在本机 · 支持离线收益</p>
+</dialog>
+
+<!-- 离线收益 -->
+<dialog class="modal" id="offlineDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">WHILE YOU WERE AWAY</p>
+  <h2>核心从未停止运转</h2>
+  <div class="offline-amount" id="offlineAmount">+0</div>
+  <p class="offline-meta" id="offlineMeta">离线 0 分钟 · 效率 50%</p>
+  <div class="offline-rule"></div>
+  <p class="modal-lead">即使关闭页面，设施也会持续为你工作。离线收益上限 12 小时，可通过「停滞核心」协议提升效率。</p>
+  <button type="button" class="btn-primary" data-close>收下能量</button>
+</dialog>
+
+<!-- 坍缩确认 -->
+<dialog class="modal" id="collapseDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">POINT OF NO RETURN</p>
+  <h2>确认坍缩？</h2>
+  <p class="modal-lead">本局能量、设施与已购买的强化将被清空，奇点、协议、成就与统计会保留。</p>
+  <div class="collapse-preview">
+    <div><span>本局能量</span><strong id="previewRun">0</strong></div>
+    <div><span>获得奇点</span><strong class="gold" id="previewGain">+0</strong></div>
+    <div><span>坍缩后倍率</span><strong id="previewMult">×1.00</strong></div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn-ghost" data-close>再等等</button>
+    <button type="button" class="btn-danger" id="confirmCollapse">确认坍缩</button>
+  </div>
+</dialog>
+
+<!-- 控制台 -->
+<dialog class="modal console-modal" id="consoleDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">ROOT TERMINAL</p>
+  <h2>熔炉控制台</h2>
+  <div id="consoleLock">
+    <p class="modal-lead">核心深处还留着一台没被写进说明书的终端。输入维护密码，接入根权限。</p>
+    <form id="consoleLoginForm" class="console-login">
+      <label class="sr-only" for="consolePass">控制台密码</label>
+      <input class="console-input" id="consolePass" type="password" inputmode="numeric" autocomplete="off" placeholder="输入维护密码" />
+      <p class="console-error" id="consoleError" role="alert"></p>
+      <button class="btn-primary" type="submit">接入核心</button>
+    </form>
+    <p class="console-default">默认密码 <code>114514</code> · 进入后可用 <code>passwd</code> 修改</p>
+  </div>
+  <div id="consoleUnlocked" hidden>
+    <div class="console-status">
+      <span><i class="console-dot"></i>ROOT ACCESS GRANTED</span>
+      <button type="button" id="consoleLockBtn">锁定</button>
+    </div>
+    <div class="console-screen" id="consoleOutput" role="log" aria-live="polite"></div>
+    <form class="console-prompt" id="consoleForm">
+      <span aria-hidden="true">root@forge:~$</span>
+      <input id="consoleInput" type="text" autocomplete="off" spellcheck="false" aria-label="控制台命令" />
+      <button type="submit" class="console-send" aria-label="执行命令">↵</button>
+    </form>
+    <p class="console-tip">输入 <code>help</code> 查看命令 · <code>↑</code> <code>↓</code> 翻阅历史</p>
+  </div>
+</dialog>
+
+<!-- 飞升确认 -->
+<dialog class="modal" id="ascendDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">ASCENSION PROTOCOL</p>
+  <h2>确认飞升？</h2>
+  <p class="modal-lead">机器会把最后一组坐标烧进所有宇宙的常数。科技层本局将被清空，玄幻层会从你的道基上重新生长。</p>
+  <div class="collapse-preview">
+    <div><span>飞升次数</span><strong id="ascendFrom">0 → 1</strong></div>
+    <div><span>永久加成</span><strong class="gold" id="ascendBonus">+50%</strong></div>
+    <div><span>解锁</span><strong id="ascendUnlock">玄幻层</strong></div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn-ghost" data-close>再等等</button>
+    <button type="button" class="btn-primary btn-rainbow" id="confirmAscend">飞升 · 进入玄幻层</button>
+  </div>
+</dialog>
+
+<!-- 渡劫确认 -->
+<dialog class="modal" id="tribulationDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">NINEFOLD TRIBULATION</p>
+  <h2>引动九重天劫？</h2>
+  <p class="modal-lead">天劫会重置境界、灵气与灵脉，但会依据你本轮积累赐予永久道韵。道韵不会随任何重置消失。</p>
+  <div class="collapse-preview">
+    <div><span>本轮灵气</span><strong id="tribulationRun">0</strong></div>
+    <div><span>获得道韵</span><strong class="gold" id="tribulationGain">+1</strong></div>
+    <div><span>重置后加成</span><strong id="tribulationLayer">+10%</strong></div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn-ghost" data-close>再修一世</button>
+    <button type="button" class="btn-danger" id="confirmTribulation">引动天劫</button>
+  </div>
+</dialog>
+
+<!-- 万界归一 -->
+<dialog class="modal" id="attuneDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">FINAL ATTUNEMENT</p>
+  <h2>万界归一？</h2>
+  <p class="modal-lead">把科技的冷光与玄幻的灵气叠进同一道公式。完成后，整个界面进入终局炫彩形态，并获得永久 +100% 产量。</p>
+  <div class="modal-actions">
+    <button type="button" class="btn-ghost" data-close>尚未准备好</button>
+    <button type="button" class="btn-primary btn-rainbow" id="confirmAttune">归一</button>
+  </div>
+</dialog>
+
+<!-- 玩法说明 -->
+<dialog class="modal help-modal" id="helpDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">FIELD MANUAL</p>
+  <h2>熔炉操作手册</h2>
+  <div class="help-grid">
+    <article>
+      <h3>点击与连击</h3>
+      <p>点击核心获得能量。1.6 秒内连续点击会累积连击，最高 +100% 点击收益；暴击概率与倍率可通过强化提升。</p>
+    </article>
+    <article>
+      <h3>设施与里程碑</h3>
+      <p>设施每秒自动产出。每种设施拥有 10 / 25 / 50 / 100 / 200 台时产量翻倍，购买数量可切换 ×1 / ×10 / MAX。</p>
+    </article>
+    <article>
+      <h3>超新星</h3>
+      <p>核心每隔一段时间会充能完毕。点击超新星，立即获得爆发能量，并在 30 秒内将产量提升至 7 倍。</p>
+    </article>
+    <article>
+      <h3>坍缩与奇点</h3>
+      <p>本局能量达到 100M 后可坍缩。奇点提供永久 +20% 产量，并能购买跨周目协议。越晚坍缩，收益越高。</p>
+    </article>
+    <article>
+      <h3>离线收益</h3>
+      <p>关闭页面后，设施仍以 50% 效率运转（上限 12 小时）。协议「停滞核心」可提升该效率，最高 100%。</p>
+    </article>
+    <article>
+      <h3>多元宇宙开拓</h3>
+      <p>科技层可选终局工程，位于「终局」页。需要 1.00T 能量与累计 12 颗奇点；完成后为「万界归一」补上坐标，飞升本身只看本轮是否完成 3 次坍缩。</p>
+    </article>
+    <article>
+      <h3>飞升与玄幻层</h3>
+      <p>本轮完成 3 次坍缩后即可飞升。飞升会清空科技层本局，开启玄幻层：灵气、灵脉、境界、功法、渡劫与道韵。顶部细条可在两层间切换。</p>
+    </article>
+    <article>
+      <h3>玄幻层循环</h3>
+      <p>点击灵台吐纳灵气，灵脉自动汇聚。突破十境抵达渡劫境后，可引动九重天劫，用本层进度换取永久道韵。</p>
+    </article>
+    <article>
+      <h3>控制台</h3>
+      <p>右上角终端按钮可接入维护控制台，默认密码 <code>114514</code>。输入 <code>help</code> 查看命令；它默认关闭，不影响正常游玩。</p>
+    </article>
+    <article>
+      <h3>存档与声音</h3>
+      <p>进度每 5 秒自动保存在浏览器本机。右上角可开关音效；键盘 Tab + Enter 也能操作所有按钮。</p>
+    </article>
+  </div>
+  <div class="help-foot">
+    <button type="button" class="btn-ghost" id="resetBtn">抹除存档</button>
+    <button type="button" class="btn-primary" data-close>继续熔炼</button>
+  </div>
+  <p class="build-tag">INFINITY · v3.0 · FIVE LAYERS</p>
+</dialog>
+
+<!-- 抹除确认 -->
+<dialog class="modal" id="resetDialog">
+  <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+  <p class="eyebrow">HARD RESET</p>
+  <h2>抹除全部进度？</h2>
+  <p class="modal-lead">这会删除本机的奇点、成就、设施与所有统计，且无法恢复。确定要从零开始吗？</p>
+  <div class="modal-actions">
+    <button type="button" class="btn-ghost" data-close>保留存档</button>
+    <button type="button" class="btn-danger" id="confirmReset">全部抹除</button>
+  </div>
+</dialog>
+
+<!-- 坍缩演出 -->
+<div class="collapse-overlay" id="collapseOverlay" aria-hidden="true">
+  <div class="co-flash"></div>
+  <div class="co-ring"></div>
+  <div class="co-text">奇点坍缩</div>
+  <div class="co-gain" id="coGain">+0</div>
+  <div class="co-sub">新的宇宙，正在展开</div>
+</div>
+
+<div class="sr-only" id="srStatus" aria-live="polite"></div>
+
+<noscript>
+  <div class="noscript">「无限」需要 JavaScript 才能运转，请在浏览器中启用它。</div>
+</noscript>
+
+<script src="game.js"></script>
+</body>
+</html>

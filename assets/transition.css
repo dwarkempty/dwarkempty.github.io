@@ -1,0 +1,27 @@
+/* Spring Letters — native same-origin page transitions */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition {
+    background: radial-gradient(ellipse at 62% 42%, #fff5f8, #ecc8dc 70%, #c6bedf);
+  }
+  ::view-transition-group(root) { animation-duration: 480ms; }
+  ::view-transition-old(root) {
+    mix-blend-mode: normal;
+    animation: spring-leave 320ms ease-in both;
+  }
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: spring-arrive 480ms cubic-bezier(.2,.65,.3,1) both;
+  }
+  @keyframes spring-leave {
+    to { opacity: 0; transform: translateX(-1.2%) scale(1.025); }
+  }
+  @keyframes spring-arrive {
+    from { opacity: 0; transform: translateX(1.4%) scale(1.015); }
+    25% { opacity: .08; }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-color-scheme: dark) {
+    ::view-transition { background: radial-gradient(ellipse at 62% 42%, #544367, #17182e); }
+  }
+}

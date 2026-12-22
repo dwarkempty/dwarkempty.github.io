@@ -19,7 +19,13 @@
   <title>Dwarkempty · 个人主页</title>
 
 <link rel="stylesheet" href="assets/fonts.css">
-<style>
+<link rel="stylesheet" href="assets/transition.css">
+  <style>
+  :root:has(body.dark)::view-transition{background:radial-gradient(ellipse at 62% 42%,#544367,#17182e)}
+  :root:has(body.stop)::view-transition-group(root),:root:has(body.stop)::view-transition-old(root),:root:has(body.stop)::view-transition-new(root){animation-duration:0s}
+  :root::view-transition-old(root){animation-direction:normal}
+  :root::view-transition-new(root){animation-name:home-return}
+  @keyframes home-return{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 *{box-sizing:border-box}
 body{margin:0;--ink:#35354f;--rose:#aa416b;--glass:#fff9fbee;--wash:#fff7fb;--line:#bb789653;--clear:#ffffff78;color:var(--ink);background:var(--wash);font:15px "Microsoft YaHei",sans-serif;transition:color .5s}
 body.dark{--ink:#fff4fb;--rose:#ffb4d2;--glass:#29273eef;--wash:#17182e;--line:#ffbfd451;--clear:#21203999}
@@ -39,12 +45,6 @@ h1{font:700 clamp(32px,4.1vw,72px) 'Noto Serif SC',SimSun,serif;letter-spacing:.
 p{letter-spacing:2px;margin:0 0 5svh}
 nav{width:min(365px,90%);display:grid;gap:6px}
 a{display:flex;align-items:center;gap:20px;color:inherit;text-decoration:none;padding:0 22px;height:clamp(46px,7svh,68px);font-size:17px;letter-spacing:2px;border-bottom:1px solid var(--line);border-radius:4px 30px 30px 4px;transition:.35s;background:linear-gradient(90deg,var(--clear),transparent)}
-a:before{content:attr(data-n);font:italic 16px Georgia;color:var(--rose)}
-a:after{content:'✦';margin-left:auto;color:var(--rose);opacity:0;transition:.4s;transform:rotate(-90deg)}
-a.on{background:var(--glass);transform:translateX(14px);box-shadow:0 6px 26px #7239541c;color:var(--rose)}
-a.on:after{opacity:1;transform:none}
-#air span{position:absolute;top:-30px;width:9px;height:14px;background:linear-gradient(140deg,#fff,#ffaac6);border-radius:90% 0 90% 15%;animation:fall linear infinite}
-.dark #air span{border-radius:100%;width:4px;height:4px;background:#ffe9bb;box-shadow:0 0 9px 2px #ffdfab}
 @keyframes fall{0%{transform:translate(0,0)}50%{transform:translate(-9vw,52vh) rotate(205deg) rotateY(140deg)}100%{transform:translate(-4vw,110vh) rotate(480deg)}}
 @keyframes light{to{opacity:.15;transform:translateX(10vw)}}
 #air:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#fff7cb42 52%,transparent 62%);animation:light 7s infinite alternate ease-in-out}
@@ -59,7 +59,37 @@ nav{width:96%}a{height:48px;font-size:16px}
 small,h1,p{text-shadow:0 0 7px var(--wash),0 0 14px var(--wash)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+
+.scene{transform:translate3d(var(--x,0px),var(--y,0px),0) scale(1.025);transition:transform .85s ease-out,filter .8s}
+#air{overflow:hidden;--glow:#fff2bc85}
+.dark #air{--glow:#9fcaff61}
+#air:before{background:radial-gradient(ellipse at 70% 0%,var(--glow),transparent 40%),linear-gradient(118deg,transparent 49%,var(--glow) 54%,transparent 62%);animation-duration:9s}
+#air:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 88% 70%,var(--glow),transparent 5%),radial-gradient(circle at 82% 79%,var(--glow),transparent 2%),radial-gradient(circle at 44% 22%,var(--glow),transparent 4%);filter:blur(5px);animation:light 11s ease-in-out infinite alternate-reverse}
+#air span{scale:var(--size);filter:blur(var(--blur))}
+.dark #air span{animation-name:fly}
+@keyframes fly{from{transform:translateY(104vh);opacity:0}40%{transform:translate(5vw,65vh);opacity:.95}to{transform:translate(-3vw,0);opacity:0}}
+nav{width:min(420px,100%)}
+nav a{position:relative;gap:14px;padding:0 20px 0 12px;overflow:hidden;background:linear-gradient(90deg,var(--clear),transparent);border-radius:5px 32px 32px 5px}
+nav a:before{content:attr(data-n);text-align:center;width:24px;color:var(--rose);font:italic 16px Georgia}
+nav a.on{transform:translateX(10px);background:var(--glass);color:var(--rose);box-shadow:0 5px 24px #72395419}
+nav a.on:before{content:'✿';font:22px Georgia;animation:bloom 5s linear infinite}
+@keyframes bloom{to{transform:rotate(360deg)}}
+nav a:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 38%,#ffbad944 50%,transparent 62%);transform:translateX(-100%)}
+nav a.on:after{animation:shine .85s ease-out}
+@keyframes shine{to{transform:translateX(100%)}}
+nav em{margin-left:auto;font:11px Georgia;letter-spacing:2px}
+nav em:after{content:'';display:block;height:1px;margin-top:3px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:.45s}
+nav .on em:after{transform:scaleX(1)}
+#hint{display:inline-block;margin:18px 0 0 10px;font-size:14px;letter-spacing:1px;background:var(--clear);padding:7px 12px;border-radius:18px}
+.stop nav a.on:before,.stop nav a.on:after{animation:none}
+@media(max-width:760px){
+body .dwk-fx-btn{position:absolute;left:12px;bottom:10px}body{position:relative;min-height:100svh}main{padding-bottom:64px}nav{width:96%}nav a{white-space:nowrap;padding:0 10px 0 4px;gap:6px;letter-spacing:1px}
+nav em{font-size:10px;letter-spacing:1px;flex-shrink:0}
+#hint{font-size:12px;margin:14px 0 0 38px}
+header button,header select{padding:8px 6px}
+}
+@media(max-width:365px){nav a{font-size:14px;letter-spacing:0;gap:4px}header{gap:4px}header b{font-size:13px}}
+@media(max-width:349px){nav em{display:none}nav a{letter-spacing:0;font-size:14px}header b{font-size:12px}} </style></head><body>
 <div class="scene"></div><div class="veil"></div><div id="air" aria-hidden="true"></div>
 <header><b><i>✿</i>Dwarkempty</b><select aria-label="首页主题，自动模式按本地时间切换" id="theme"><option value="auto">自动</option><option value="day">日间</option><option value="night">夜间</option></select><button id="motion"></button></header>
 <main><small>SPRING LETTERS　 /　 01</small><h1>欢迎来到我的页面</h1><p>一些关于我，也有一些小小的世界。</p>
@@ -68,9 +98,9 @@ small,h1,p{text-shadow:0 0 7px var(--wash),0 0 14px var(--wash)}
 <a href="dwarkempty/mashiro/">有坂真白</a>
 <a href="gachagame/">抽卡养成大冒险</a>
 <a href="galgame/">与邻居的乡间生活日记</a>
-<a href="infinite/">无限 · INFINITY</a>
+<a href="infinite/">无限</a>
 <a href="nightmare/">深层噩梦 · 后室</a>
-</nav></main>
+</nav><div id="hint" aria-live="polite"></div></main>
 <script>
 const body=document.body,links=[...document.links],reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 function refresh(){
@@ -96,18 +126,49 @@ setInterval(refresh,15000)
 document.addEventListener('visibilitychange',refresh)
 window.addEventListener('pageshow',refresh)
 motion.onclick=()=>{body.classList.toggle('stop');refresh()}
-for(let n=0;n<32;n++){
-let s=document.createElement('span')
-s.style.cssText='left:'+Math.random()*110+'%;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*20+'s;opacity:'+(.3+Math.random()*.65)
-air.append(s)
+const scene=document.querySelector('.scene')
+const airLayer=document.getElementById('air')
+const hint=document.getElementById('hint')
+function pan(x=0,y=0){
+  scene.style.setProperty('--x',x+'px')
+  scene.style.setProperty('--y',y+'px')
 }
+window.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&!body.classList.contains('stop')){
+    pan((.5-e.clientX/innerWidth)*innerWidth*.018,(.5-e.clientY/innerHeight)*innerHeight*.008)
+  }
+})
+document.documentElement.onpointerleave=()=>pan()
+motion.addEventListener('click',()=>pan())
+for(let n=0;n<36;n++){
+  const particle=document.createElement('span')
+  const depth=n%3
+  particle.style.cssText='left:'+Math.random()*105+'%;animation-duration:'+(20-depth*5+Math.random()*4)+'s;animation-delay:-'+Math.random()*24+'s;opacity:'+(.36+depth*.2)+';--size:'+(.52+depth*.44)+';--blur:'+[1.6,.55,0][depth]+'px'
+  airLayer.append(particle)
+}
+const captions=[
+  ['PROFILE','认识一下我，看看我平时喜欢做什么。'],
+  ['MASHIRO','这里收藏着我喜欢的有坂真白。'],
+  ['ADVENTURE','收集伙伴，一起出发去冒险。'],
+  ['GALGAME','翻开日记，从乡间的一次相遇开始。'],
+  ['INFINITY','点燃熔炉，从一颗奇点开始探索宇宙。'],
+  ['NIGHTMARE','走进幽暗长廊，寻找散落的碎片。']
+]
 links.forEach((a,n)=>{
-a.dataset.n='0'+(n+1)
-a.onpointerenter=a.onfocus=()=>links.forEach(l=>l.classList.toggle('on',l===a))
+  const label=document.createElement('em')
+  label.textContent=captions[n][0]
+  a.append(label)
+  a.dataset.n='0'+(n+1)
+  a.onpointerenter=a.onfocus=()=>{
+    links.forEach(l=>l.classList.toggle('on',l===a))
+    hint.textContent=captions[n][1]
+    if(!body.classList.contains('stop'))hint.animate([{opacity:.3,translate:'0 4px'},{opacity:1,translate:'0'}],240)
+  }
 if(!reduced)a.animate([{opacity:0,translate:'-20px'},{opacity:1,translate:'0'}],{duration:500,delay:n*75,fill:'backwards'})
 })
-links[0].classList.add('on')
+links[0].onfocus()
 document.onkeydown=e=>{
+if(e.target.closest("select,button,input,textarea,[role=dialog]"))return
 if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();links[(links.findIndex(a=>a.classList.contains('on'))+(e.key==='ArrowDown'?1:5))%6].focus()}
 }
 </script><script src="assets/site-effects.js" defer></script></body></html>

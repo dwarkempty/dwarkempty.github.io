@@ -1,0 +1,69 @@
+.soundKey{display:grid;place-items:center;color:#ffe5a9;border:1px solid #efd3939e;background:#171a39db;width:11cqw;height:10cqw;border-radius:3cqw;font-size:4cqw}
+main>.soundKey{position:absolute;top:10%;right:3%;z-index:2}
+.soundPanel{box-sizing:border-box;width:min(88vw,370px);padding:24px;background:linear-gradient(145deg,#282947,#10152d);color:#fff5dd;border:1px solid #d7bc83;border-radius:19px;font-size:16px}
+.soundPanel::backdrop{background:#080820b8;backdrop-filter:blur(4px)}
+.soundPanel form>div{display:flex;justify-content:space-between;align-items:center;font-size:21px}
+.soundPanel p{font-size:14px;color:#ffde9b}
+.soundPanel label{display:block;margin:16px 0}
+.soundPanel output{float:right;color:#90edea}
+.soundPanel input{width:100%;accent-color:#fbd286;height:32px;display:block}
+.soundPanel form>button{border-radius:12px;width:48%;min-height:44px;background:#414465}
+.soundPanel button:last-child{color:#271834;background:#ffda91;float:right}
+.soundPanel form>div button:last-child{background:transparent;color:#fff;width:36px;height:36px}
+.warPage .warzone{height:clamp(109cqw,62dvh,145cqw);background:#10172d}
+.warzone:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(#0c1437ed,transparent 32%,transparent 70%,#100f2aaf)}
+.warPage .barFight{padding:1.7cqw 3cqw;font-size:3.2cqw}
+.warPage .vitals{display:flex;gap:2cqw;margin:0 3cqw}
+.vitals span{flex:1;background:#131129cf;height:1.45cqw;overflow:hidden;border-radius:1cqw}
+.vitals b{display:block;height:100%;background:linear-gradient(90deg,#2bb9bd,#84ffdd);transition:width .15s}
+.vitals span:last-child b{background:linear-gradient(90deg,#ffb18f,#e44469);float:right}
+.warPage .notice{top:10%;line-height:8cqw;font-size:3.6cqw;color:var(--magic,#ffe5a4)}
+.warPage .notice .tile{vertical-align:middle;width:7cqw}
+.warPage .fighter{width:18.6cqw}
+.warPage .fighter.compact{width:14cqw}
+.warPage .unitCard{width:max-content;max-width:21cqw;min-width:14cqw;padding:.6cqw 1cqw}
+.warPage .unitCard small{font-size:2.85cqw;line-height:1.2;display:block;white-space:nowrap}
+.warPage .hpLine{height:1.35cqw}
+.warPage .motion{position:relative}
+.warPage .fighter:not(.fainted,.iced) .actor{animation:breathe 1.6s var(--lag) ease-in-out infinite alternate}
+@keyframes breathe{to{translate:0 -.85cqw;transform:scaleY(1.025)}}
+.warPage.halted .actor{animation-play-state:paused!important}
+.warPage .iced .actor{filter:drop-shadow(0 0 1.8cqw #6aefff) brightness(1.3) saturate(.5)}
+.warPage .affects{background:#0b1632d1;color:#affaff;font-size:3cqw;border-radius:1cqw;padding:.35cqw .65cqw;white-space:nowrap}
+.warPage .affects:empty{display:none}
+.warPage .fainted:not(.activeF){z-index:0}
+.warPage .activeF{z-index:4}
+.warPage .popups{animation:none;bottom:40%;width:26cqw;color:white;filter:drop-shadow(0 1px 1px #1e0a2b)}
+.warPage .popups .critical{font-size:5cqw;color:#ffde71}
+.warPage .popups b{white-space:nowrap}
+.warPage .fighter:has(.popups){z-index:5}
+.flight,.impactStar,.haloWard{position:absolute;pointer-events:none;color:var(--magic);z-index:5}
+.flight{width:14cqw;height:3cqw;background:linear-gradient(90deg,transparent,currentColor 65%,#fff);border-radius:80%;box-shadow:2cqw 0 3cqw currentColor}
+.flight:before{content:"";position:absolute;right:0;top:-1.5cqw;width:6cqw;height:6cqw;rotate:45deg;background:#fffbea;box-shadow:0 0 2cqw currentColor}
+.impactStar{inset:20% 0 2%;background:radial-gradient(#fff 12%,currentColor 48%,transparent 72%);clip-path:polygon(50% 0,57% 35%,92% 12%,64% 46%,100% 53%,62% 60%,77% 100%,50% 66%,3% 95%,36% 58%,0 49%,40% 40%,24% 17%,47% 33%)}
+.haloWard{inset:22% 0 3%;border:2px solid #9cfff2;border-radius:50%;box-shadow:inset 0 0 4cqw #70fce0,0 0 2cqw #b3ffff}
+.warPulse{display:flex;align-items:center;justify-content:space-between;min-height:8cqw;margin:1cqw 4cqw 0;font-size:3.25cqw;border-bottom:1px solid #928ab752}
+.warPulse:empty:before{content:"星灯已亮 · 队伍就位";color:#b9e4fe}
+.warPulse b{color:#ffe296}
+.warPage .warControls{gap:1.5cqw;padding:2cqw 3cqw 1cqw}
+.warPage .warControls .ghost{min-height:10cqw;margin:0;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.warPage .flight,.impactStar,.haloWard{display:none}.vitals b{transition:none}}
+main#game{overflow:clip}
+.warPage .warzone .popups{bottom:55%;line-height:1.08}
+.warPage .warzone .popups b:not(.critical,.normal){font-size:3cqw}
+.warPage .warzone .popups .normal{font-size:4.1cqw}
+.warPage .warzone .popups .critical{font-size:5.4cqw}
+.warPage .barFight b{white-space:nowrap}
+.warPage .warTip{margin-top:2cqw}
+.voyage .patrol{border:1px solid #d6b686;border-radius:3cqw;overflow:hidden;padding:0}
+.voyage .patrol .warzone{height:84cqw}
+.patrol .fighter{width:14cqw}
+.patrol .fighter.compact{width:12cqw}
+.patrol .unitCard{padding:0;min-width:11cqw;background:none}
+.patrol .unitCard small,.patrol .armorLine{display:none}
+.patrol .warPulse{margin:0;padding:0 3cqw;background:#0c142b}
+.voyage .cruise{height:13cqw;flex-direction:row;margin-top:2cqw}
+.voyage .cruise strong{font-size:3.8cqw}
+.voyage .cruise .glyph{width:9cqw;height:9cqw}
+.voyage .wallet{display:none}
+.voyage article p{margin:1cqw 0}

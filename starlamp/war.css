@@ -1,0 +1,104 @@
+.journal,.warPage{background:linear-gradient(#121331df,#221839ed 54%,#12142c),url(terrace.webp) center top/cover}
+.journal .wallet,.warPage .wallet{display:none}
+.logcover{height:37cqw;margin:3cqw 0;border-radius:2cqw;border:1px solid #ffd882;background:linear-gradient(90deg,#140d2dcb,transparent 85%),url(terrace.webp) center 6%/cover;display:flex;flex-direction:column;justify-content:center;padding:4cqw;text-shadow:0 2px 3px #160d34}
+.logcover.light1{background-image:linear-gradient(90deg,#140d2dcb,transparent),url(tower.webp);background-position:center 42%}
+.logcover.light2{background-image:linear-gradient(90deg,#140d2dcb,transparent),url(town.webp);background-position:center 23%}
+.journal .logcover h2{text-align:left;font-size:6.5cqw;margin:1.2cqw 0;color:#ffe4ab}
+.chlog{padding:2.7cqw 3cqw;margin:2.6cqw 0;background:linear-gradient(115deg,#4b385acc,#272244eb);line-height:1.7;border-color:#f4c38166;font-size:3.6cqw}
+.chlog strong,.rankhead b{color:#ffe0a3;font-size:4.1cqw}
+.journal .chlog p{margin:.8cqw 0;color:#f7ebf8;font-weight:500;font-size:3.6cqw}
+.chlog button{display:flex;width:100%;border-top:1px solid #ffffff25;padding:2.8cqw 0;justify-content:space-between;font-size:3.6cqw}
+.chlog button b{color:#ffdd92}
+.chlog button:disabled{opacity:.48}
+.author,.friends,.foes,.rankhead,.medal,.formationrow,.barFight,.warControls,.skillsEntry{display:flex;align-items:center;gap:2.4cqw}
+.author .face{width:16cqw;flex:none}
+.friends,.foes,.formationrow{justify-content:center}
+.foes{gap:1cqw}
+.foes>span{text-align:center;flex:1;max-width:18cqw}
+.friends .face,.formationrow .face{width:14cqw}
+.journal .lineTitle .ghost{margin:0}
+.actor{display:block;width:100%;aspect-ratio:1;background:url(units.webp) var(--x) var(--y)/400% 400% no-repeat;filter:drop-shadow(0 2px 1px #18142b88)}
+.skillsEntry{width:100%;margin:2cqw 0;padding:1.2cqw 2.8cqw;border:1px solid #a58bb6;border-radius:1.4cqw;color:#ffe4b4;background:linear-gradient(110deg,#613956,#272043);font-size:3.6cqw}
+.skillsEntry small{margin-left:auto;color:#cdeaff}
+.skillsEntry .tile{width:6cqw}
+.rankhead .actor,.medal .actor{width:25cqw}
+.rankhead b,.medal strong{font-size:4.8cqw;color:#ffe7b3}
+.rankhead small{display:block;margin-top:1cqw}
+.attributes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;font-size:3cqw;background:#201b3ab5;padding:1.8cqw;border-radius:1.8cqw}
+.attributes>span{display:flex;justify-content:space-between;padding:1.4cqw .8cqw;color:#d0c4e5;background:#4136587a}
+.attributes b{color:#ffedc5}
+.sealed{opacity:.73}
+.formation{margin:2cqw 0 3cqw}
+.formation .tabs{margin:1.5cqw 0}
+.formationrow{margin:2.8cqw 0}
+.formationrow b{display:block;padding-top:.8cqw;color:#ffdc8f;font-size:3.25cqw}
+.formation small{display:block;text-align:center;color:#e1cfe9}
+.warPage{padding:0 0 3cqw;--beat:.4s}
+.warPage .top{padding:0 3cqw;height:12cqw;background:#17152def}
+.warzone{position:relative;height:clamp(102cqw,62dvh,134cqw);isolation:isolate;overflow:hidden;background:#191833}
+.warzone:before{content:'';position:absolute;inset:0;background:linear-gradient(#0d1039aa,transparent 33%,#160c3022 45%,#190d334d),url(terrace.webp) center/100% 100%;z-index:-1}
+.field1:before{filter:hue-rotate(-48deg) brightness(.9)}
+.field2:before{filter:hue-rotate(35deg) saturate(1.3) brightness(.8)}
+.barFight{justify-content:space-between;padding:1.8cqw 5cqw;font-size:3.5cqw;text-shadow:0 2px #18142e}
+.barFight>b:first-child{color:#88ffdf}
+.barFight>b:last-child{color:#ffa0b3}
+.roundNow{background:#181231ba;border-radius:3cqw;padding:.7cqw 3cqw}
+.notice{position:absolute;top:11%;left:6%;width:88%;text-align:center;color:#ffe9b5;background:linear-gradient(90deg,transparent,#160f2bcf 23% 80%,transparent);font-size:4cqw;line-height:9cqw;text-shadow:0 2px #180e2b}
+.notice .tile{width:8cqw;margin-right:2cqw}
+.notice .cast{animation:spellFlash var(--beat) ease-out}
+.fighter{position:absolute;width:20cqw;translate:-50% -50%;text-align:center;z-index:1}
+.fighter:before{content:'';position:absolute;left:8%;right:8%;bottom:0;height:14%;border-radius:50%;background:#130c30a6;box-shadow:0 0 1.5cqw #130c30}
+.fighter .actor{position:relative;transform-origin:bottom center}
+.fighter.chief .actor{scale:1.14}
+.unitCard{position:relative;margin:auto;width:16cqw;border-radius:1cqw;z-index:1;line-height:1.08;background:#161126c9;padding:.45cqw .8cqw .5cqw}
+.unitCard small{font-size:2.8cqw;color:var(--hue);text-shadow:0 1px #0a0b27}
+.hpLine{height:1.1cqw;border-radius:2px;background:#0d102e;margin:.3cqw auto 0;overflow:hidden}
+.hpLine>div{height:100%;background:#59f5ad}
+.opponent .hpLine>div{background:#ff6278}
+.armorLine{height:.6cqw;background:#5fdfff}
+.affects{position:absolute;bottom:1%;left:50%;translate:-50% 0;color:#bfefff;text-shadow:1px 1px #22164d,-1px -1px #151238;font-size:2.8cqw;letter-spacing:.8cqw}
+.fainted .actor,.fainted:before,.fainted .unitCard,.fainted .affects{opacity:.18;filter:grayscale(1)}
+.fighter.activeF{z-index:3;--lunge:6cqw}
+.activeF.opponent{--lunge:-6cqw}
+.activeF:before{box-shadow:0 0 3cqw 1cqw var(--hue);background:#fff6af}
+.activeF .actor{animation:lunge var(--beat) ease-out}
+.fighter.struck .actor{animation:flinch var(--beat) ease-out}
+.slash{position:absolute;top:22%;left:40%;width:15%;height:82%;background:#fffbb8;box-shadow:0 0 3cqw #f18eff;border-radius:50%;animation:slice var(--beat) ease-out forwards}
+.popups{position:absolute;width:28cqw;left:50%;translate:-50% 0;bottom:32%;text-shadow:0 1px 2px #190c1c,1px 0 2px #250928,-1px -1px 1px #180e23;z-index:6;pointer-events:none;line-height:1.15;animation:lift var(--beat) ease-out}
+.popups b{display:block;font-size:3.5cqw}
+.popups .normal,.popups .critical{font-size:4.4cqw;font-weight:1000;font-style:italic}
+.popups .critical,.popups .advantage{color:#ffcf4f}
+.popups .fire,.popups .riposte{color:#ff987b}
+.popups .barrier,.popups .miss{color:#80ebff}
+.popups .healing{color:#78ffb8}
+.warControls{padding:2.2cqw 4cqw 1cqw}
+.warControls .ghost{flex:1;min-height:9cqw;font-size:3.5cqw}
+.warControls .ghost:last-child{background:linear-gradient(#ffe597,#f7ad61);color:#532536}
+.warNotes{margin:1cqw 4cqw;font-size:3.2cqw;line-height:1.8}
+.warNotes>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warNotes small,.warNotes span,.warTip{color:#bdb1d6;font-size:2.95cqw}
+.warTip{text-align:center}
+.medal{justify-content:center;margin-top:3cqw}
+.medal .actor{animation:appear .45s}
+.tableWar{margin:3cqw 0}
+.tableWar>div{display:grid;grid-template-columns:1fr repeat(4,1.18fr);align-items:center;text-align:right;font-size:3.1cqw;color:#e7deff;padding:2.4cqw 1cqw;margin:.8cqw 0;background:linear-gradient(90deg,#655182aa var(--bar,0%),#27234488 0)}
+.tableWar>div>*:first-child{text-align:left}
+.tableWar b,.tableWar>div:first-child{color:#ffdd9a}
+@keyframes spellFlash{from{filter:brightness(1.75);transform:scale(1.16)}}
+@keyframes lunge{40%{transform:translate(var(--lunge),-2cqw) scale(1.12);filter:drop-shadow(0 0 2cqw var(--hue))}}
+@keyframes flinch{40%{filter:brightness(2);transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
+@keyframes slice{from{opacity:0;transform:rotate(44deg) scaleY(0)}45%{opacity:1;transform:rotate(44deg) scaleY(1.2)}to{opacity:0;transform:rotate(44deg) scaleY(.7)}}
+@keyframes lift{from{transform:translateY(4cqw) scale(.7)}55%{transform:translateY(-1cqw) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.warPage *{animation:none!important}.slash{display:none}}
+.fighter.compact{width:14cqw}
+.compact .unitCard{width:14cqw;margin:auto}
+.compact .unitCard small{font-size:2.55cqw}
+.compact .affects{font-size:2.5cqw}
+.compact .hpLine{height:.8cqw}
+.warNotes small{display:inline}
+.ray{position:absolute;transform-origin:0 50%;height:.8cqw;z-index:2;pointer-events:none}
+.ray:after{content:'';display:block;height:100%;width:36%;border-radius:80%;background:linear-gradient(90deg,transparent,var(--ray),white);box-shadow:0 0 2cqw var(--ray);animation:sparkFly calc(.68 * var(--beat)) linear forwards}
+.spellRing{position:absolute;bottom:4%;left:0;width:100%;height:40%;border:2px solid #b1fff4;border-radius:50%;box-shadow:0 0 2cqw #61ebff,inset 0 0 3cqw #7dbdff;animation:ward var(--beat) ease-out forwards}
+@keyframes sparkFly{0%{transform:translateX(0);opacity:.5}75%{opacity:1}100%{transform:translateX(180%);opacity:0}}
+@keyframes ward{0%{opacity:0;transform:scale(.4)}40%{opacity:.95}100%{opacity:0;transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){.warPage .ray,.warPage .spellRing{display:none}}

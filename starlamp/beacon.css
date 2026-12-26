@@ -1,0 +1,57 @@
+.beaconEntry{left:49%;top:60.5%;background:linear-gradient(#296681,#162248);border-color:#aefaff;color:#e3fcff}
+.beaconEntry:before{content:"✦";color:#9cfaff}
+.relicLink,.relTitle,.crewPower,.beaconHead,.lightlink,.nodes>div,.heroStrip,.tideSteps{display:flex;align-items:center}
+.relicLink{gap:2.8cqw;border:1px solid #6ab8c0;border-radius:1.5cqw;width:100%;background:linear-gradient(110deg,#204261,#292346);color:#aaf5ff;padding:1.2cqw 2.8cqw;font-size:3.6cqw}
+.relicLink .tile{width:6cqw}.relicLink b{margin-left:auto;font-size:3.2cqw;color:#ffe19c}
+.lightlink{margin:2cqw auto}.lightlink button{width:100%;color:#9ff3ff;background:#203449;border-color:#6096ad}
+.beacon{background:linear-gradient(#141531cf,#181635f5 46%,#101027),url(tower.webp) center top/cover}
+.beacon .wallet{display:none}
+.beaconHead{margin:3cqw 0 2cqw;min-height:27cqw;border:1px solid #e1c188;border-radius:2cqw;padding:2cqw 3.5cqw;justify-content:space-between;background:linear-gradient(100deg,#110f33dc,transparent 60%,#0f142e99),url(tower.webp) center 30%/cover;text-shadow:0 1px 3px #141021}
+.beaconHead.bh3{background-image:linear-gradient(100deg,#16143ae6,transparent 70%,#0f142ecc),url(terrace.webp)}
+.beaconHead strong{font-size:clamp(4cqw,6.8cqw,36px);color:#fff1ba;overflow-wrap:anywhere}
+.beaconHead small{letter-spacing:.25cqw;font-size:3.4cqw}
+.beaconHead .crystal{flex:none;background:#151631dc;border:1px solid #a9daeb9c;color:#96f4ff;font-size:3.6cqw;padding:1.6cqw 2cqw;text-align:center;border-radius:1.5cqw}
+.crystal button{display:block;margin:1cqw auto 0;background:linear-gradient(#ffe6a1,#eba559);padding:1.4cqw 2cqw;color:#522638;font-size:3.3cqw;border-radius:1cqw}
+.crystal button:disabled{background:#35375d;color:#d8d0f3}
+.beacon .tabs{gap:1.2cqw;margin:2.4cqw 0}
+.beacon .tabs button{font-size:3.45cqw;min-height:10cqw}
+.beacon article{padding:3cqw;background:linear-gradient(140deg,#41355fea,#212342ed);margin-bottom:2.4cqw}
+.beacon p{margin:2cqw 0;color:#dbd8f5}
+.powerSum{display:grid;grid-template-columns:1fr 1fr;gap:2.5cqw;text-align:center;color:#ded9fa;font-size:3.3cqw}
+.powerSum div:nth-child(odd){border-right:1px solid #eee3}
+.powerSum strong{display:block;font-size:4.7cqw;color:#ffdea0}
+.crewPower{gap:3cqw;width:100%;padding:2.2cqw 1.4cqw;text-align:left;border-bottom:1px solid #ddd2;font-size:3.7cqw}
+.crewPower strong{text-align:right;color:#ffe2a7;min-width:28cqw}
+.crewPower .face{width:12cqw}
+.crewPower span:nth-child(2),.relTitle>div{flex:1}
+.crewPower small{display:inline-block;color:#99f7ec}.crewPower strong small{display:block}
+.heroStrip{gap:1.8cqw;margin:2cqw auto;display:grid;grid-template-columns:repeat(7,1fr)}
+.heroStrip button{padding:.8cqw;border:1px solid transparent}
+.heroStrip .chosen{border-color:#ffe5a8;background:#fbc05c}
+.relTitle{gap:3cqw;color:#ffe5a1}
+.relTitle .tile{width:14cqw}
+.relTitle strong{font-size:4cqw}
+.relTitle small,.lightRow .row small{color:#e1d8f7}
+.relPower{text-align:center;padding:2.3cqw 0;border-bottom:1px solid #ffc95855;font-size:3.4cqw}
+.relPower span,.lightRow .row .boost,.nodes>div.lit{color:#90f6db}
+.beacon .statline{margin:2cqw 0}
+.nodes{background:#16163099;border-radius:1.2cqw;padding:1cqw 2cqw}
+.nodes>div{gap:1.7cqw;min-height:7cqw;color:#e0d8f2;font-size:3.35cqw;line-height:1.55}
+.nodes b{min-width:7cqw;color:#ffe3a2}
+.nodes span{flex:1}
+.relicCard .action{width:96%;margin:2cqw auto;font-size:3.6cqw}
+.relicCard .action:nth-of-type(2){background:linear-gradient(#c4f8ff,#93acf5);color:#212048;box-shadow:0 3px #5360af}
+.relicCard .action:nth-of-type(2) small{color:#212048}
+.beacon .lightBanner{background:linear-gradient(90deg,#151733ed,#1823479c),url(town.webp) center 40%/cover;color:#fff1aa}
+.beacon .lightBanner strong{font-size:4.6cqw}
+.lightRow .meter{margin:2.8cqw 0 1.2cqw}
+.lightRow .row small{font-size:3.25cqw}
+.tideSteps{gap:1cqw;justify-content:space-evenly;margin:2.4cqw auto}
+.tideSteps span{display:grid;place-items:center;width:9cqw;aspect-ratio:1;border:1px solid #967ba9;background:#302649;border-radius:50%;font-size:3.5cqw}
+.tideSteps .lit{color:#81ffe5;border-color:#72d9c8}
+.tideSteps .next{border-color:#fff2b7;color:#38233b;background:#ffd585;box-shadow:0 0 3cqw #ffb96688}
+.beacon .tideFight{text-align:center;background:linear-gradient(#15143880,#17152fea 50%),url(terrace.webp) center/cover;text-shadow:0 2px 3px #150f37}
+.tideFight .foes{margin:4cqw auto}
+.tideFight .action{text-shadow:none}.tideFight h2{margin-top:1cqw}
+.tideFight strong{color:#ffe19a}
+.drop.crystal{display:grid;background:linear-gradient(#23657b,#1e3255);text-shadow:none;padding:1.4cqw}

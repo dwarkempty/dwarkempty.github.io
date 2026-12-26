@@ -1,0 +1,54 @@
+.tile.cargo{background-image:url(cargo.webp)}
+.tile.cameo{background:var(--pic) var(--fx) var(--fy)/355% auto no-repeat;border:1px solid #ffe3ac;border-radius:50%;box-shadow:0 0 0 .5cqw #47305c,0 0 3cqw #87ddff77}
+.tile.cameo{border-radius:2cqw}
+.tint3,.tint4,.tint5{display:block;flex-shrink:0}
+.tint4{filter:hue-rotate(80deg)}.tint5{filter:hue-rotate(173deg)}
+.newMail{width:100%;height:13cqw;text-align:left;padding-left:4cqw;background:linear-gradient(95deg,#2c2058 17%,#412252eb 49%,transparent 83%),url(duo13.webp) 100% 19%/101% auto;color:#ffe0a1;border-radius:2cqw;border:1px solid #e2b6ff9e;margin:2cqw 0;font-weight:bold;letter-spacing:.25cqw}
+.forgeNav,.setPick,.stock,.guests,.diff{display:grid;gap:1.8cqw;margin:2.6cqw 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.forgeNav .ghost,.setPick button{font-size:3.2cqw;min-height:9cqw;padding:1.1cqw .4cqw}
+.stock{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stock.gems,.diff{grid-template-columns:repeat(4,minmax(0,1fr))}
+.forge .marked{border-color:#f9d08e;color:#fff2c3;box-shadow:0 0 0 1px #ffdd90,inset 0 0 5cqw #f8bb652b}
+.stock button,.setPick button,.guests button,.diff span{border:1px solid #799ed453;background:linear-gradient(150deg,#162642,#161932);border-radius:2cqw;padding:1cqw .2cqw;color:#dce8ff;text-align:center;font-size:3.2cqw}
+.stock button{font-size:2.95cqw;line-height:1.5}
+.stock b,.diff b{display:block;color:#ffdfa3;font-size:3.2cqw;font-variant-numeric:tabular-nums}
+.stock .cargo{display:block;width:12cqw;margin:.8cqw auto 1cqw;box-shadow:none;border-radius:2cqw}
+.guests .face{width:100%;border-radius:1.65cqw;display:block;margin:0 auto 1.2cqw}
+.guests button{font-weight:bold;padding:1cqw}
+.guests small,.gemRail small{display:block;color:#98cbec;font-weight:400;padding:.8cqw 0}
+.forge .invite{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:center;gap:3cqw;overflow:hidden;padding:0;background:linear-gradient(145deg,#30274e,#132440)}
+.invite .poster{border-radius:2cqw 0 0 2cqw}
+.invite>div{padding:2cqw 2cqw 2cqw 0}
+.forge .invite h3{color:#ffe5aa;font-size:5.1cqw;margin:1.6cqw 0}
+.forge .invite p,.forge .cargoInfo p,.gearNote{font-size:3.3cqw;line-height:1.6;color:#dceaff;margin:1.5cqw 0}
+.forge .invite .action{width:100%;margin:1.8cqw 0 0;font-size:3.7cqw;min-height:9.5cqw}
+.forge .row{gap:1cqw;font-size:3.6cqw}
+.forge .row b,.forge .row strong{color:#ffdd9e}
+.forge .row small{color:#bcdaec}
+.forge .row .ghost{flex-shrink:0}
+.diff{gap:1cqw}
+.diff span{font-size:2.9cqw;padding:1.4cqw 0;letter-spacing:0}
+.diff b{font-size:3.45cqw;margin:.9cqw 0}
+.forge .up{color:#8af7ce}.forge .down{color:#ff9f98}
+.gemRail{display:flex;align-items:center;gap:1.7cqw;padding:2.3cqw;border-bottom:1px solid #96bef138;font-size:3.4cqw}
+.gemRail>div{flex:1}
+.equation,.gearNote{background:#101f3dcc;padding:2cqw 3cqw;border-left:2px solid #8de9fa;color:#abf4ff;border-radius:1cqw;font-size:3.5cqw;line-height:1.7}
+.forge .qualityCard{background:linear-gradient(130deg,#36325cde,#162441e0),url(cargo.webp) 0 0/400% auto}
+.forge .qualityCard p{font-size:3.1cqw;text-align:center}
+.forge .slots{margin:3cqw 0}
+.forge article{margin:3cqw 0}
+.forge article>.action{margin:2.5cqw auto 1cqw}
+.forge>.lineTitle{margin:3cqw 0}
+.forge .wallet{display:none}
+.forge .top{margin-bottom:3cqw}
+.forge .tabs{margin:3cqw 0}
+.forge .gemRail small{font-size:2.9cqw}
+.forge .badge{display:inline-block}
+.loot .hc strong{overflow-wrap:anywhere}
+.drops{flex-wrap:wrap}
+.forge .piece{font-size:3.1cqw}
+
+
+.actor.guest{background-image:url(guests.webp);background-size:500% 400%;background-position:var(--x) var(--y)}
+.unitCard.wideName small{white-space:nowrap;font-size:2.3cqw;letter-spacing:-.08cqw}
+.compact .unitCard.wideName small{font-size:2.05cqw}

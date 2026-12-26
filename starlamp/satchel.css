@@ -1,0 +1,38 @@
+.page.inventoryPage{display:flex;flex-direction:column;padding:0 3.8cqw 3cqw;gap:1.4cqw;background:linear-gradient(#10162dde,#10152df7 72%),url(ocean.webp) center/cover;animation:none}
+.inventoryPage .wallet{display:none}
+.inventoryPage .top{flex:none}
+.packTabs,.packLinks,.packTools,.packTop{display:flex;align-items:center;gap:1cqw}
+.packTabs{border-bottom:1px solid #b7cbfa40}
+.packTabs button{flex:1;min-height:11cqw;font-size:3.65cqw;color:#c2cce5;border-bottom:2px solid transparent}
+.packTabs [aria-pressed=true]{background:linear-gradient(transparent,#fabc542b);color:#ffdc92;border-color:#ffda89}
+.packTools{justify-content:space-between;color:#becde9;font-size:3.3cqw;padding-inline:1cqw}
+.packTools button{min-height:9cqw;color:#a1ecfa}
+.packGrid{flex:1;min-height:27cqw;overflow:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:2cqw 1.55cqw;padding:1.6cqw .85cqw;scrollbar-width:none}
+.rare0{--edge:#87dbab;--core:#214739}
+.rare1{--edge:#69c4ff;--core:#164175}
+.rare2{--edge:#d29cff;--core:#553380}
+.rare3{--edge:#ffd172;--core:#915020}
+.rare4{--edge:#ff8493;--core:#842642}
+.packItem{font-size:3.04cqw;white-space:nowrap;color:#f7f3ff;align-self:start}
+.packIcon{display:grid;position:relative;aspect-ratio:1;place-items:center;overflow:hidden;border-radius:2cqw;border:1.5px solid var(--edge);background:radial-gradient(ellipse at 50% 88%,var(--edge),var(--core) 53%,#101326);box-shadow:0 3px 4px #070d23,inset 0 0 0 1px #13172f;margin-bottom:1cqw}
+.packIcon .tile{width:82%;box-shadow:none;border-radius:1cqw;mix-blend-mode:screen}
+.packIcon b{position:absolute;bottom:0;right:0;padding:1.4cqw .7cqw .3cqw 2cqw;background:linear-gradient(155deg,transparent 20%,#090b20dd 65%);text-shadow:0 1px 2px #000;font-size:3.25cqw;color:white}
+.packItem[aria-pressed=true] .packIcon{outline:1.5px solid #fff8d3;outline-offset:.55cqw;box-shadow:0 0 3cqw var(--edge)}
+.packItem[aria-pressed=true]{color:#ffe19a}
+.packItem.depleted .packIcon{filter:saturate(.4);opacity:.67}
+.packItem:is(.rare3,.rare4):not(.depleted) .packIcon:before{content:'';position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,#fff8c87d 49%,transparent 57%);animation:packGlint 5s var(--delay) infinite;z-index:1}
+.packItem:is(.rare2,.rare3,.rare4):not(.depleted) .packIcon:after{content:'✦';color:#fffbd2;position:absolute;top:0;left:.6cqw;font-size:4cqw;filter:drop-shadow(0 0 2px white);animation:packStar 2.5s var(--delay) infinite alternate}
+@keyframes packGlint{0%,60%{transform:translateX(-80%)}100%{transform:translateX(80%)}}
+@keyframes packStar{from{opacity:.4;scale:.65}to{opacity:1;scale:1.1}}
+.packInfo{border:1px solid var(--edge);border-radius:2.4cqw;padding:2.7cqw 3cqw;background:linear-gradient(128deg,color-mix(in srgb,var(--core) 48%,#15192f),#191c36 82%);font-size:3.28cqw;line-height:1.62}
+.packTop{gap:3cqw;margin-bottom:1.7cqw}
+.packTop strong,.packTop small{display:block}
+.packTop strong{font-size:4.25cqw}
+.packTop small{font-size:3.4cqw;color:var(--edge)}
+.packTop .tile{box-shadow:0 0 0 1px var(--edge)}
+.packTop button.ghost{margin:0 0 0 auto;min-height:11cqw;min-width:21cqw;background:#ffda92;color:#301d32;font-size:3.6cqw}
+.packInfo em{color:#becdeb;font-style:normal;margin-right:2.5cqw}
+.packLinks button.ghost{flex:1;white-space:nowrap;font-size:3cqw;padding:0 .8cqw;min-height:11cqw;margin:0}
+.lightName strong{font-size:clamp(16px,6.25cqw,38px)}
+.heroBanner h2,.profile .heroInfo strong,.artText h2,.folio button span,.fleet .ford{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.packGrid *:before,.packGrid *:after{animation:none!important}}

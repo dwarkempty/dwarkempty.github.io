@@ -1,0 +1,33 @@
+.face.xia{background-image:url(bell.webp);background-size:223% auto;background-position:34% 3%}
+.limited.bellentry{right:2.4%;top:28%;font-size:2.9cqw;line-height:1.2;min-width:16cqw}
+.limited.bellentry .face{height:11cqw;width:11cqw;padding:0;margin:0 auto 1.6cqw;border:1px solid #fff;box-shadow:0 0 0 2px #c1a1df,0 0 12px #ffb3f4;animation:none;background-image:url(bell.webp);background-size:223% auto;background-position:34% 3%}
+.bellentry b{position:absolute;bottom:3.2cqw;right:0;font:bold italic 2.6cqw system-ui;color:#251537;text-shadow:none;padding:0 .7cqw;background:linear-gradient(95deg,#8feeff,#ffb1e8,#fff0ad);border-radius:.6cqw}
+.banner.bellspecial{background-image:url(bell.webp);background-position:50% 4%;height:clamp(59cqw,40dvh,90cqw);box-shadow:0 0 3cqw #dda7ff40;border-color:#e4c9fc;margin:1.6cqw 0}
+.bellspecial .bcopy{background:linear-gradient(transparent,#241633b5 58%,#19132bec);text-shadow:0 2px 3px #1c0c31;padding:8cqw 4cqw 3cqw}
+.bellstrip,.bellopts,.sceneTop{display:flex;align-items:center;justify-content:space-between}
+.bellstrip{color:#ecd9ff;padding:0 0 .7cqw;font-size:3.3cqw}.bellstrip button{padding:1.8cqw 2cqw;color:#ffcfdc}.bellstrip b{color:#ffc572}
+.belltrait{font-size:3.4cqw;padding:2cqw 2.5cqw;border:1px solid #f9d6ff45;border-radius:1.5cqw;background:linear-gradient(115deg,#563554cc,#38447777);margin-bottom:2cqw}.belltrait strong{color:#ffdcaa}.belltrait small{line-height:1.55;color:#eee0f4}.bellopts{gap:2cqw;margin-top:1cqw}.bellopts .ghost{flex:1;min-height:8cqw}
+.bellScene{position:absolute;inset:0;background:#14112d;isolation:isolate;overflow:hidden}
+.bellScene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 27%;z-index:-3}
+.bellScene.step0 img{filter:brightness(.48) saturate(.76)}
+.bellScene.step1 img{animation:dawn .9s ease-out}
+.bellScene.step2 img{animation:starflash 1s ease-out}
+.bellScene:before{content:"";position:absolute;inset:0;background:linear-gradient(#110e263d,transparent 25%,transparent 52%,#181332bd 70%,#15112dfd 95%);pointer-events:none;z-index:-1}
+.sceneTop{margin:4cqw;font-size:3.3cqw}.sceneTop button{background:#1d163b9c;border:1px solid #fff6;border-radius:5cqw;padding:2cqw 3cqw}
+.dial{position:absolute;left:12%;top:15%;width:76%;aspect-ratio:1;border-radius:50%;border:1px solid #f6c891bb;box-shadow:inset 0 0 0 1.5cqw #ffdc9730,0 0 20px #e4b7fe85;animation:spin 48s linear infinite;pointer-events:none}
+.dial span{position:absolute;inset:0;transform:rotate(var(--turn));text-align:center;font-size:3.8cqw;color:#fff6c6;text-shadow:0 0 10px #ffbb52}
+.step1 .dial,.step2 .dial{animation:toll 1.1s ease-out both}
+.motes b{position:absolute;color:#fff2c2;animation:upcast 5s infinite linear;text-shadow:0 0 9px #ffdf6e;font-size:3cqw;pointer-events:none}
+.lines{position:absolute;bottom:0;width:100%;padding:5cqw 6cqw max(6cqw,env(safe-area-inset-bottom));text-align:center;animation:enter .35s ease-out}
+.lines>div{font:900 5.7cqw serif;color:#fff1cf;letter-spacing:.5cqw;text-shadow:0 2px 7px #190e32}
+.lines p{margin:3cqw 0 5cqw;font-size:3.85cqw;color:#fff6fd;line-height:1.7;text-shadow:0 2px 4px #160933}
+.sceneNext{padding:3cqw 7cqw;min-width:60cqw;border:1px solid #ffdaaa;border-radius:1cqw;color:#3d2350;font-size:4.1cqw;background:linear-gradient(115deg,#ffe9be,#ffcedf,#d3c7ff);box-shadow:0 0 15px #efacff77}
+@keyframes toll{from{transform:scale(.76);opacity:1}to{transform:scale(1.62);opacity:0}}
+@keyframes dawn{from{filter:brightness(.48)}50%{filter:brightness(1.4)}to{filter:brightness(1)}}
+@keyframes starflash{from{filter:brightness(1.6) saturate(.6)}to{filter:brightness(1)}}
+@keyframes upcast{0%,100%{opacity:0}50%{opacity:.95}100%{transform:translate(6cqw,-35cqw)}}
+@media(prefers-reduced-motion:reduce){.step1 .dial,.step2 .dial{display:none}}
+.glowbell{position:absolute;left:66%;top:26.5%;translate:-50% -50%;width:19cqw;aspect-ratio:1;background:radial-gradient(closest-side,#fff9cf88,transparent);animation:twinkle 2.8s ease-in-out infinite;pointer-events:none}
+@media(max-aspect-ratio:3/5){.glowbell{left:calc(50% + 9.5dvh);top:26.5%}}
+.bellspecial .bcopy{padding-top:3cqw}.limited.bellentry{right:2%}.bellentry .face{filter:drop-shadow(0 0 2px #fee6ff)}.bellScene.step0 .dial{top:16%;width:68%;left:16%}.bellScene .lines p{min-height:3.4em}.bellScene.step0 .lines{padding-top:9cqw}
+.bellScene .lines p{text-wrap:balance}.bellScene .lines>div{font-size:5.3cqw}.bellScene.step2 .lines p{max-width:78cqw;margin-inline:auto}

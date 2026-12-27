@@ -117,7 +117,7 @@ const storyLoot=n=>n>18?coastLoot(n):n%6?{gold:1200*n,stone:3,shards:6}:{gold:50
 function chronicle(tab=0){
  let body=`<div class=logcover><small>暮星港　·　战斗</small><h2>近岸航图</h2><b>已归航　${Math.min(S.stage-1,18)} / 18</b></div>
  <div class=tabs>${['航程','世界设定','旅伴手记'].map((s,i)=>`<button class="${i===tab?'selected':''}" data-go=卷${i}>${s}</button>`).join('')}</div>`
- if(tab===0)body+=act('主线剧情　·　半张地图','剧情')+act('外海航图　·　240 关','主线航图')+chapters.map(([name,summary],i)=>`<article class=chlog><strong>第${'一二三'[i]}区　${name}</strong><p>${summary}</p>
+ if(tab===0)body+=act('主线剧情　·　海风吹来的地方','剧情')+act('外海航图　·　240 关','主线航图')+chapters.map(([name,summary],i)=>`<article class=chlog><strong>第${'一二三'[i]}区　${name}</strong><p>${summary}</p>
  ${ledger.slice(i*6,i*6+6).map(([site],k)=>{
  let n=i*6+k+1;return `<button ${n>S.stage?'disabled':''} data-go=航${n}><span>${stageCode(n)}　${site}</span><b>${n<S.stage?'重战 ›':n===S.stage?'出征 ›':'未抵达'}</b></button>`
  }).join('')}</article>`).join('')

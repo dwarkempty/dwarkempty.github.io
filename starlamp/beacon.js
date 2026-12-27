@@ -9,7 +9,7 @@ const relics=[
  ['花火箭筒','全体伤害提高到 85%','灼烧持续时间延长到 3 次行动'],
  ['无字铁书','附加伤害提高到防御的 100%','为己方前列施加等于自身防御的护盾'],
  ['昨日弦轮','穿盾伤害提高到 205%','追加一次 95% 攻击的穿盾箭，追踪最虚弱敌人'],
- ['第十三枚钟舌','群盾提高到自身生命的 15%','额外净化全队灼烧，并为每人回复攻击的 80%']
+ ['防波堤提灯','群盾提高到自身生命的 15%','额外净化全队灼烧，并为每人回复攻击的 80%']
 ]
 const relicNote=j=>{
  const lv=relicLevel(j),[,a,b]=relics[heroIcon(j)]
@@ -21,7 +21,7 @@ const tides=[
  ['沉锚海沟','铁甲','敌军防御 +40%','千灯的灼烧可绕过防御。'],
  ['流火礁群','焰潮','敌军攻击 +18%','用双桅阵减伤，带上能净化灼烧的旅伴。'],
  ['雾镜回廊','迷航','敌军闪避 +12%','在属性与技能中切换疾行，提高命中。'],
- ['晚钟海峡','龙息','雾龙率队，敌军生命 +20%','优先提升群攻和续航，留意 15 回合上限。']
+ ['灯火海峡','龙息','雾龙率队，敌军生命 +20%','优先提升群攻和续航，留意 15 回合上限。']
 ]
 function initBeacon(s){
  s.beacon??={floor:0,lights:[0,0,0],claimed:''}
@@ -110,7 +110,7 @@ function powerPage(){
   return {j,rating:a.power,bonus:a.power-base.power}
  })
  const sum=rows.reduce((x,r)=>x+r.rating,0),high=Math.max(...rows.map(r=>r.rating))
- const values=[['旅伴合计',sum],['全队淬炼',S.atk],['晚钟共鸣 '+echoBonus(S)+'%',Math.floor((sum+S.atk)*echoBonus(S)/100)],['灯塔研修',lightPower()]]
+ const values=[['旅伴合计',sum],['全队淬炼',S.atk],['灯火共鸣 '+echoBonus(S)+'%',Math.floor((sum+S.atk)*echoBonus(S)/100)],['灯塔研修',lightPower()]]
  beaconPage(0,`<article class=powerSum>${values.map(([s,v])=>`<div>${s}<strong>${fmt(v)}</strong></div>`).join('')}</article>
  <div class=lineTitle>上阵旅伴 ${back('编队','调整编队')}</div>
  ${rows.map(({j,rating,bonus})=>`<button class=crewPower data-go=星器选${j}>${face(j)}<span>${names[j]}　<small>星器 +${relicLevel(j)}</small><div class=meter><div style="width:${100*rating/high}%"></div></div></span><strong>${fmt(rating)}<small>含星器 +${fmt(bonus)}</small></strong> ›</button>`).join('')}
@@ -152,10 +152,10 @@ function tidePage(){
  const [name,weather,rule,tip]=tides[floor%5]
  beaconPage(3,`<div class=lineTitle>航路进度　${floor} / ${tideCap}<small>每日潮晶 +${dailyCrystal()}</small></div>
  <div class=tideSteps>${Array.from({length:5},(_,i)=>{let k=Math.floor(Math.min(floor,49)/5)*5+i+1;return `<span class="${k<=floor?'lit':k===n?'next':''}">${k<=floor?'✓':k}</span>`}).join('')}</div>
- ${done?'<article class=lightBanner><strong>五十座航标已点亮</strong><p>归燕号穿过晚钟海峡，星灯照亮了整片暮海。每日补给已提升至 60 潮晶。</p></article>':`<article class=tideFight><h2>${n} · ${name}</h2><center>建议战力 ${fmt(tideThreat(n))}</center>
- <div class=foes>${enemyFleet('tide',n).map(u=>`<span>${sprite(u.img)}<small style="color:${tints[u.e]}">${u.name}</small></span>`).join('')}</div>
+ ${done?'<article class=lightBanner><strong>五十座航标已点亮</strong><p>远航船穿过灯火海峡，星灯照亮了整片暮海。每日补给已提升至 60 潮晶。</p></article>':`<article class=tideFight><h2>${n} · ${name}</h2><center>建议战力 ${fmt(tideThreat(n))}</center>
+ ${foeStrip('tide',enemyFleet('tide',n))}
  <strong>${weather}　·　${rule}</strong><p>${tip}</p>
- <center>首胜补给</center>${drops(tideLoot(n))}${act('开始挑战','挑战潮汐')}</article>`}
+ <center>首胜补给</center>${drops(tideLoot(n))}${act('开始挑战','挑战潮汐')}${passageLink('tide')}</article>`}
  ${flex(back('潮阵','调整编队')+back('旅伴星器','强化星器'))}
  <p>每 5 关有雾龙镇守，通关后每日潮晶补给增加 4 枚。每日零点刷新，已领取的补给次日按新进度发放。挑战失败不消耗资源。</p>`)
 }

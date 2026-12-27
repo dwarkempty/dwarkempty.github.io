@@ -19,7 +19,7 @@ function fleetView(){
  c.innerHTML=`<section class=fleet role=dialog aria-label=队伍编成>
  <div class=fhead>${btn('退','‹ 放弃返回')}<strong>星海列阵</strong>${btn('明','战力明细')}</div>
  <div class=fbooks>${['一','二','三'].map((x,i)=>btn('案'+i,'方案'+x+(!d.book[i]&&i!==S.fleetSlot&&i!==0?' ＋':''),active===i)).join('')}</div>
- <div class=fscore>✦ ${score.toLocaleString()} <small class="${diff<0?'loss':''}">${diff?delta(diff):'战力'}</small><span>晚钟 +${echo}% ${echo!==echoBonus(S)?'('+delta(echo-echoBonus(S))+'%)':''}</span></div>
+ <div class=fscore>✦ ${score.toLocaleString()} <small class="${diff<0?'loss':''}">${diff?delta(diff):'战力'}</small><span>灯火 +${echo}% ${echo!==echoBonus(S)?'('+delta(echo-echoBonus(S))+'%)':''}</span></div>
  <div class=fsea>
  <div class=fforms>${forms.map((x,i)=>btn('阵'+i,'<span>'+x.name+'</span><small>'+'◆'.repeat(x.front)+' · '+'◇'.repeat(5-x.front)+'</small>',i===form)).join('')}</div>
  <div class=fnote>${f.note}</div>
@@ -41,9 +41,9 @@ function fleetAction(n){
  switch(n[1]){
  case '退':fleetDraft=null;go(formationTo==='出征'?'关':formationTo);return true
  case '明':
-  show('试排 · 战力明细',`<p>个人战力 + 淬炼，再计晚钟共鸣和灯塔。阵型加成只影响实战。</p>
+  show('试排 · 战力明细',`<p>个人战力 + 淬炼，再计灯火共鸣和灯塔。阵型加成只影响实战。</p>
   ${crew(0,t,d.form).map(u=>`<p>${u.front?'前':'后'} · ${u.name}　✦ ${stats(u.j).power}<br>攻击 ${u.atk}　防御 ${u.def}　生命 ${u.hp}　速度 ${u.speed}</p>`).join('')}
-  <p>淬炼 +${S.atk}　灯塔 +${lightPower(S.beacon.lights,t)}<br>守钟人上阵触发晚钟，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
+  <p>淬炼 +${S.atk}　灯塔 +${lightPower(S.beacon.lights,t)}<br>守灯人上阵触发灯火，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
   document.querySelector('.box button').dataset.go='列回';return true
  case '案':{
   if(i===d.active)return true

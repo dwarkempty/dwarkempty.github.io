@@ -39,8 +39,11 @@ function heroSheet(j){
  if(j>=18&&h.stars>=6){let [key,n]=awaken[j];v[key]+=n}
  return bounded(v)
 }
-const threat=(mode,n)=>mode==='tide'?tideThreat(n):mode==='tower'?enemy(n):Math.round(3600*1.225**(n-1)*(n%6?1:1.12))
+const threat=(mode,n)=>mode==='story'&&n>18&&typeof coastPower==='function'?coastPower(n):mode==='tide'?tideThreat(n):mode==='tower'?enemy(n):Math.round(3600*1.225**(n-1)*(n%6?1:1.12))
 function enemyFleet(mode,n){
+ if(mode==='hunt')return huntFleet(n)
+ if(mode==='night')return nightFleet(n)
+ if(mode==='story'&&n>18&&typeof coastFleet==='function')return coastFleet(n)
  if(mode==='sea')return seaFleet(n)
  let tide=mode==='tide',tower=mode==='tower',boss=tide?n%5===0:n%(tower?10:6)===0
  let count=tide?Math.min(5,3+Math.floor(n/6)):tower?Math.min(5,3+Math.floor(n/8)):Math.min(5,2+Math.floor(n/3))
@@ -54,6 +57,7 @@ function enemyFleet(mode,n){
    hp:Math.round(q*[2.5,2.05,2.8,2.6,3.2,2.9][i]),atk:Math.round(q*[.31,.36,.32,.34,.29,.37][i]),def:Math.round(q*(i===4?.24:.14)),
    speed:[92,129,87,101,82,117][i]+Math.round(Math.sqrt(n)*(tower?6:13)),crit:10,anti:6,critDmg:150,dodge:6,hit:102,pierce:4,control:4,resist:chief?48:10,guard:0,follow:0,leech:0}
  })
+ if(typeof wildPack==='function')wildPack(foes,mode,n)
  if(tide)applyTide(foes,n)
  return foes
 }
@@ -85,9 +89,10 @@ function finishCombat(iterator){
 function combat(...args){return finishCombat(combatSteps(...args))}
 function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
  const roster=[...(mode==='sea'?useFinds(crew(boost)):crew(boost)),...enemyFleet(mode,n)]
+ if(mode==='night')applyNightFood(roster)
  for(let u of roster)Object.assign(bounded(u),{life:u.hp,shield:0,freeze:false,burn:0,haste:0,damage:0,taken:0,heals:0,blocked:0,kills:0})
  const living=side=>roster.filter(u=>u.side===side&&alive(u))
- const snapshot=()=>roster.map(u=>({life:u.life,shield:u.shield,burn:u.burn,freeze:u.freeze,haste:u.haste}))
+ const snapshot=()=>roster.map(u=>({life:u.life,shield:u.shield,burn:u.burn,freeze:u.freeze,haste:u.haste,damage:u.damage,taken:u.taken,heals:u.heals,blocked:u.blocked,kills:u.kills}))
  let events=[],round=1,revived=false,actor,marks,connected
  const note=(u,s,kind)=>{if(trace)marks.push({id:u.id,s,kind})}
  const odds=p=>random()*100<Math.max(0,Math.min(100,p))
@@ -137,7 +142,9 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
  function move(allies,foes){
   let j=actor.j,i=actor.side?actor.img:heroIcon(j),front=rowTargets(foes),rear=rowTargets(foes,false),first=front[0],hurt=[...foes].sort(weak)[0]
   let ability='',special=false
-  if(actor.side&&round%3===1){
+  if(actor.breed!=null&&round%3===1){
+   special=true;ability=shoal[actor.breed].move;shoalCast(actor,allies,foes,{hit,heal,shield,note})
+  }else if(actor.side&&round%3===1){
    ability=i>=16?species[i-16][2]:beastMoves[i-10];special=true
    if(i===16){shield(actor,actor,actor.hp*.18);hit(first,115)}
    if(i===17)rear.forEach(t=>hit(t,82,0,'freeze',35))
@@ -233,9 +240,11 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
 }
 function settleWar(mode,n,won,roster=[]){
  if(!won)return
+ if(mode==='hunt')return huntReward(n,roster)
+ if(mode==='night')return nightWon(n)
  if(mode==='sea')return settleSea(n,roster)
  if(mode==='tide')return settleTide(n)
- if(mode==='story'&&n===S.stage&&n>=1&&n<=18){
+ if(mode==='story'&&n===S.stage&&n>=1&&n<=(typeof storyMax==='number'?storyMax:18)){
   S.stage++;return grant(storyLoot(n))
  }
  if(mode==='tower'&&n===S.port.floor+1&&n<=floorCap){

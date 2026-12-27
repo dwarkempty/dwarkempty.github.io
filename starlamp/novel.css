@@ -1,0 +1,140 @@
+/* 剧情在独立的整屏舞台上演出，纵屏也不以对白遮挡鞋靴。 */
+.reading .dwk-fx-btn,.reading .dwk-fx-canvas{display:none!important}
+#game nav [data-go=剧情]{color:#ffdc95}
+#game nav [data-go=剧情]::before{content:"";display:block;height:8cqw;width:8cqw;margin:0 auto 1cqw;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='%23d38c50' stroke='%234e2a42' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M2 9v24l18 3 18-3V9z'/%3E%3Cpath fill='%23fff3b8' d='M4 5v24l16 4 16-4V5L20 9z'/%3E%3Cpath d='M20 9v24'/%3E%3Cpath fill='%23ffbe41' stroke-width='1.4' d='m20 3 3 9 7 3-7 3-3 10-3-10-7-3 7-3Z'/%3E%3C/svg%3E")}
+#novel{--ink:#0d1c2d;--gold:#ffdc99;--silk:#fff5e0;--edge:#f0d8a74d;--type:"Songti SC","STSong","SimSun",serif;
+ position:fixed;inset:0;z-index:2147483500;isolation:isolate;color:var(--silk);background:var(--ink);text-align:left;
+ font:400 16px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;outline:none;overflow:hidden;letter-spacing:.035em}
+#novel button,#novel input{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;box-shadow:none;border:none;background:transparent;text-shadow:none;min-width:0}
+#novel button{cursor:pointer;padding:.5em .9em;min-height:36px;touch-action:manipulation;transition:background-color .15s,color .15s}
+#novel button:disabled{opacity:.52;cursor:default}
+#novel button:focus-visible,#novel input:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#novel img{display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#novel .vnHere,#novel [aria-pressed=true]{color:var(--gold);background:#f1c68221}
+@media(hover:hover){#novel button:not(:disabled):hover{background-color:#fce1af22;color:var(--gold)}}
+#novel .vnHead,#novel .vnRow,#novel .vnTools{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:clamp(13px,1.2vw,16px)}
+#novel .vnHead{position:relative;color:var(--silk);padding:max(10px,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) 10px max(3vw,env(safe-area-inset-left));background:linear-gradient(#091624e8,transparent);z-index:1}
+#novel .vnHead span{color:var(--gold);text-shadow:0 2px 4px #01111d;letter-spacing:.16em;text-align:center}
+#novel .vnHead button{white-space:nowrap}
+#novel .vnHome,#novel .vnEnd{height:100%;overflow:auto;background:linear-gradient(90deg,#08182a60 0%,#08182a00 39%,#07192a91 80%),linear-gradient(0deg,#08172b 0%,#08172b66 55%,transparent 82%),url(story/cg11.webp) center/cover}
+#novel .vnDesk{max-width:1440px;margin:auto;min-height:calc(100% - 84px);display:grid;align-items:center;grid-template-columns:1fr minmax(350px,38%);gap:4vw;padding:4vh 7% 6vh}
+#novel .vnBook{align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:5vh;text-shadow:0 2px 12px #142536}
+#novel .vnLead{font:600 clamp(15px,1.45vw,22px)/1.55 var(--type);color:var(--gold);letter-spacing:.18em}
+#novel h1{position:static;width:auto;text-align:inherit;margin:0;font:600 clamp(48px,6.4vw,98px)/1.25 var(--type);letter-spacing:.12em}
+#novel .vnSub{letter-spacing:.25em;color:#f5e5c4}
+#novel label{display:flex;gap:2em;align-items:center;font-size:15px;margin-top:4vh}
+#novel input{width:11em;border-bottom:1px solid var(--edge);padding:5px;background:#0f1e2d45}
+#novel input::placeholder{color:#d7dcea}
+#novel .vnGold{font-size:17px;font-weight:600;letter-spacing:.12em;border:1px solid #ffeabb;background:linear-gradient(115deg,#fce6b5,#e8bf79);color:#1a2c42;padding:.73em 1.65em;min-width:min(250px,82vw);box-shadow:inset 0 0 0 3px #47372435,0 4px 20px #08172542}
+#novel .vnGold:not(:disabled):hover{color:#142131;filter:brightness(1.08)}
+#novel .vnIndex,#novel .vnCard{background:linear-gradient(140deg,#1b3347f2,#0e1c2ff5);border:1px solid var(--edge);box-shadow:0 18px 70px #03122066,inset 0 0 0 5px #09172966,inset 0 0 0 6px #f6ce8125}
+#novel .vnIndex{padding:clamp(14px,2vw,32px)}
+#novel .vnTools{justify-content:center;color:var(--gold);margin:0 auto 1em;border-bottom:1px solid var(--edge);padding:0 0 .8em}
+#novel .vnTools button{flex:1;white-space:nowrap}
+#novel .vnIndex>button{width:100%;padding:.9em .6em;display:flex;align-items:center;gap:1em;border-bottom:1px solid #d1ddef20;font-size:clamp(15px,1.25vw,20px)}
+#novel .vnIndex span{font-family:Georgia,serif;color:var(--gold);font-size:1.1em}
+#novel .vnIndex small{margin-left:auto;color:#ccdded;font-size:12px}
+#novel .vnEnd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;text-align:center;background:linear-gradient(#08172970,#081729d9),var(--back) center/cover}
+#novel .vnEnd h1{font-size:clamp(29px,5vw,64px);text-wrap:balance;padding-inline:12px}
+#novel .vnPlay{height:100%;position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0a1828}
+#novel .vnPlay::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--back) center/cover;filter:brightness(.84) saturate(.84)}
+#novel .vnArt::before{filter:blur(22px) brightness(.47);transform:scale(1.08)}
+#novel .vnLightdark::before,#novel .vnLighthush::before{filter:brightness(.6) saturate(.6)}
+#novel .vnLightsun::before{filter:brightness(.9) sepia(.24) saturate(1.1)}
+#novel .vnLightdark .vnActor,#novel .vnLighthush .vnActor.vnDim{filter:brightness(.66) saturate(.72) drop-shadow(0 5px 7px #0a1839aa)}
+#novel .vnLightnight::before{filter:brightness(.65) hue-rotate(12deg)}
+#novel .vnStage{min-height:0;display:flex;justify-content:center;gap:clamp(0px,5vw,90px);align-items:end;position:relative;cursor:pointer}
+#novel .vnStage>div:empty,#novel .vnActor{width:44%;height:100%;max-width:47%;object-fit:contain;object-position:center bottom}
+#novel .vnActor{width:auto;filter:drop-shadow(0 5px 8px #0c122d75);transition:filter .21s}
+#novel .vnActor.vnDim{filter:drop-shadow(0 5px 6px #0c122d70) brightness(.8) saturate(.78)}
+#novel .vnStage>.vnActor:only-child{max-width:100%}
+#novel .vnCG{object-fit:contain;width:100%;height:100%}
+#novel .vnFoot{border-top:1px solid #d4bc8c8f;position:relative;padding:0 max(5vw,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left));background:linear-gradient(110deg,#112940f5,#0b1729f4);box-shadow:0 -15px 60px #0c1f3477}
+#novel .vnBar{height:2px;position:absolute;top:-1px;left:0;background:linear-gradient(90deg,#c78f56,#ffdc91);box-shadow:0 0 9px #edb559}
+#novel .vnLine,#novel .vnRow{max-width:1060px;margin:auto}
+#novel .vnLine{padding-top:clamp(9px,1.6vh,20px);cursor:pointer}
+#novel .vnName{font:600 clamp(16px,1.4vw,22px)/1.4 var(--type);letter-spacing:.15em;color:var(--gold);display:flex;align-items:center;gap:15px}
+#novel .vnName::after{content:"";width:8em;height:1px;background:linear-gradient(90deg,#e3be7c99,transparent)}
+#novel button.vnText,#novel .vnWait{font-size:clamp(17px,1.5vw,23px);line-height:1.78;letter-spacing:.055em;text-align:left;display:block;width:100%;padding:.4em 0 .1em;min-height:4.1em;word-break:break-word}
+#novel .vnText:not(:disabled):hover{color:inherit;background:transparent}
+#novel .vnText span{color:var(--gold)}
+#novel .vnNarr,#novel .vnWait{color:#d7e4ef}
+#novel .vnRow{justify-content:flex-end;color:#c1d2e1}
+#novel .vnRow button{padding:.4em 1.1em}
+#novel .vnAsk{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:linear-gradient(transparent,#08172966,transparent)}
+#novel .vnAsk button{border:1px solid #e6c18b;min-width:min(460px,88vw);max-width:94%;font-size:clamp(16px,1.4vw,22px);padding:.8em 1em;background:linear-gradient(102deg,#142c45f7,#1d374cf0);box-shadow:0 4px 30px #13203770}
+#novel .vnClean .vnHead,#novel .vnClean .vnFoot,#novel .vnClean .vnAsk{display:none}
+#novel .vnClean{grid-template-rows:minmax(0,1fr)}
+#novel .vnModal{position:absolute;inset:0;z-index:5;background:#031220ae;display:grid;place-items:center;padding:3vh 3vw;backdrop-filter:blur(9px)}
+#novel .vnCard{padding:0 clamp(12px,2vw,30px) 20px;width:min(94vw,760px);max-height:94dvh;overflow:auto}
+#novel .vnCard .vnHead{position:sticky;top:0;z-index:2;background:#182f43;border-bottom:1px solid var(--edge);padding:8px 0;margin-bottom:10px;color:var(--gold);font-size:16px}
+#novel .vnSlot{display:flex;align-items:center;gap:3px;border-bottom:1px solid var(--edge);padding:14px 0}
+#novel .vnSlot div{flex:1}
+#novel .vnSlot button,#novel .vnHistory b{color:var(--gold)}
+#novel .vnHistory .vnCard>button{display:block;width:100%;padding:.85em .2em;text-align:left;line-height:1.7;border-bottom:1px solid #eedfb521}
+#novel .vnHistory .vnCard>button:last-child{background:#4d769341}
+#novel .vnGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#novel .vnGrid>*{display:grid;align-content:center;text-align:center;padding:.25em;aspect-ratio:1.7;background:#09192a9e;font-size:14px}
+#novel .vnGrid img{width:100%;max-height:22vh;object-fit:contain;margin-bottom:4px}
+#novel .vnWide{padding:0}
+#novel .vnWide .vnCard{width:100vw;height:100dvh;max-height:none;display:flex;flex-direction:column;padding:0 2vw env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 63%,#4b667b,#192f43 49%,#091827)}
+#novel .vnWide .vnHead{padding-top:max(6px,env(safe-area-inset-top));background:none}
+#novel .vnPortrait{display:flex;flex:1;min-height:0;flex-direction:column}
+#novel .vnPortrait .vnTools{border:0;padding:0;margin:0 auto 4px;max-width:610px;width:100%}
+#novel .vnPortrait .vnTools button{padding:.5em .25em}
+#novel .vnFull{padding:0;flex:1;min-height:0;overflow:auto;cursor:zoom-in;display:block}
+#novel .vnFull:not(:disabled):hover{background:transparent}
+#novel .vnFull img{width:100%;height:100%;object-fit:contain;max-width:none}
+#novel .vnPic.vnBig{cursor:zoom-out}
+#novel .vnBig img{height:max(160dvh,1050px);width:auto;max-width:none;margin:auto}
+#novel .vnReturn{color:var(--gold);min-height:44px}
+#novel .vnNotice{position:absolute;z-index:9;top:12%;left:50%;transform:translateX(-50%);background:#091624;color:var(--gold);padding:1em;pointer-events:none}
+@media(max-width:780px){
+ #novel .vnDesk{display:block;padding:0 5% 5%}
+ #novel .vnHome{background:linear-gradient(transparent 6%,#0b192cab 38%,#0b192c 65%),url(story/cg11.webp) 32% top/auto 59% no-repeat,#0b192c}
+ #novel .vnBook{padding:clamp(44px,9vh,140px) 3vw 4vh;gap:8px}
+ #novel .vnIndex{padding:12px 16px}
+ #novel .vnIndex>button{padding:.71em .5em;gap:.8em}
+ #novel .vnTools button{padding:.45em .2em}
+ #novel label{margin-top:1vh}
+ #novel .vnHead{padding-left:2vw;padding-right:2vw}
+ #novel .vnHead span{letter-spacing:.04em}
+ #novel .vnHead button,#novel .vnSlot button{padding:.55em .45em}
+ #novel .vnRow{justify-content:space-between}
+ #novel .vnRow button{padding:.55em .48em}
+ #novel button.vnText,#novel .vnWait{line-height:1.65;min-height:5.52em}
+ #novel .vnStage{gap:0}
+ #novel .vnActor{max-width:50%}
+ #novel .vnGrid>*{font-size:12px}
+ #novel .vnEnd button{font-size:15px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #novel .vnHead{padding-top:0;padding-bottom:0}
+ #novel .vnLine{padding-top:4px;max-height:32dvh;overflow-y:auto}
+ #novel .vnName{font-size:15px}
+ #novel button.vnText,#novel .vnWait{font-size:15px;line-height:1.45;padding:.15em 0;min-height:3.12em}
+ #novel .vnRow button{min-height:30px;padding:.3em 1em}
+ #novel .vnEnd{gap:2vh}
+ #novel .vnDesk{display:grid;padding:0 4vw 3vh;grid-template-columns:1fr minmax(300px,44%)}
+ #novel .vnBook{align-self:center;padding:0}
+ #novel .vnIndex>button{padding:.35em}
+ #novel .vnHome{background-size:cover}
+ #novel .vnTools{margin-bottom:0;padding-bottom:0}
+}
+.calm #novel *{transition:none!important}
+
+
+#novel .vnArtTools{position:absolute;bottom:10px;right:3vw;display:flex;gap:10px}
+#novel .vnArtTools button{border:1px solid var(--edge);color:var(--gold);background:#0b1b2fe6;font-size:14px}
+#novel .vnClean .vnArtTools{display:none}
+#novel .vnLetter{color:#382918;padding:1em 1.4em;margin-top:18px;background:linear-gradient(140deg,#f9e8c1,#e8c28e);font:500 clamp(18px,1.7vw,24px)/1.85 KaiTi,STKaiti,var(--type)}
+#novel .vnLetter p{display:block;position:static;margin:0;padding:.9em 0;line-height:inherit;text-shadow:none;border-bottom:1px dashed #674b2952}
+#novel .vnLetter p:nth-child(2){color:#19486a;transform:rotate(-1deg)}
+#novel .vnLetter p:last-child{font-weight:700;border-bottom:none}
+#novel .vnPic{touch-action:pan-x pan-y pinch-zoom}
+@media(min-height:600px){
+ #novel .vnAsk{padding-top:min(23vh,180px)}
+}
+@media(min-width:900px){
+ #novel [data-room="71"] .vnStage:not(:has(.vnCG)){padding-right:min(22vw,320px)}
+}

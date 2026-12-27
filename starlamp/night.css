@@ -1,0 +1,161 @@
+.actor.shoalSprite{background-size:400% 400%;background-position:var(--x) var(--y);background-image:url(shoal-a.webp);image-rendering:auto;filter:drop-shadow(0 .7cqw .45cqw #150c29a6)}
+.actor.shoalSprite.atlas1{background-image:url(shoal-b.webp)}
+.tile.goodsPic{background-image:url(goods.webp);background-size:600% 600%;image-rendering:auto;box-shadow:none}
+.warzone.coastField:before{background-image:linear-gradient(#0a1034ae,transparent 35%,#170b2826 70%,#090c2699),var(--view);background-position:center;background-size:cover;filter:none}
+.map0{--view:url(coast0.webp)}
+.map1{--view:url(coast1.webp)}
+.map2{--view:url(coast2.webp)}
+.map3{--view:url(coast3.webp)}
+.map4{--view:url(coast4.webp)}
+.map5{--view:url(coast5.webp)}
+.map6{--view:url(coast6.webp)}
+.map7{--view:url(coast7.webp)}
+.map8{--view:url(coast8.webp)}
+.map9{--view:url(coast9.webp)}
+.map10{--view:url(coast10.webp)}
+.map11{--view:url(coast11.webp)}
+.page.waterway{background:radial-gradient(ellipse at 0% 0%,#233456,#0e1429 66%,#191932);animation:none}
+.waterway .wallet{display:none}
+.coastHero{padding:5cqw 4cqw 4cqw;border-radius:3cqw;position:relative;overflow:hidden;border:1px solid #c1d2f555;text-shadow:0 2px 4px #070822;margin:2cqw auto 3cqw;background:linear-gradient(85deg,#0a1534ce,transparent 85%),linear-gradient(transparent 50%,#0b112873),var(--view) center 21%/cover;min-height:35cqw}
+.waterway .coastHero h2{font-size:6.8cqw;letter-spacing:.6cqw;margin:3cqw 0 2cqw;text-align:left;color:#ffedc6}
+.coastHero small{font-size:3.3cqw;letter-spacing:.3cqw;color:#b4f9ff}
+.mapChief{width:31cqw;position:absolute;right:1cqw;bottom:1.5cqw;display:grid;justify-items:center}
+.mapChief .actor{width:26cqw}
+.mapChief span:last-child:not(.actor){font-size:3.2cqw;padding:.6cqw 2.6cqw;background:#09132ccc;border-radius:4cqw}
+.mapList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.8cqw;margin:2.7cqw 0}
+.mapList button{height:28cqw;border:1px solid #c1d2f562;border-radius:3cqw;background:linear-gradient(transparent 20%,#060b20ee),var(--view) center 19%/cover;text-shadow:0 1px 2px #070822;padding:3cqw;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.mapList b{font-size:4.25cqw;color:#fff2cb;letter-spacing:.4cqw}
+.mapList small{font-size:3cqw;color:#c0eeff;margin-bottom:.75cqw}
+.mapList .far{filter:saturate(.6)}
+.changeMap{display:flex;justify-content:space-between;align-items:center;margin-bottom:2cqw;gap:2cqw}
+.changeMap button,.routeGrid button,.nightBonus button,.monsterGrid button,.nightMenu button{background:linear-gradient(140deg,#313d62,#1c223e);border:1px solid #9eb9e747;border-radius:2cqw;color:#f4fbff;min-height:11cqw}
+.changeMap button{flex:1;font-size:6cqw}
+.changeMap button:nth-child(2){flex:5;font-size:3.7cqw;color:#a6f9f1}
+.routeGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.6cqw;margin:3cqw 0}
+.routeGrid button{height:13.8cqw;position:relative;font-size:4.2cqw}
+.routeGrid small{position:absolute;top:.2cqw;left:1cqw;color:#ffdc92;font-size:3.1cqw}
+.routeGrid .past{background:#1a4f55;color:#a9faec}
+.routeGrid :disabled,.changeMap :disabled{opacity:.46}
+.waterway .here,.monsterGrid button[aria-pressed=true]{color:#ffdc94;border-color:#ffdf8a;box-shadow:inset 0 0 3cqw #ffce635c,0 0 2cqw #fec56142}
+.waterway .lineTitle{margin:3cqw 0 1.3cqw}
+.mapNote{text-align:center;color:#bfd5e9;margin:3cqw 0;font-size:3.3cqw}
+.waterway .drops{flex-wrap:wrap;row-gap:2cqw}
+.nightMenu,.monsterGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5cqw;margin:2.5cqw 0}
+.nightMenu button,.monsterGrid button{position:relative;display:grid;justify-items:center;align-items:center;padding:1.5cqw .2cqw;font-size:3.3cqw;gap:.35cqw;white-space:nowrap}
+.nightMenu button .tile{width:12cqw}
+.nightMenu button small{color:#a1c9ee;font-size:3cqw}
+.nightBonus{display:flex;gap:2cqw;margin:2.4cqw 0}
+.nightBonus button{flex:1;display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:3.35cqw;color:#bbf9ed}
+.nightBonus button .tile{width:9cqw}
+.specimen{padding:3cqw 4cqw;border-radius:3cqw;border:1px solid #adc8f554;background:linear-gradient(135deg,#2d375d,#181f3a)}
+.specView{display:flex;align-items:center;gap:4cqw;color:#b8d4f7;margin-bottom:2cqw}
+.specView .actor{width:29cqw}
+.specView h2{margin:.5cqw 0!important}
+.specimen p,.nightPage p{font-size:3.48cqw;letter-spacing:0;line-height:1.65;margin:1.8cqw 0;color:#d4dffa}
+.specimen>b{color:#ffde9d;font-size:4.1cqw}
+.monsterGrid button .actor{width:17cqw}
+.monsterGrid button.known{border-color:#7defd76c}
+.monsterGrid button em{position:absolute;top:.45cqw;right:.6cqw;font-size:4cqw;color:#ffde84;text-shadow:0 0 5px #ff9f63}
+main>.nightEntry{left:20%;top:48%;color:#f2e3ff;background:linear-gradient(#45477a,#29194a);border-color:#9fe9f7}
+main>.nightEntry:before{content:"☾";color:#adfff7}
+@media(max-aspect-ratio:3/5){main>.nightEntry{top:48%}}
+
+
+.waterway article{border:1px solid #adb9d745;background:#262d4a;border-radius:2.5cqw;padding:3cqw;margin:2.8cqw 0}
+.recipeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6cqw}
+.recipeGrid button{position:relative;display:grid;justify-items:center;align-items:center;gap:1cqw;padding:2cqw 1cqw 1cqw;border:1px solid #a0bde451;background:#263758;border-radius:2cqw;font-size:3.15cqw;white-space:nowrap}
+.recipeGrid button[aria-pressed=true]{background:linear-gradient(120deg,#82552f,#463038);border-color:#ffcf82}
+.recipeGrid b{position:absolute;right:1cqw;top:11cqw;line-height:1.2;background:#0e1226eb;border-radius:.8cqw;font-size:3cqw;padding-inline:1cqw}
+.recipeTitle,.stockBoard,.qtyBar,.qtyBar button,.stockBoard>button{display:flex;align-items:center;gap:2cqw}
+.recipeTitle{gap:3cqw}
+.recipeTitle b{font-size:4.25cqw;color:#ffdf9e}
+.stockBoard{display:grid;grid-template-columns:1fr 1fr;margin:2.4cqw 0}
+.stockBoard>button{background:#121831b0;border:1px solid #8ab9fc26;padding:1.4cqw;border-radius:1.8cqw;font-size:3.4cqw}
+.stockBoard b{display:block}
+.stockBoard .tile{width:10cqw}
+.rich{color:#92ffe1}.poor{color:#ff9eab}
+.qtyBar{justify-content:center;margin-block:3cqw}
+.qtyBar button{justify-content:center;padding:1.5cqw 3cqw;font-size:4cqw;min-width:11cqw;min-height:10cqw;border:1px solid #84bafc66;border-radius:2cqw;background:#364565}
+.qtyBar button:disabled{opacity:.5}
+.qtyBar b{min-width:18cqw;text-align:center;font-size:4.5cqw}
+.largeItem{display:grid;justify-items:center;gap:2cqw;color:var(--edge);padding:6cqw;background:radial-gradient(ellipse at 50% 46%,var(--core),transparent 68%)}
+.largeItem .tile{width:34cqw;filter:drop-shadow(0 0 2cqw var(--edge))}
+.waterway .orderCard .ghost{margin:0;min-width:20cqw}
+.inventoryPage .packTabs button{font-size:3.38cqw}
+.packIcon .goodsPic{mix-blend-mode:normal;filter:drop-shadow(0 1px 2px #1b0e32)}
+.packInfo .packTop strong{white-space:nowrap}
+.drops:has(.goodsPic){flex-wrap:wrap;row-gap:2cqw}
+
+
+.tile.atlasArm{background-image:url(arm-a.webp);background-size:400% 600%;image-rendering:auto;box-shadow:none}
+.tile.atlasArm.arm1{background-image:url(arm-b.webp)}
+.armTarget,.armSlots{display:flex;gap:1.6cqw;align-items:center;justify-content:space-between;margin:2cqw 0}
+.armTarget button{font:6cqw serif;background:#344264;border-radius:2cqw;min-width:10cqw;min-height:11cqw}
+.armTarget .face{width:13cqw}
+.armTarget>div{flex:1;margin-inline:1.5cqw}
+.armTarget small{display:block;font-size:3.1cqw;color:#afdbe9;margin-top:1cqw}
+.armTarget b{font-size:4cqw;color:#ffde91}
+.blueGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.3cqw;padding:1cqw 0}
+.blueGrid button,.armSlots button{background:linear-gradient(145deg,#30385c,#242641);border:1px solid #7585ab73;border-radius:1.8cqw;font-size:3.25cqw;padding:1cqw .2cqw;max-width:100%;display:grid;place-items:center;gap:.8cqw;position:relative}
+.blueGrid button.made{border-color:#70d8c2}
+.blueGrid button:not(.made):before{content:"";width:1.35cqw;height:1.35cqw;background:#f6c789;position:absolute;top:1cqw;right:1cqw;rotate:45deg}
+.blueGrid .tile{width:11.6cqw}
+.armSlots button{flex:1;min-height:20cqw;color:#d1def8}
+.armSlots button:last-child{font-size:3.65cqw;color:#ffdc93;line-height:2}
+.blueGrid small{font-size:3.03cqw}
+.blueGrid [aria-pressed=true],.armSlots [aria-pressed=true]{border-color:#ffe4a2!important;background:linear-gradient(145deg,#8b552b,#46293e);box-shadow:0 0 2cqw #e6934a63;color:#ffefc3}
+.armDetails .row b,.armBenefits b{color:#ffe6ad}
+.armBenefits{font-size:3.42cqw;line-height:1.8;color:#c7d8fa}
+.armDetails .diff{font-size:3cqw;overflow-wrap:anywhere}
+.armDetails .action{margin-bottom:0}
+.armory .top+div{margin-top:1.5cqw}
+
+
+/* 航图的点位与折线共用 100 × 80 的坐标。 */
+.routeGrid.seaTrail{display:block;position:relative;isolation:isolate;aspect-ratio:5/4;border-radius:3cqw;margin-block:2cqw 3cqw;overflow:hidden;border:1px solid #e0ce9c82;background:linear-gradient(15deg,#0b112490,#1116354d 57%,#151a3640),var(--view) center 64%/cover}
+.seaTrail svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;filter:drop-shadow(0 1px 2px #05081e)}
+.seaTrail path{fill:none;stroke-width:.8;stroke:#eee0bf;stroke-linecap:round;stroke-dasharray:1.1 1.8}
+.seaTrail path.sailed{stroke-width:1;stroke:#79ffee;stroke-dasharray:none}
+.seaTrail button,.seaTrail button:is(.past,.here,:disabled){width:16%;aspect-ratio:1;display:grid;place-items:center;position:absolute;translate:-50% -50%;padding:0;min-height:0;height:auto;box-shadow:none;border:0;background:transparent;color:white;opacity:1;line-height:1}
+.seaTrail button span{display:grid;place-items:center;border:1px solid #afbfd8;border-radius:50%;width:72%;aspect-ratio:1;background:linear-gradient(#374261,#151a35);font-size:3.8cqw;color:#dde4ff;box-shadow:0 2px 0 #161b33,inset 0 0 0 .65cqw #090d242e}
+.seaTrail .lord span{border-radius:28%;border-color:#ffc280;background:linear-gradient(165deg,#9b4740,#442339);color:#ffe1ad}
+.seaTrail .past span{background:linear-gradient(#2d817a,#094150);color:#bafff0;border-color:#83e9d5}
+.seaTrail .here span{color:#3b1c19;background:linear-gradient(#fffbd4,#f4ac51);border-color:#fff2c9;box-shadow:0 0 0 .55cqw #502b2b,0 0 0 1cqw #fbd48e,0 0 4cqw #ffaf48;font-size:4.4cqw}
+.seaTrail .here:after{content:"";position:absolute;inset:1%;border-radius:50%;border:1px solid #ffedbb;animation:beaconRing 2.2s ease-out infinite}
+@keyframes beaconRing{0%{transform:scale(.89)}90%,100%{opacity:0;transform:scale(1.33)}}
+.seaTrail button small{position:absolute;top:1%;left:auto;right:3%;color:#9bffed;text-shadow:0px 1px 2px #10263c,1px 0 1px #10263c;font-size:3.45cqw}
+.seaTrail .lord small,.seaTrail .here small{font-size:4.5cqw;top:-11%;left:0;right:0;color:#ffe199;text-shadow:1px 1px 1px #6e311c,-1px -1px 1px #6e311c}
+.seaTrail .here:not(.lord) small{font-size:3.6cqw;top:-7%}
+.mapNote.byway{display:flex;align-items:center;justify-content:space-around;gap:2cqw;margin:1.5cqw 0}
+.mapNote.byway button{color:#ffdd9b;min-height:9cqw}
+
+
+.haulChoose{margin-top:3cqw}
+.haulBanner{padding:6cqw 3cqw;font-size:3.8cqw;text-shadow:0 2px 3px #05102a;background:linear-gradient(90deg,#09102e9c,#0a0d2040),var(--view) center/cover;border-radius:2cqw}
+.haulNext,.haulNext span{display:flex;justify-content:space-evenly;align-items:center;gap:2cqw}
+.haulNext span{flex-direction:column;font-size:3.5cqw;color:#ffddac}
+.haulNext{margin:3cqw 0;gap:0}
+.haulNext span+span:before{position:absolute;transform:translate(-13.5cqw,-2cqw);content:"›";color:#80f1ed;font-size:5cqw}
+.yieldPage .drop{min-width:15.15cqw;padding:1.05cqw}
+.yieldPage .drops{margin:2cqw 0;gap:1cqw}
+.yieldPage .drop b{font-size:3.15cqw}
+
+
+.huntDeck,.huntLinks{display:flex;align-items:stretch;gap:2cqw;margin-block:2cqw}
+.huntDeck>div,.huntLinks button{flex:1;border-radius:2cqw;border:1px solid #7a9ad452;background:linear-gradient(150deg,#2e3b64,#182440);font-size:3.42cqw}
+.huntLinks button{display:block;min-height:10.5cqw;color:#9af1ef}
+.huntLinks button:first-child{background:linear-gradient(140deg,#553b4a,#38233f);border-color:#ecbc774d;color:#ffe1a7}
+.huntDeck>div{display:grid;justify-items:center;gap:.7cqw;padding:1cqw 0 2cqw}
+.huntDeck .actor{width:15cqw}
+.huntDeck .paid{color:#96e4d6;opacity:.75}
+.huntDeck small{font-size:3.05cqw}
+.routeHero.hunt{background-image:linear-gradient(90deg,#0f173cee,#17153977),url(coast2.webp);background-size:cover}
+
+
+.waterway:not(.yieldPage) .drops:has(>.drop:nth-child(6):last-child),.resultsPage .drops:has(>.drop:nth-child(6):last-child),.yieldPage .drops:has(>.drop:nth-child(6):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5cqw}
+.waterway .drops:has(>.drop:nth-child(6):last-child) .drop,.resultsPage .drops:has(>.drop:nth-child(6):last-child) .drop{grid-template-columns:9cqw 1fr;grid-template-rows:1fr 1fr;padding:1.1cqw;}
+.waterway .drops:has(>.drop:nth-child(6):last-child) .drop>:first-child,.resultsPage .drops:has(>.drop:nth-child(6):last-child) .drop>:first-child{grid-row:span 2;width:8.8cqw}
+.waterway .drops:has(>.drop:nth-child(6):last-child) .drop b,.resultsPage .drops:has(>.drop:nth-child(6):last-child) .drop b{font-size:3cqw;letter-spacing:-.12cqw}
+.yieldPage .drops:has(>.drop:nth-child(6):last-child) .drop.gold{grid-template-columns:1fr}
+.yieldPage .drops:has(>.drop:nth-child(6):last-child) .drop.gold>:first-child{display:none}
+.seaTrail + .action{font-size:4cqw}

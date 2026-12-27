@@ -34,6 +34,7 @@ function forgeStats(gear){
   if(n>=2)add(['crit','control','resist'][i-3],[10,14,18][i-3])
   if(n>=4)add(['critDmg','speed','guard'][i-3],[35,25,12][i-3])
  }
+ if(typeof addArmStats==='function')addArmStats(gear,add)
  return {mods,primary}
 }
 function pay(cost){
@@ -72,7 +73,7 @@ function workGear(j,part,op,i=0,l=1,random=Math.random){
 }
 const setTwo=['攻击 +10%','防御 +16%','生命 +12%','暴击 +10%','控制命中 +14%','控制抵抗 +18%']
 const setFour=['追击率 +25%','减伤 +15%','吸血 +18%','暴伤 +35%','速度 +25','减伤 +12%']
-const setPic=(i,k)=>i<3?gearIcon(4*i+k):`<span class="tint${i}">${itemsPic([0,2,1,3][k])}</span>`
+const setPic=(i,k)=>i>=6?armIcon(i-6,k):i<3?gearIcon(4*i+k):`<span class="tint${i}">${itemsPic([0,2,1,3][k])}</span>`
 function cargoValue(id){return id==='choice'?S.port.choice:id.startsWith('sand')?S.sand[+id[4]]:S[id]}
 const goodsList=[
  ['ore',4,'巡游每 5 分钟 2 块，远航首胜 2 块','炼锤、调露或打磨宝石','玉作'],
@@ -82,7 +83,7 @@ const goodsList=[
  ['gold',7,'巡游、冒险与试炼','强化、锻造与升级','旅伴装备'],
  ['gem',11,'初遇礼与云集市','兑换进阶石或唤星','唤星塔'],
  ['tickets',15,'巡游、星穹塔扫荡','唤星塔结识旅伴','唤星塔'],
- ['bells',12,'晚钟初遇赠礼','仅供晚钟限定使用','池2'],
+ ['bells',12,'灯火初遇赠礼','仅供灯火限定使用','池2'],
  ['stone',9,'巡游每 10 分钟 1 颗、星镜与塔','在 10、30、60 级突破','旅伴'],
  ['shards',8,'素材转化、远航与试炼','兑换本体、星砂或镌刻符文','材料'],
  ['crystal',10,'星灯台补给、潮汐航路','专属星器与灯塔研修','星灯台'],
@@ -90,9 +91,9 @@ const goodsList=[
  ['choice',13,'星灯宝库的模拟奖励','自选已结识旅伴的本体和星砂','自选箱'],
  ...houses.map((h,i)=>['sand'+i,[11,8,10,9][i],'同系素材转化、星尘兑换','同系旅伴升星','材料'])
 ]
-const itemName=k=>k==='bells'?'钟券':k.startsWith('sand')?houses[+k[4]]+'星砂':prizes[k][1]
+const itemName=k=>k==='bells'?'灯券':k.startsWith('sand')?houses[+k[4]]+'星砂':prizes[k][1]
 let stoneColor=0,joinFocus=34,bench=0,trialRatio=100
-let bagTab=0,bagDesc=true
+let bagTab=0,bagDesc=true,bagOnly=false,bagPick=null
 const cargoRanks=['普通','精良','稀有','史诗','传说']
 const cargoStyle={gold:[0,1],gem:[3,1],tickets:[2,1],bells:[4,1],seal:[3,1],ore:[0,2],hammer:[2,2],dew:[1,2],stone:[1,2],shards:[1,2],crystal:[2,2],pearl:[3,2],choice:[4,4]}
 function hold(pick){
@@ -105,18 +106,20 @@ function hold(pick){
   goods.push({key:100+i*5+rank,rank,tab:3,pic:8+i,name:name+' · '+(rank+1)+'级',count,
    src:rank?'每 3 颗同色低一级宝石合成':'用星铁在宝石工房制作',use:'镶嵌获得'+gemText([i,rank+1]),dest:'玉色'+i})
  }))
- const list=goods.filter(g=>!bagTab||g.tab===bagTab).sort((a,b)=>(Number(!a.count)-Number(!b.count))||(bagDesc?b.rank-a.rank:a.rank-b.rank)||a.key-b.key)
+ addGoods(goods)
+ const list=goods.filter(g=>(!bagTab||g.tab===bagTab)&&(!bagOnly||g.count>0)).sort((a,b)=>(Number(!a.count)-Number(!b.count))||(bagDesc?b.rank-a.rank:a.rank-b.rank)||a.key-b.key)
  const chosen=list.find(g=>g.key===pick)||list[0]
+ bagPick=chosen?.key
  const panel=document.querySelector('.inventoryPage .packGrid')
  const y=pick!=null&&panel?panel.scrollTop:0
  const title=g=>g.name+'，'+cargoRanks[g.rank]+'，持有 '+fmt(g.count)
- const tabs=['全部','货币','材料','宝石','礼盒']
+ const tabs=['全部','货币','材料','宝石','礼盒','补给']
  render('旅行背包',`<div class=packTabs>${tabs.map((name,i)=>`<button data-go=藏页${i} aria-pressed="${bagTab===i}">${name}</button>`).join('')}</div>
- <div class=packTools><span>持有 ${list.filter(x=>x.count).length} 种</span><button data-go=藏序>品质 ${bagDesc?'↓ 高到低':'↑ 低到高'}</button></div>
- <div class=packGrid>${list.map(g=>`<button class="packItem rare${g.rank} ${g.count?'':'depleted'}" aria-label="${title(g)}" aria-pressed="${g===chosen}" data-go=货${g.key} style="--delay:-${g.key*.37}s">
- <span class=packIcon>${itemsPic(g.pic)}<b>${short(g.count)}</b></span><span>${g.name.replace(' · ','')}</span></button>`).join('')}</div>
- <div class="packInfo rare${chosen.rank}" aria-live=polite><div class=packTop>${itemsPic(chosen.pic)}<div><strong>${chosen.name}</strong><small>${cargoRanks[chosen.rank]}　× ${fmt(chosen.count)}</small></div>${back(chosen.dest,'前往 ›')}</div>
- <div><em>来源</em>${chosen.src}</div><div><em>用途</em>${chosen.use}</div></div>
+ <div class=packTools><span>持有 ${list.filter(x=>x.count).length} 种</span><button data-go=藏有 aria-pressed="${bagOnly}">${bagOnly?'☑':'☐'} 仅持有</button><button data-go=藏序>品质 ${bagDesc?'↓ 高到低':'↑ 低到高'}</button></div>
+ ${!chosen?`<div class="packGrid packEmpty"><p>暂时没有这类物品</p>${back('藏有','查看全部来源')}${back(bagTab===3?'玉作':bagTab===4?'委托':'夜航',bagTab===3?'宝石工房':bagTab===4?'港务委托':'夜巡群岛')}</div>`:`<div class=packGrid>${list.map(g=>`<button class="packItem rare${g.rank} ${g.count?'':'depleted'}" aria-label="${title(g)}" aria-pressed="${g===chosen}" data-go=货${g.key} style="--delay:-${g.key*.37}s">
+ <span class=packIcon>${packArt(g.pic)}<b>${short(g.count)}</b></span><span>${g.name.replace(' · ','')}</span></button>`).join('')}</div>
+ <div class="packInfo rare${chosen.rank}" aria-live=polite><div class=packTop>${packArt(chosen.pic)}<div><strong>${chosen.name}</strong><small>${cargoRanks[chosen.rank]}　× ${fmt(chosen.count)}</small></div>${back(chosen.dest,chosen.action||'前往 ›')}</div>
+ <div><em>来源</em>${chosen.key>=200&&chosen.key<212?back('采集'+(chosen.key-200),'定向采集 › '):''}${chosen.src}</div><div><em>用途</em>${chosen.use}</div></div>`}
  <div class=packLinks>${back('星潮','星潮来信')}${back('玉作','材料合成')}${back('星坊','星铸工坊')}${back('材料','星砂工坊')}${back('巡游宝箱','巡游')}</div>`,'关','forge inventoryPage')
  document.querySelector('.packGrid').scrollTop=y
 }
@@ -186,17 +189,17 @@ function forgePanel(){
  let sel=previewSet>=0?previewSet:g?.set??growthType[j]
  const fee=gradeFee(g||{}).hammer
  const header=`<div class=row>✧ ${names[j]}　<small>星铁 ${S.ore} · 锤 ${S.hammer} · 露 ${S.dew}</small></div>
- <div class=slots>${p.gear.map((v,i)=>`<button class="piece ${i===slot?'chosen':''}" data-go=铸位${i}>${setPic(v?.set??growthType[j],i)}<b>${v?'+'+v.lv:'待铸'}</b>${parts[i]}</button>`).join('')}</div>
+ <div class=slots>${p.gear.map((v,i)=>`<button class="piece ${i===slot?'chosen':''}" data-go=铸位${i}>${setPic(v?.set??growthType[j],i)}<b>${v?'+'+v.lv:'待铸'}</b>${armSlots[i]}</button>`).join('')}</div>
  <div class=forgeNav>${back('研2','基础强化')}${back('玉作','宝石工房')}${back('验算','伤害试算')}</div>`
  const setBlock=`<article><div class=row><strong>套装试穿</strong><small>点选查看变化</small></div>
- <div class=setPick>${themes.map((t,k)=>`<button data-go=试套${k} class="${sel===k?'marked':''}">${t}${g?.set===k?' ✓':''}</button>`).join('')}</div>
+ ${back('铸图','星海武库 · 12 套新图纸')}<div class=setPick>${themes.slice(0,6).map((t,k)=>`<button data-go=试套${k} class="${sel===k?'marked':''}">${t}${g?.set===k?' ✓':''}</button>`).join('')}</div>
  <p>${themes[sel]}　2 件 · ${setTwo[sel]}　4 件 · ${setFour[sel]}</p>
  ${contrast(j,{set:sel,lv:g?.lv||1})}<small>同级靶标 · 100% 攻击 · 绿色代表改善</small>
  ${sel===g?.set?'':act(g?'穿戴试选套装':'铸造并装备 · 1,000 金币','装套'+sel)}</article>`
  let body=''
  if(g){
  const gain=[2,4,3,2][slot],role=roles[[0,1,2,0][slot]]
- body=`<article class=qualityCard><div class=row><strong>${grades[grade]} · ${themes[g.set]}${parts[slot]}</strong><small>${role} +${(g.lv+2)*(slot===1?2:1)+gain*grade}%</small></div>
+ body=`<article class=qualityCard><div class=row><strong>${grades[grade]} · ${armName(g.set,slot)}</strong><small>${role} +${(g.lv+2)*(slot===1?2:1)+gain*grade}%</small></div>
  <p>${grades.map((n,k)=>k<=grade?'<b class=up>'+n+'</b>':n).join('　›　')}</p>
  ${grade===4?'已达最高品质':`<small>下一级　${role}再加 ${gain} 个百分点</small>${contrast(j,{grade:grade+1})}${act('升为'+grades[grade+1]+' · '+fee+' 锻星锤','进品')}`}</article>
  <article><div class=row><strong>双词条洗练</strong><small>辉露 × ${S.dew}</small></div>
@@ -217,8 +220,9 @@ function lapidary(){
 }
 function forgeUI(n){
  if(n==='背包'){bagTab=0;return hold()}
- if(/^藏页[0-4]$/.test(n)){bagTab=+n[2];return hold()}
- if(n==='藏序'){bagDesc=!bagDesc;return hold()}
+ if(/^藏页[0-5]$/.test(n)){bagTab=+n[2];return hold()}
+ if(n==='藏有'){bagOnly=!bagOnly;return hold(bagPick)}
+ if(n==='藏序'){bagDesc=!bagDesc;hold(bagPick);document.querySelector('.packItem[aria-pressed=true]')?.scrollIntoView({block:'nearest'});return}
  if(/^货\d+$/.test(n))return hold(+n.slice(1))
  if(n==='星潮'||n.startsWith('来信')){if(n!=='星潮')joinFocus=+n.slice(2);return recruit()}
  if(n.startsWith('定邀')){
@@ -240,10 +244,11 @@ function forgeUI(n){
   previewSet=-1
   return n==='玉作'||n.startsWith('玉色')?lapidary():forgePanel()
  }
- const op=n.slice(0,2),id=+n[2]
+ const op=n.slice(0,2),id=+n.slice(2)
  if(op==='铸位'){slot=id;previewSet=-1;return forgePanel()}
  if(op==='试套'){previewSet=id;return repaintForge(false,false)}
  if(op==='装套'){
+  if(!themes[id]||id>=6&&!armOpen(id-6))return msg('请先解锁图纸')
   let g=pathOf(current).gear[slot]
   if(g)g.set=id
   else if(!smith(current,slot,id))return msg('金币不足')

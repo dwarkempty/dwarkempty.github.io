@@ -39,3 +39,18 @@
 @media(prefers-reduced-motion:reduce){.starlit.lit .lightName strong{animation:none}}
 @media(forced-colors:active){.starlit.lit .lightName strong{color:CanvasText}}
 main:has(.starlit){overflow:clip}.starlit .lightFilm{image-rendering:auto;filter:none}
+
+/* 连续的色相带留在边沿，画心交给立绘。 */
+.prismRim,.EX .lightName strong,.EX .lightName .badge,.result .hc.EX:before{--spectrum:linear-gradient(115deg,#ffdd97,#ffa7e8,#c3b1ff,#96defe,#98ffe2,#fff4b2,#ffdd97,#ffa7e8,#c3b1ff,#96defe,#98ffe2,#fff4b2,#ffdd97)}
+.prismRim,.result .hc.EX:before{content:'';position:absolute;inset:0;pointer-events:none;padding:1.2cqw;z-index:2;background:var(--spectrum);background-size:300% 100%;mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude}
+.prismRim{visibility:hidden}
+.starlit.lit:not(.clearArt) .prismRim{visibility:visible}
+.result .hc.EX:before{border-radius:inherit;padding:.66cqw}
+.starlit.lit.EX .lightName strong,.starlit.lit.EX .lightName .badge{background:var(--spectrum);background-clip:text;background-size:300% 100%;color:transparent;filter:drop-shadow(0 .3cqw .75cqw #10052b);text-shadow:none}
+.starlit.lit.EX .lightName .badge{font-weight:1000;border-radius:1.5cqw;border-color:#b6f6ff}
+.starlit.lit.EX .lightTag{color:#c2fffd}
+.starlit.lit.EX .lightImage:after{background:linear-gradient(#10092499,transparent 18%,transparent 54%,#100924d8 76%,#100924 99%);box-shadow:inset 0 0 8cqw #76ceff6e}
+.starlit.lit.EX .lightName strong,.starlit.lit.EX .lightName .badge,.prismRim,.result .hc.EX:before{animation:spectrumFlow 5s linear infinite}
+@keyframes spectrumFlow{from{background-position:0% 50%}to{background-position:75% 50%}}
+@media(prefers-reduced-motion:reduce){.result .hc.EX:before,.starlit.lit.EX .lightName strong,.prismRim{animation:none!important}}
+@media(forced-colors:active){.starlit.lit.EX .lightName strong,.starlit.lit.EX .lightName .badge{color:CanvasText}}

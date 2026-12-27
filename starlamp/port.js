@@ -83,16 +83,20 @@ function sweep(){
 }
 const goldRate=()=>800+100*(S.stage-1)+10*S.port.floor
 const minutesAt=now=>Math.min(720,Math.max(0,Math.floor((now-S.loot)/60000)+1))
-const voyage=m=>({...(S.jewels&&m>=5?freight(Math.floor(m/5)):{}),gold:goldRate()*m,tickets:m,...(S.stone!=null&&m>=10?{stone:Math.floor(m/10)}:{})})
+const voyage=m=>({...(S.night&&m>=5?{['nx'+(S.night.visits%12)]:Math.min(24,Math.floor(m/5)*2)}:{}),...(S.jewels&&m>=5?freight(Math.floor(m/5)):{}),gold:goldRate()*m,tickets:m,...(S.stone!=null&&m>=10?{stone:Math.floor(m/10)}:{})})
 function collectVoyage(now=Date.now()){
  let m=minutesAt(now)
  if(!m)return
  S.loot=m===720?now+60000:S.loot+m*60000
- return grant(voyage(m))
+ const loot=grant(voyage(m))
+ if(S.night&&m>=5)S.night.visits++
+ return loot
 }
 function quickBattle(){
  if(S.port.fast>=fastLimit())return
- S.port.fast++;return grant(voyage(120))
+ S.port.fast++;const loot=grant(voyage(120))
+ if(S.night)S.night.visits++
+ return loot
 }
 function levelBatch(j){
  let h=S.heroes[j],fee=0,count=0
@@ -105,7 +109,7 @@ const fmt=x=>x.toLocaleString('en-US')
 const short=x=>x>=1e8?(x/1e8).toFixed(2)+'亿':x>=1e6?(x/1e4).toFixed(1)+'万':fmt(x)
 const desc=items=>Object.entries(items).map(([k,v])=>prizes[k][1]+' ×'+fmt(v)).join('　')
 function drops(items){
- return '<div class=drops>'+Object.entries(items).map(([k,v],i)=>`<div class="drop ${k}" style="--delay:${70*i}ms">${k==="stone"?gearIcon(12):typeof stockKeys!=="undefined"&&stockKeys.includes(k)?itemsPic(4+stockKeys.indexOf(k)):icon(prizes[k][0])}<b>+${fmt(v)}</b><small>${prizes[k][1]}</small></div>`).join('')+'</div>'
+ return '<div class=drops>'+Object.entries(items).map(([k,v],i)=>`<div class="drop ${k}" style="--delay:${70*i}ms">${k.startsWith('nx')?goodsPic(+k.slice(2)):k==="stone"?gearIcon(12):typeof stockKeys!=="undefined"&&stockKeys.includes(k)?itemsPic(4+stockKeys.indexOf(k)):icon(prizes[k][0])}<b>+${fmt(v)}</b><small>${prizes[k][1]}</small></div>`).join('')+'</div>'
 }
 function celebrate(title,sub,items,to,more=''){
  const label=({'星灯宝库':'返回宝库','星穹塔':'返回星穹塔','巡游宝箱':'返回巡游','终身卡':'查看终身卡','累充好礼':'查看累充进度'})[to]||'收下奖励'
@@ -160,7 +164,7 @@ function harborClock(){
  }
 }
 function voyages(){
- render('巡游宝箱',`<div class="patrol warPage"><div class="warzone seaField"></div><div class=warPulse></div><div class=warNotes hidden></div></div><div class=cruise>${art('箱')}<strong id=elapsed></strong></div><article>巡游按时间结算 · 最多 12 小时<p>每分钟 ${fmt(goldRate())} 金币和 1 张唤星券<br>每满 10 分钟领 1 颗进阶石与 1 份辉露<br>每满 5 分钟领 2 星铁与 1 潮印。每过一关 +100 金币，每登一层 +10 金币。</p>${act('领取','收')}</article>
+ render('巡游宝箱',`<div class="patrol warPage"><div class="warzone seaField"></div><div class=warPulse></div><div class=warNotes hidden></div></div><div class=cruise>${art('箱')}<strong id=elapsed></strong></div><article><div class=row><b>巡游积累上限 12 小时</b>${back('巡获','掉落一览 ›')}</div><p>每分钟 ${fmt(goldRate())} 金币和 1 张唤星券<br>每满 10 分钟领 1 颗进阶石与 1 份辉露<br>每满 5 分钟领 2 星铁与 1 潮印，另加 2 份轮换材料（上限 24 份）。每过一关 +100 金币，每登一层 +10 金币。</p>${act('领取','收')}</article>
  <article><div class=row>快速作战 <small>今日剩余 ${fastLimit()-S.port.fast} / ${fastLimit()} 次</small></div>
  <p>立即获得 2 小时收益，不影响巡游进度。</p>${drops(voyage(120))}${S.port.fast<fastLimit()?act('免费快速作战','快战'):'<center>今日次数用完 · 零点刷新</center>'}</article><div class=shortcuts>${back('累充好礼','提升快战次数')}${back('星穹塔','挑战星穹塔')}</div>`,'关','voyage')
  patrolWave(document.querySelector('.patrol'))
@@ -174,6 +178,7 @@ function tower(){
  render('星穹塔',`<div class=sky>
  <div class=row><span>登塔 ${p.floor} / ${floorCap}</span><span>挂机 +${10*p.floor} 金币 / 分</span></div>
  <div class=towerStage><strong>${title}</strong><div>战力 ${fmt(power())}　${win?'✦':'建议 '+fmt(need)}</div><small>${hint}</small></div></div>
+ ${win?'':foeStrip('tower',enemyFleet('tower',n))}
  <article>${win?'<h2>✦ 二百层通关 ✦</h2>':'<div class=row>本层奖励<small>每 10 层有宝库 · 回合战斗</small></div>'+drops(floorLoot(n))+'<div class=climbBtns>'+act('挑战本层','登塔')+act('自动连战','连战')+'</div>'+flex(back('灯战','点灯挑战 · 最高 +25%')+back('战法0','战斗规则'))}
  <div class=shortcuts>${back('塔阵','调整编队')}${back('旅伴','升级旅伴')}${back('锻火坊','淬炼武器')}</div></article>
  <article><div class=row>每日扫荡 <small>${p.swept?'今日已扫荡':'每日一次 · 零点刷新'}</small></div>${p.floor?'<p>'+desc(sweepLoot())+'</p>'+(!p.swept?act('扫荡至 '+p.floor+' 层','扫荡'):''):'<p>通关第 1 层后解锁，层数越高，奖励越多。</p>'}</article>`,'关','ascent')

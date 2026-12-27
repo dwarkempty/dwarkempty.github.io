@@ -17,7 +17,7 @@ const poster=j=>`<span class="poster ${artEdition()?'archivePic':'scenePic'}" ro
 const showIds=[0,1,2,3,4,5,6,7,8,17]
 let imagePos=0,albumTo='名册',pictureTo='画廊',hideText=false
 function album(){
- render('旅伴画廊',`<div class=folioNav><button data-go=换画册>${artEdition()?'旧版 · 切换新绘':'全身新绘 · 切换旧版'}</button><button data-go=灯塔画>特别篇 · 守灯人</button></div><div class=folio>${showIds.map((j,i)=>`<button data-go=画卷${i} class="${band(j)}">${poster(j)}<span>${tagQ(j)}　${names[j]}<small>${jobs[j]} · ${houses[element[j]]}</small></span></button>`).join('')}</div>`,albumTo,'gallery')
+ render('旅伴画廊',`<div class=folioNav><button data-go=换画册>${artEdition()?'旧版 · 切换新绘':'全身新绘 · 切换旧版'}</button><button data-go=灯塔画>特别篇 · 海岬巡灯员</button></div><div class=folio>${showIds.map((j,i)=>`<button data-go=画卷${i} class="${band(j)}">${poster(j)}<span>${tagQ(j)}　${names[j]}<small>${jobs[j]} · ${houses[element[j]]}</small></span></button>`).join('')}</div>`,albumTo,'gallery')
 }
 function displayPicture(){
  let j=showIds[imagePos]
@@ -59,13 +59,13 @@ function seaReport(n){
  const {zone,step,rank}=seaInfo(n),a=waters[zone]
  if(rank)return step===10?`<article class=chlog>${seas[rank]} · ${a[0]}已平定，龙骨点 +2。${n===360?'三重海域全部归航。':'新海域的风向已经改变。'}</article>`:''
  if(step!==5&&step!==10)return ''
- return `<article class="chlog author">${face(a[1])}<div><strong>${names[a[1]]}</strong><p>${a[step===5?4:5]}</p>${step===10?'<small>龙骨点 +2，可前往船坞改造归燕号。</small>':''}</div></article>`
+ return `<article class="chlog author">${face(a[1])}<div><strong>${names[a[1]]}</strong><p>${a[step===5?4:5]}</p>${step===10?'<small>龙骨点 +2，可前往船坞改造远航船。</small>':''}</div></article>`
 }
 function seaView(){
  const o=S.ocean,n=nextSea()
  if(n>oceanTotal)return seaPage(0,`<div class=seaCover><small>360 / 360</small><h2>全境归航</h2></div><article>明天的第一班邮船已经出港。<p>你已完成全部三重海域。前往海图重读十二封来信，或继续破解灯阵。</p>${act('查看海图','海图')}${back('船坞','远航船坞')}${back('灯谜','星灯谜阵')}</article>`)
  const {zone,rank,step}=seaInfo(n),isle=waters[zone],r=o.route
- const top=`<div class="seaCover sc${zone%4}"><small>第二卷 · 没有影子的海　${o.at} / 360</small>
+ const top=`<div class="seaCover sc${zone%4}"><small>远航委托 · 十二海域　${o.at} / 360</small>
  <h2>${isle[0]}</h2><div>${seas[rank]}　·　第 ${zone+1} 海域　${step} / 10</div>
  <div class=tracks>${repeat(10,i=>`<b class="${i<step-1?'past':i===step-1?'here':''}">${i===9?'♛':i+1}</b>`)}</div></div>`
  if(o.offers.length)return seaPage(0,top+`<div class=lineTitle>拾获遗物 <small>三选一 · 本海域有效</small></div>
@@ -77,7 +77,7 @@ function seaView(){
  <div class=foes>${fleet.map(u=>`<button data-go=兽览${u.img-16}>${seaSprite(u.img-16)}<small style="color:${tints[u.e]}">${u.name}</small></button>`).join('')}</div>
  <div class=row><small>建议战力 ${fmt(Math.round(seaLimit(n)*(r?1.09:1)))}</small><small>首胜　月珠 ×${gift.pearl}　${back('航奖','详情')}</small></div>
  ${power()<seaLimit(n)*(r?1.09:1)?'<div class=atSea>'+back('随船淬炼','随船淬炼 · 补足战力')+back('巡游宝箱','巡游补给')+'</div>':''}
- ${act('扬帆出战','征海')}
+ ${act('扬帆出战','征海')}${passageLink('sea')}
  <div class=seaTools>${back('远航阵','编队 '+S.team.length+'/5') }${back('星兽',o.pet<0?'携带星兽':mascots[o.pet][0])}${back('航藏','遗物 '+o.bag.length+'/5')}</div>
  <div class=seaTools>${back('旅伴','养成旅伴')}${back('船坞','船坞'+(hullFree()?' · '+hullFree()+' 点':''))}${back('星灯台','星灯台')}</div>`)
 }
@@ -86,7 +86,7 @@ function seaHelp(){
 }
 function seaMap(){
  const o=S.ocean
- seaPage(4,`<div class=seaCover><small>航海书信　·　第一重海域</small><h2>没有影子的海</h2><div>已收齐 ${Math.min(12,Math.floor(o.at/10))} / 12 封信</div></div>
+ seaPage(4,`<div class=seaCover><small>航海书信　·　第一重海域</small><h2>十二海域来信</h2><div>已收齐 ${Math.min(12,Math.floor(o.at/10))} / 12 封信</div></div>
  <p>依次穿越晴海、暮潮、蚀夜，每重 120 关。点岛名可回看已解锁的书信。</p>
  ${seas.map((name,i)=>`<div class=row>${name}<span>${Math.min(120,Math.max(0,o.at-120*i))} / 120</span></div><div class=meter><div style="width:${Math.min(100,Math.max(0,(o.at-120*i)/1.2))}%"></div></div>`).join('')}
  <div class=islands>${waters.map(([name,j],i)=>`<button data-go=岛信${i} ${i*10>o.at?'disabled':''}>${face(j)}<span>${name}<small>${o.at>=i*10+10?'已收齐':o.at>=i*10?'阅读来信':'尚未抵达'}</small></span></button>`).join('')}</div>`)
@@ -131,7 +131,7 @@ function voyagerUI(n){
  if(n==='灯塔画'){
   const cover=document.querySelector('#cover')
   cover.hidden=false
-  cover.innerHTML=`<section role=dialog aria-label="特别篇 · 守灯人" class="illustration keeper"><img src="folio14.webp" alt="守灯人的全身立绘"><button class=artClose data-go=画廊 aria-label=返回>×</button><div><small>特别篇　/　海岬灯塔</small><h2>守灯人</h2>「雾里看不见岸的时候，听我的声音。」</div></section>`
+  cover.innerHTML=`<section role=dialog aria-label="特别篇 · 海岬巡灯员" class="illustration keeper"><img src="folio14.webp" alt="海岬巡灯员的全身立绘"><button class=artClose data-go=画廊 aria-label=返回>×</button><div><small>特别篇　/　海岬灯塔</small><h2>海岬巡灯员</h2>「雾里看不见岸的时候，听我的声音。」</div></section>`
   return
  }
  if(n==='赏图'||n==='画廊'||n==='收起字'||n==='上幅'||n==='下幅'||n==='画档'||n.startsWith('画卷')){
@@ -190,7 +190,7 @@ function voyagerUI(n){
 
 function shipyard(){
  const o=S.ocean
- seaPage(0,`<div class=seaCover><small>归燕号　·　已改造 ${o.mounted.length} / 2</small><h2>远航船坞</h2><div>可用龙骨点　${hullFree()}</div></div>
+ seaPage(0,`<div class=seaCover><small>远航船　·　已改造 ${o.mounted.length} / 2</small><h2>远航船坞</h2><div>可用龙骨点　${hullFree()}</div></div>
  <p>每打通一片海域获得 2 点，每项可升至 12 级。装配两项后可自由更换，仅远航生效。首次强化时有空位会自动装配。</p>
  ${fittings.map(([name,label,key,v,desc],i)=>{
  let l=o.hull[i],on=o.mounted.includes(i)

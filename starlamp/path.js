@@ -2,7 +2,7 @@
 const gates=[10,30,60],stoneFees=[5,15,30]
 const themes=['赤焰','霜卫','翠风','猎日','夜咏','鲸歌'],parts=['长剑','头冠','战衣','短靴']
 const cuts=['锋刃','坚壁','长青','连斩','铁鳞','汲取']
-const sigNames=['星轨坠落','焰羽二式','风息回春','雪线狙击','耀阳盾击','幻月蚀','流火三叠','夜幕重斩','逆时弦','暮雪晚钟']
+const sigNames=['星轨坠落','焰羽二式','风息回春','雪线狙击','耀阳盾击','幻月蚀','流火三叠','夜幕重斩','逆时弦','暮雪灯火']
 const heroIcon=j=>j>=17?j-8:j
 function initPath(s){
  s.stone??=20
@@ -98,7 +98,7 @@ function pathStats(j,star,base,lv=relicLevel(j)){
  const guard=Math.min(65,pct[4]+(sets[1]===4?15:0)+(mods.guard||0))
  const leech=Math.min(80,pct[5]+(sets[2]===4?18:0)+(mods.leech||0))
  const [a,d,h]=values
- const bonus=Object.entries(mods).reduce((t,[key,x])=>t+x*({crit:.5,critDmg:.2,pierce:.4,control:.3,resist:.25,anti:.25,hit:.2,speed:.18}[key]||0),0)
+ const bonus=Object.entries(mods).reduce((t,[key,x])=>t+x*({crit:.5,critDmg:.2,pierce:.4,control:.3,resist:.25,anti:.25,hit:.2,dodge:.5,speed:.18}[key]||0),0)
  const rating=Math.round((a*1.25+d+h*.11)*(1+(bonus+follow*.5+guard+leech*.6+r*(3+tier(star))+Math.floor(lv/5)*3)/100))
  return {values,power:rating,follow,guard,leech,mods}
 }

@@ -66,13 +66,13 @@ function gearPage(j,h,p,a){
  let selected=p.gear[slot],which=selected?.set??growthType[j],price=equipBill(j,slot)
  let full=p.gear.every(Boolean),cost=p.gear.reduce((v,g,i)=>v+(!g||full?equipBill(j,i):0),0)
  return `<div class=lineTitle>随身装备 <small>选中部位可免费换套，保留强化等级</small></div>
- <div class=slots>${p.gear.map((g,i)=>`<button class="piece ${i===slot?'chosen':''} q${g?Math.floor((g.lv-1)/2):0}" data-go=部位${i}>${setPic(g?.set??growthType[j],i)}<b>${g?'+'+g.lv:'待铸'}</b>${parts[i]}</button>`).join('')}</div>
+ <div class=slots>${p.gear.map((g,i)=>`<button class="piece ${i===slot?'chosen':''} q${g?Math.floor((g.lv-1)/2):0}" data-go=部位${i}>${setPic(g?.set??growthType[j],i)}<b>${g?'+'+g.lv:'待铸'}</b>${armSlots[i]}</button>`).join('')}</div>
  <div class=forgeNav>${back('精锻','升品 · 洗练')}${back('玉作','宝石镶嵌')}${back('验算','伤害试算')}</div>
- ${selected?gearSummary(j):''}
- <article><div class=row><strong>${selected?themes[which]:'待铸'} · ${parts[slot]}</strong><small>${roles[[0,1,2,0][slot]]} +${selected?(2+selected.lv)*(slot===1?2:1)+(selected.grade||0)*[2,4,3,2][slot]:0}%</small></div>
- ${themes.map((set,i)=>`<button class="setrow ${selected?.set===i?'activeSet':''}" data-go=配装${i}>${setPic(i,slot)}<span>${set}　${setSize(p,i)} / 4<small>2 件 · ${setTwo[i]}　4 件 · ${setFour[i]}</small></span><b>${!selected?'铸造':selected.set===i?'✓':'换装'}</b></button>`).join('')}
+ ${back('铸图','星海武库 · 套装试穿')}${selected?gearSummary(j):''}
+ <article><div class=row><strong>${selected?armName(which,slot):'待铸 · '+armSlots[slot]}</strong><small>${roles[[0,1,2,0][slot]]} +${selected?(2+selected.lv)*(slot===1?2:1)+(selected.grade||0)*[2,4,3,2][slot]:0}%</small></div>
+ ${themes.slice(0,6).map((set,i)=>`<button class="setrow ${selected?.set===i?'activeSet':''}" data-go=配装${i}>${setPic(i,slot)}<span>${set}　${setSize(p,i)} / 4<small>2 件 · ${setTwo[i]}　4 件 · ${setFour[i]}</small></span><b>${!selected?'铸造':selected.set===i?'✓':'换装'}</b></button>`).join('')}
  <small>${selected?'换装免费，可混搭两套各两件。':'点选套装铸造本部位，消耗 1,000 金币。'}</small>
- ${selected&&price?act('强化'+parts[slot]+' · '+fmt(price)+' 金币','锤单'):''}
+ ${selected&&price?act('强化'+armSlots[slot]+' · '+fmt(price)+' 金币','锤单'):''}
  ${cost?act((full?'全身强化':'补齐'+themes[which]+'套件')+' · '+fmt(cost)+' 金币','锤全'):'<center>全身强化已满</center>'}</article>
  <p>每件可强化至 +10。铸造后自动穿戴，属该旅伴专用。全身强化会跳过满级装备。</p>`
 }
@@ -96,7 +96,7 @@ function trialPage(j,h,p,a){
  <center>第 ${n} 关 · ${foe.name}　生命 ${fmt(foe.hp)}　攻击 ${fmt(foe.atk)}</center>
  <div class=talley>追击 ${a.follow}%　减伤 ${a.guard}%　吸血 ${a.leech}%</div>
  ${done?'<center>试炼全通 · 可重复练习</center>':'<small>首胜奖励</small>'+drops(trialGift(n))}
- ${act(done?'练习最终关':'开始试炼','镜战')}</article>
+ ${act(done?'练习最终关':'开始试炼','镜战')}${done?'':passageLink('trial')}</article>
  <p>10 回合内击破星核。旅伴先攻，追击追加 60% 攻击伤害。防御越高，受到的伤害越低。仅使用个人属性，不计队伍共鸣和全队淬炼。</p>
  ${!p.rank?hint('10 级进阶解锁专属绝技','研0'):''}`
 }
@@ -110,10 +110,11 @@ function advanceFight(){
  let m=match,round=m.rounds[m.idx++]
  let bars=(val,max)=>`<div class=meter><div style="width:${100*val/max}%"></div></div>${fmt(val)} / ${fmt(max)}`
  let log=r=>`<div class=roundline>第 ${r.turn} 回合　${r.special?signature(m.j).name:'普攻'}${r.combo?' + 追击':''}　伤害 ${fmt(r.dmg)}<small>受伤 ${fmt(r.hurt)}${r.heal?'　回复 '+fmt(r.heal):''}${r.blocked?'　护盾抵挡 '+fmt(r.blocked):''}</small></div>`
- document.querySelector('.sceneFight').innerHTML=`<div class=duel><div>${face(m.j)}${names[m.j]}${bars(round.life,m.hp)}</div><b>VS</b><div>${tile(10+(m.n-1)%3)}${m.enemy.name}${bars(round.left,m.enemy.hp)}</div></div>
+ document.querySelector('.sceneFight').innerHTML=`<div class=duel><div><button class=mirrorTarget data-go=察看旅伴>${face(m.j)}</button>${names[m.j]}${bars(round.life,m.hp)}</div><b>VS</b><div><button class=mirrorTarget data-go=察看镜核>${tile(10+(m.n-1)%3)}</button>${m.enemy.name}${bars(round.left,m.enemy.hp)}</div></div>
  <div class="strike ${round.special?'magic':''}">${round.special?skillTile(m.j):''}${round.special?signature(m.j).name:'普通攻击'}${round.combo?' · 追击':''} <strong>−${fmt(round.dmg)}</strong></div>
- <center>第 ${round.turn} / 10 回合　护盾 ${fmt(round.shield)}</center>
+ <center>第 ${round.turn} / 10 回合　护盾 ${fmt(round.shield)}　·　点头像看数值</center>
  <article>${m.rounds.slice(Math.max(0,m.idx-3),m.idx).reverse().map(log).join('')}</article>`
+ harborSound.cue(round.special?'cast':round.combo?'crit':'hit')
  if(m.idx<m.rounds.length)m.timer=setTimeout(advanceFight,660)
  else finishFight()
 }

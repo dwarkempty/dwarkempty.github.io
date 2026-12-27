@@ -1,0 +1,69 @@
+.fighter .examine{position:absolute;inset:0;z-index:10;background:transparent;border:0;border-radius:18%;width:100%;height:100%;min-height:0;cursor:help}
+.fighter .examine:focus-visible{outline:2px solid #fff2b2}
+.fighter .motion,.fighter .bursts,.fighter .affects{pointer-events:none}
+dialog.fieldSheet{padding:0 min(4vw,18px);border:1px solid #eed6949c;background:radial-gradient(ellipse at 15% 0%,#363957,#171a34 62%);width:min(94vw,432px);max-height:91dvh;overscroll-behavior:contain;border-radius:17px;color:#fff4da;font-size:clamp(12px,3.45vw,15px);scrollbar-width:none;box-shadow:0 15px 80px #04071b88}
+.fieldSheet::backdrop{background:#08091eab;backdrop-filter:blur(4px)}
+.fieldCap,.fieldFoot,.fieldHero,.recordRow,.inspectValues>div{display:flex;align-items:center;justify-content:space-between}
+.fieldCap,.fieldFoot{position:sticky;top:0;z-index:2;background:#1c203d;color:#ffe3ac;margin:0 -5%;padding:0 5%;font-weight:700}
+.fieldCap button{font:24px serif;min-width:44px;min-height:44px}
+.fieldHero{justify-content:flex-start;gap:4%;padding:4px 0}
+.fieldHero .actor{width:24%;filter:drop-shadow(0 3px 8px #91cdf92a)}
+.fieldHero>div{flex:1;line-height:1.5}
+.fieldHero strong{display:block;font-size:1.23em;color:var(--a)}
+.fieldSheet small{font-size:.93em;color:#b9caea}
+.fieldHP{height:6px;background:#0d1025;border-radius:6px;overflow:hidden;margin:5px 0}
+.fieldHP i{display:block;background:linear-gradient(90deg,#25a99e,#adffdb);height:100%}
+.statusRow{text-align:center;padding:7px 0;color:#9ce3ff;background:#111831;border-radius:6px;margin-bottom:8px}
+.inspectValues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px}
+.inspectValues>div{padding:5px 8px;border-radius:4px;background:#42486b66;color:#cdd5f3}
+.inspectValues b{color:#fff5dc;font-variant-numeric:tabular-nums}
+.recordRow{margin:12px 0;gap:4px;color:#b6c9f8;text-align:center;font-size:.94em;overflow-x:auto}
+.recordRow b{display:block;color:#a6ffe2;margin-top:4px}
+.fieldSheet article{margin:9px 0 0;padding:11px 10px 4px;border-radius:10px;line-height:1.6;background:#070d235c;color:#ffda94}
+.fieldSheet article p{margin:4px 0 9px;color:#e7eeff}
+.fieldFoot{top:auto;bottom:0;gap:8px;padding-block:10px;background:#171a34}
+.fieldFoot button{flex:1;min-height:44px;background:#384263;border-radius:10px;font-size:18px}
+.fieldFoot button:nth-child(2){flex:3;background:linear-gradient(125deg,#ffecb3,#eda966);color:#321d34;font-weight:700;font-size:15px}
+.foes.scouting button{flex:1;max-width:18%;min-width:0}
+.foes.scouting small{font-size:3cqw;white-space:nowrap}
+.foes.scouting{margin:1.6cqw 0 2cqw}
+
+.autoLink{display:flex;gap:2cqw;align-items:center;justify-content:center;min-height:12cqw;margin:1.8cqw 0;width:100%;background:linear-gradient(120deg,#13404d,#214859 60%,#183446);border:1px solid #75ecd796;border-radius:2.2cqw;color:#b3fff0;font-size:3.9cqw}
+.autoLink i{font-size:3.3cqw;letter-spacing:-.8cqw;margin-right:1cqw}
+.autoLink span{color:#cfe9ed;font-size:3.35cqw}
+.runPlan .wallet{display:none}
+.runPlan{background:linear-gradient(#14213de6,#14142c 85%),url(ocean.webp) center/cover}
+.routeHero{position:relative;overflow:hidden;border:1px solid #f6cd8d87;padding:5cqw;border-radius:3cqw;margin:3cqw 0;background:linear-gradient(110deg,#0a132cef,#180d2952),url(ocean.webp) 55% 38%/cover;text-shadow:0 2px 4px #100c27}
+.routeHero.tower{background-image:linear-gradient(110deg,#100c28ed,#180d2952),url(tower.webp)}
+.routeHero.story,.routeHero.trial{background-image:linear-gradient(110deg,#100c28ed,#180d2952),url(terrace.webp)}
+.runPlan .routeHero h2{font-size:7.2cqw;text-align:left;margin:3.5cqw 0;color:#fff3d2}
+.routeHero i{font-style:normal;color:#92fce3;font-size:.72em}
+.routeHero small{color:#b9f4ff;font-size:3.36cqw}
+.routeHero progress{display:block;width:100%;height:2.5cqw;margin:0 0 3cqw;accent-color:#6ef2d3}
+.runCrew{display:flex;justify-content:center;gap:2.2cqw}
+.runCrew .face{width:14cqw}
+.runPlan article{padding:3.5cqw;margin:3cqw 0;border-radius:2.2cqw;border:1px solid #adb9d742;background:#242845b8}
+.runPlan article>b,.runPlan .row>b{color:#ffdf9b}
+.runPlan article p,.runPlan .fine{font-size:3.35cqw;color:#c3d1eb;line-height:1.7}
+.choiceLine,.summaryButtons{display:flex;gap:1.6cqw;margin:2.6cqw 0 3.6cqw;align-items:center}
+.choiceLine button,.summaryButtons .ghost{border:1px solid #929bb260;flex:1;font-size:3.45cqw;height:11.5cqw;background:#333955;border-radius:1.7cqw;white-space:nowrap}
+.choiceLine [aria-pressed=true],.warControls .autoSwitch[aria-pressed=true]{border-color:#86e8cc;color:#a5ffe9;background:#1b4f58}
+.summaryButtons button:first-child{flex:2;margin:0}
+.summaryButtons .ghost{margin:0}
+.runSummary .foes small{white-space:nowrap;font-size:2.9cqw}
+.runSummary .drops{flex-wrap:wrap;row-gap:2cqw}
+.warPage .warControls:has(.autoSwitch) .ghost{min-width:0;padding:0 .6cqw;flex:auto;font-size:3.4cqw}
+.warControls .autoSwitch{color:#abffed}
+
+.fieldHP i,.routeHero i,.autoLink i{position:static;box-shadow:none;animation:none;border-radius:0}
+.routeHero i,.autoLink i{background:none;font-style:normal}
+.page.runPlan,.runPlan .drop{animation:none}
+.summaryButtons .ghost{width:auto}
+.fieldSheet article{font-size:1em}
+.fieldSheet article b{display:inline}
+.runPlan .routeHero h2 small{display:inline}
+@media(prefers-reduced-motion:reduce){.warPage .actor,.warPage .activeF .actor{animation:none!important}}
+
+.fieldHero .tile{width:23%}
+.duel .mirrorTarget{display:block;width:100%;min-height:13cqw}
+.duel .mirrorTarget .face,.duel .mirrorTarget .tile{display:block;margin:0 auto;width:19cqw}

@@ -1,0 +1,50 @@
+.battleFX{display:block;position:absolute;pointer-events:none;opacity:0;color:var(--hue);transform-origin:center}
+.chargeSeal{z-index:-1;inset:-10%;border:.44cqw double;border-radius:50%;background:repeating-conic-gradient(currentColor 0deg 1deg,transparent 1deg 15deg);mask:radial-gradient(circle,transparent 53%,#000 54%);filter:drop-shadow(0 0 1.4cqw currentColor)}
+.chargeSeal:before,.chargeSeal:after{content:'';position:absolute;inset:12%;border:1px solid;rotate:45deg}
+.chargeSeal:after{rotate:0deg}
+.chargeSeal.crowned{background:repeating-conic-gradient(#ffe0a3 0deg 2deg,transparent 2deg 12deg),conic-gradient(#97fff5,#a8acff,#ffa9cb,#fff4ad,#97fff5);mask:radial-gradient(circle,transparent 46%,#000 47%,#000 52%,transparent 53%,transparent 59%,#000 60%)}
+.castFloor{inset:80% -18% -5%;border-radius:50%;border:1px solid currentColor;box-shadow:0 0 2cqw currentColor,inset 0 0 2cqw currentColor;z-index:-1}
+.orbital,.fieldChip{left:48%;top:50%;width:2.4cqw;height:2.4cqw;background:#fff7dc;clip-path:polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,35% 64%,0 50%,35% 36%);z-index:1}
+.fieldChip{color:var(--magic);background:linear-gradient(100deg,#fffde9 15%,currentColor 64%)}
+.fieldChip.ice{background:linear-gradient(90deg,#eaffff 50%,#67caff 51%);height:4.8cqw;clip-path:polygon(50% 0,94% 63%,50% 100%,6% 63%)}
+.fieldChip.flame{background:linear-gradient(40deg,#ff521e,#ffdb62 52%,#fffad7);height:4cqw;clip-path:polygon(23% 0,100% 66%,70% 100%,0 80%,42% 65%)}
+.fieldChip.breeze{clip-path:ellipse(50% 21%);background:#a2ffd8;rotate:-35deg;width:5.8cqw}
+.fieldChip.aid{clip-path:polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);background:#b1ffcb}
+.fieldChip.bright{width:3.8cqw;height:4.2cqw;background:#fff2b2}
+.circleWave,.arcCut{inset:20% 0 0;border-radius:50%;border:.5cqw solid #a7ecff;box-shadow:0 0 2cqw #77eaff,inset 0 0 2cqw #77eaff}
+.circleWave.aid{border-color:#a5ffb2;box-shadow:inset 0 0 4cqw #4afdab}
+.arcCut{inset:8% -13%;border-width:0 1cqw 1.15cqw 0;box-shadow:none;border-color:#fff8cc;filter:drop-shadow(0 0 .6cqw var(--magic))}
+.warzone .popups{z-index:8}
+.warzone .unitCard{z-index:2}
+.warzone .bursts{position:absolute;inset:0;pointer-events:none}
+.warPage .fighter .motion{isolation:isolate}
+@media(prefers-reduced-motion:reduce){.battleFX{display:none!important}}
+
+.warzone .weather{position:absolute;inset:0;z-index:-1;pointer-events:none;color:var(--tint);overflow:hidden;contain:strict;container-type:size}
+.weather i{position:absolute;width:2cqw;height:2cqw;left:var(--pos);top:50%;animation:driftAcross var(--life) linear var(--offset) infinite;pointer-events:none}
+.weather i:before{content:"";position:absolute;top:0;width:var(--size);height:var(--size);border-radius:50%;background:currentColor;box-shadow:0 0 1.5cqw currentColor;animation:driftSpin var(--life) var(--offset) ease-in-out infinite}
+.weather:is(.petal,.leaf,.seed) i:before{border-radius:90% 10% 75% 10%;height:calc(1.75*var(--size));box-shadow:inset 0 2px 0 #fffc}
+.weather.bubble i:before{border:1px solid currentColor;background:transparent;box-shadow:inset 0 1px 0 #edffff;opacity:.8}
+.weather.spark i:before{clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0% 50%,40% 40%);width:calc(var(--size)*1.85);height:calc(var(--size)*2.4)}
+.weather.rain i:before{height:5cqw;width:1px;transform:rotate(9deg);animation:none;opacity:.53;background:linear-gradient(transparent,currentColor)}
+.weather:is(.snow,.dust,.glow) i:before{width:calc(var(--size)*.76);height:calc(var(--size)*.76)}
+@keyframes driftAcross{
+ 0%{transform:translate(calc(-.5*var(--drift)),calc(-.5*var(--rise)));opacity:0}
+ 20%,80%{opacity:.82}
+ 100%{transform:translate(calc(.5*var(--drift)),calc(.5*var(--rise)));opacity:0}
+}
+@keyframes driftSpin{
+ 0%{transform:translateX(0) rotate(0)}
+ 33%{transform:translateX(var(--sway)) rotate(calc(.4*var(--spin)))}
+ 65%{transform:translateX(calc(-1*var(--sway))) rotate(calc(.8*var(--spin)))}
+ 100%{transform:translateX(0) rotate(var(--spin))}
+}
+.halted .weather i,.halted .weather i:before{animation-play-state:paused}
+.calm .weather{display:none}
+@media (prefers-reduced-motion:reduce){.weather{display:none}}
+
+
+.tapLight{position:fixed;display:block;z-index:11000;pointer-events:none;translate:-50% -50%;width:50px;height:50px;border-radius:50%;border:1.2px solid #fff5ca;box-shadow:0 0 8px #ffcd8166,inset 0 0 9px #6ee5ff5c;animation:touchRipple .38s ease-out forwards}
+.tapLight:after,.tapLight:before{content:"";position:absolute;background:#fffac7;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0% 50%,39% 39%)}
+.tapLight:before{width:16px;height:19px;left:1px;bottom:-2px}.tapLight:after{width:10px;height:13px;right:0;top:0}
+@keyframes touchRipple{0%{transform:scale(.14) rotate(-30deg);opacity:.42}20%{opacity:1}100%{transform:scale(1.13) rotate(30deg);opacity:0}}

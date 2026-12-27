@@ -2,8 +2,23 @@
 const harborSound=(()=>{
  const key='starport.audio.1',prefs={music:46,effects:62,mute:false}
  try{Object.assign(prefs,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+ const systemMotion=matchMedia('(prefers-reduced-motion: reduce)')
+ const reduced=()=>!!prefs.lowMotion||systemMotion.matches
+ function motion(){
+  document.documentElement.classList.toggle('calm',reduced())
+  if(typeof war!=='undefined'&&war){
+   war.reduced=reduced()
+   if(war.reduced)for(const {anim} of war.animations?.splice(0)||[])anim.cancel()
+  }
+  const button=document.querySelector('.motionKey')
+  if(button){
+   button.disabled=systemMotion.matches
+   button.textContent='精简动效　'+(systemMotion.matches?'随系统开启':prefs.lowMotion?'已开启':'已关闭')
+   button.setAttribute('aria-pressed',String(reduced()))
+  }
+ }
  let ac,master,bus,noise,current='',last=0
- const tracks={},samples={},titles={port:'港灯初上',sea:'风过群岛',fight:'破雾交锋'}
+ const tracks={},samples={},titles={maptheme:'半张地图 · 麦浪',quiet:'静夜 · 暂歇',port:'港灯初上',sea:'风过群岛',fight:'破雾交锋',night:'萤火夜航'}
  const level=(g,v,t=.04)=>{g.gain.setTargetAtTime(v,ac.currentTime,t)}
  function mix(){
   if(!ac)return
@@ -14,9 +29,14 @@ const harborSound=(()=>{
  function sync(){
   if(!ac)return
   const c=document.querySelector('#cover')
-  const id=!c||c.hidden?'port':c.querySelector('.warPage:not(.patrol)')?'fight':c.querySelector('.voyage,.voyagePage,.seaField,.starlit,.bellScene,.pool,.gallery,.folioView,.journal:not(.resultsPage)')?'sea':'port'
+  const id=document.documentElement.classList.contains('reading')?(document.documentElement.dataset.bgm||'sea'):!c||c.hidden?'port':c.querySelector('.warPage:not(.patrol),.playingWar')?'fight':c.querySelector('.nightPage,.nightRun')?'night':c.querySelector('.seaRun,.voyage,.voyagePage,.seaField,.starlit,.bellScene,.pool,.gallery,.folioView,.journal:not(.resultsPage)')?'sea':'port'
   if(current===id)return
   current=id
+  if(id==='quiet'){
+   mix()
+   setTimeout(()=>{if(current==='quiet')Object.values(tracks).forEach(t=>t.el.pause())},850)
+   return
+  }
   let a=tracks[id]
   if(!a){
    const el=new Audio(),volume=ac.createGain()
@@ -41,7 +61,7 @@ const harborSound=(()=>{
    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
    let data=noise.getChannelData(0)
    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
-   for(const name of ['blade','gust'])fetch('audio/'+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>samples[name]=b).catch(()=>{})
+   for(const name of ['blade','gust','prism','anvil','paper','coins'])fetch('audio/'+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>samples[name]=b).catch(()=>{})
    mix();sync()
   }
   if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})
@@ -72,13 +92,27 @@ const harborSound=(()=>{
    b.connect(f)
    play({connect:g=>f.connect(g),start:t=>b.start(t),stop:t=>b.stop(t)},duration,amp)
   }
-  function sample(k,gain,rate){
+  function sample(k,gain,rate,full=false){
    if(!samples[k])return
    const b=ac.createBufferSource();b.buffer=samples[k];b.playbackRate.value=rate
-   play(b,.88,gain,0,.04)
+   if(!full)play(b,.88,gain,0,.04)
+   else{
+    const volume=ac.createGain();volume.gain.value=gain
+    b.connect(volume).connect(bus)
+    b.onended=()=>volume.disconnect()
+    b.start()
+    return ()=>{volume.gain.setTargetAtTime(0,ac.currentTime,.035)}
+   }
   }
   const shimmer=(base,delay=0)=>[1,2.01,3.99].forEach((r,i)=>tone(base*r,base*r,.82-i*.12,.095/(i+1),delay))
   switch(type){
+   case 'prism':shimmer(392);return sample('prism',.66,1,true)
+   case 'unfold':return sample('paper',.36,1.3,true)
+   case 'collect':shimmer(785);return sample('coins',.57,1,true)
+   case 'metal':tone(153,44,.4,.18);return sample('anvil',.52,.9,true)
+   case 'inspect':tone(450,600,.11,.066);tone(900,1200,.14,.035,.045);break
+   case 'sail':rush(500,.42,.25);tone(400,780,.3,.055);break
+   case 'boss':sample('gust',.45,.55);tone(109,49,.88,.14,0,'triangle');break
    case 'bell':shimmer(784);break
    case 'win':shimmer(523);shimmer(784,.13);shimmer(1046,.29);break
    case 'loss':tone(260,130,.7,.13);tone(195,98,.6,.15,.14);break
@@ -102,13 +136,43 @@ const harborSound=(()=>{
    default:tone(730,480,.083,.085);rush(3100,.05,.08)
   }
  }
+ // Short environmental cues share the user's existing master, mute and effects controls.
+ const readings=new Map()
+ let room=0,sources=[]
+ function clearRoom(){
+  room++
+  for(const {src,gain} of sources){
+   gain.gain.setTargetAtTime(0,ac.currentTime,.034)
+   try{src.stop(ac.currentTime+.19)}catch{}
+  }
+  sources=[]
+ }
+ function environmental(id,volume=1,delay=0,rate=1,offset=0){
+  if(!ac||prefs.mute||!prefs.effects||document.hidden)return
+  const here=room
+  if(!samples[id]&&!readings.has(id)){
+   readings.set(id,fetch('audio/'+id+'.mp3').then(r=>{
+    if(!r.ok)throw Error(id)
+    return r.arrayBuffer()
+   }).then(b=>ac.decodeAudioData(b)).then(a=>samples[id]=a).catch(()=>{readings.delete(id)}))
+  }
+  Promise.resolve(samples[id]||readings.get(id)).then(buf=>{
+   if(!buf||here!==room||document.hidden||prefs.mute)return
+   const src=ac.createBufferSource(),gain=ac.createGain()
+   src.buffer=buf;src.playbackRate.value=rate;gain.gain.value=volume
+   src.connect(gain).connect(bus)
+   const item={src,gain};sources.push(item)
+   src.onended=()=>{gain.disconnect();sources=sources.filter(t=>t!==item)}
+   src.start(ac.currentTime+delay,offset)
+  })
+ }
  function settings(){
   const dialog=document.createElement('dialog')
   dialog.className='soundPanel'
   dialog.setAttribute('aria-label','声音设置')
-  dialog.innerHTML='<form method="dialog"><div><strong>声音设置</strong><button aria-label="关闭">×</button></div><p>♫　'+(titles[current]||'浏览器未启用声音')+'</p>'+
+  dialog.innerHTML='<form method="dialog"><div><strong>声音与动效</strong><button aria-label="关闭">×</button></div><p>♫　'+(titles[current]||'浏览器未启用声音')+'</p>'+
    ['music','effects'].map((k,i)=>'<label>'+(i?'游戏音效':'背景音乐')+'<output>'+prefs[k]+'%</output><input type="range" min="0" max="100" name="'+k+'" value="'+prefs[k]+'"></label>').join('')+
-   '<button type=button class=mute></button><button>完成</button></form>'
+   '<button type=button class=motionKey></button><button type=button class=mute></button><button>完成</button></form>'
   const mute=dialog.querySelector('.mute')
   function update(){
    mute.textContent=prefs.mute?'恢复声音':'全部静音'
@@ -122,11 +186,14 @@ const harborSound=(()=>{
    e.target.previousElementSibling.textContent=e.target.value+'%';update()
   }
   dialog.onchange=e=>{if(e.target.name==='effects')cue('select')}
+  dialog.querySelector('.motionKey').onclick=()=>{prefs.lowMotion=!prefs.lowMotion;motion();update();cue('select')}
   mute.onclick=()=>{prefs.mute=!prefs.mute;update();cue('select')}
   dialog.onclose=()=>dialog.remove()
-  document.body.append(dialog);update();dialog.showModal()
+  document.body.append(dialog);motion();update();dialog.showModal()
  }
  function init(){
+  motion()
+  systemMotion.addEventListener?.('change',motion)
   const game=document.querySelector('#game')
   new MutationObserver(sync).observe(game,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
   game.addEventListener('click',e=>{
@@ -143,7 +210,7 @@ const harborSound=(()=>{
     },{once:true})
     return
    }
-   cue(/^(关|主城|收灯|列退|略过)$/.test(n)?'close':/^(列|筛|池|战速|战停|队|灯格)/.test(n)?'select':/^(锻锤|合玉|炼|十炼|百炼|升品|洗练)/.test(n)?'forge':/^(远航|航图|潮汐航路)/.test(n)?'wave':/^(画卷|档|卷|下一灯|背包|旅伴|纪事)/.test(n)?'turn':'tap')
+   cue(/^(验人|察看|勘敌)/.test(n)?'inspect':/^(夜航|图志|异种|行囊|铸图|委托)/.test(n)?'unfold':/^(佩铸|锻造|造物|进品|合玉)/.test(n)?'metal':/^(启程|启连|挂战)/.test(n)?'sail':/^(关|主城|收灯|列退|略过)$/.test(n)?'close':/^(列|筛|池|战速|战停|队|灯格|采料|采量|藏页|藏序|藏有|铸槽|铸选|连选)/.test(n)?'select':/^(锻锤|合玉|炼|十炼|百炼|升品|洗练)/.test(n)?'forge':/^(远航|航图|潮汐航路)/.test(n)?'wave':/^(画卷|档|卷|下一灯|背包|旅伴|纪事)/.test(n)?'turn':'tap')
   },true)
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.soundPanel'))e.stopImmediatePropagation()},true)
   document.addEventListener('visibilitychange',()=>{
@@ -152,5 +219,5 @@ const harborSound=(()=>{
    else ac.resume().catch(()=>{})
   })
  }
- return {init,cue,button:()=>'<button class=soundKey aria-label="声音设置" data-go=声音设置>'+(prefs.mute?'静音':'♫')+'</button>'}
+ return {init,sync,settings,cue,reduced,environmental,clearRoom,button:()=>'<button class=soundKey aria-label="声音设置" data-go=声音设置>'+(prefs.mute?'静音':'♫')+'</button>'}
 })()

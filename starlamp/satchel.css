@@ -36,3 +36,8 @@
 .lightName strong{font-size:clamp(16px,6.25cqw,38px)}
 .heroBanner h2,.profile .heroInfo strong,.artText h2,.folio button span,.fleet .ford{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.packGrid *:before,.packGrid *:after{animation:none!important}}
+
+.packTools [aria-pressed=true]{color:#ffe0a0;background:#604936;border-radius:6px}
+.inventoryPage .packEmpty{display:flex;flex-flow:column;align-items:center;justify-content:center;min-height:42cqw;color:#aac7df}
+.packEmpty button{font-size:3.7cqw;min-height:10cqw;color:#ffdf92}
+.packInfo>div:not(.packTop) button{padding:0 1cqw;min-height:7cqw;font-size:inherit;color:#73ebdf;text-decoration:underline;text-underline-offset:2px}

@@ -67,3 +67,7 @@ main#game{overflow:clip}
 .voyage .cruise .glyph{width:9cqw;height:9cqw}
 .voyage .wallet{display:none}
 .voyage article p{margin:1cqw 0}
+
+.soundPanel form>.motionKey{width:100%;margin-bottom:14px;background:#213653;border:1px solid #759cbd68;color:#c6eaff}
+.soundPanel .motionKey[aria-pressed=true]{background:#16444f;color:#95fff0}
+.calm #game *,.calm #game *::before,.calm #game *::after,.calm .fieldSheet *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}

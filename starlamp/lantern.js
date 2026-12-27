@@ -8,6 +8,7 @@ const lanternShow=(()=>{
  function stop(){
   if(!active)return
   cancelAnimationFrame(active.frame)
+  active.hush?.()
   active=null
  }
  function action(n){
@@ -58,24 +59,25 @@ const lanternShow=(()=>{
   stop()
   const lead=items[index],next=index+1<items.length
   const j=lead.j,material=!!lead.qty,colors=tones[band(j)],many=items.length>1
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const prism=band(j)==='EX'
+  const reduced=harborSound.reduced()
   if(reduced&&!preview&&!replay&&!many)return results()
   const c=document.querySelector('#cover')
   c.hidden=false
   const title=preview?'演出预览':material?'星砂凝结':lead.fresh?'初次相遇':'故友重逢'
   c.innerHTML=`<section class="starlit ${band(j)} ${material?'sandLight':''}" role="dialog" aria-label="逐灯 · ${title}" style="--lit:${colors[0]};--lit2:${colors[1]}">
-  <div class=lightImage>${material?face(j):poster(j)}</div>
+  ${prism?'<div class=prismRim aria-hidden=true></div>':''}<div class=lightImage>${material?face(j):poster(j)}</div>
   <button hidden class=lightView data-go=观灯 aria-label="隐藏旅伴信息" aria-pressed=false></button>
   <canvas class=lightFilm aria-hidden=true></canvas>
-  <div class=lightHead><span>${many?(replay?'回放':'逐灯')+'　'+(index+1)+' / '+items.length:'✧　'+(preview?'演出预览':replay?'演出回放':'暮星港')+'　/　'+['星河','时弦','晚钟'][S.banner]}</span><button data-go=收灯>${preview?'退出':many?'全部开启':'跳过'} 〉</button></div>
+  <div class=lightHead><span>${many?(replay?'回放':'逐灯')+'　'+(index+1)+' / '+items.length:'✧　'+(preview?'演出预览':replay?'演出回放':'暮星港')+'　/　'+['星河','时弦','灯火'][S.banner]}</span><button data-go=收灯>${preview?'退出':many?'全部开启':'跳过'} 〉</button></div>
   <button class=lightSeek data-go=快进星灯 aria-label="直接揭晓"></button>
-  <div class=lightIntro><strong>逐 灯</strong><span>循星火，赴此约</span></div>
+  <div class=lightIntro><strong>${prism?'虹 冕':'逐 灯'}</strong><span>${prism?(j===XIA?'等灯火亮起':'听时光回响'):'循星火，赴此约'}</span></div>
   <div class=lightReveal hidden aria-live=polite>
    <div class=lightTag>✦　${title}　·　${houses[element[j]]}　✦</div>
    <div class=lightName>${tagQ(j)} <strong>${names[j]}</strong></div>
    <div class=lightJob>${jobs[j]}${material?'　·　星砂 ×'+lead.qty:!preview&&!lead.fresh?'　·　同名本体 +1':''}</div>
    ${!material?'<div class=lightTale>'+tales[j]+'</div>':''}
-   <div class=lightFoot>${j===XIA?'<button data-go=星灯钟楼>晚钟剧情</button>':preview?'<button data-go=再映>重播</button>':''}
+   <div class=lightFoot>${j===XIA?'<button data-go=星灯钟楼>灯火短篇</button>':preview?'<button data-go=再映>重播</button>':''}
    <button data-go=${next?'下一灯':'收灯'}>${next?'下一位':preview?'返回唤星塔':'查看结果'}　›</button></div>
   </div></section>`
   const scene=c.firstElementChild,canvas=scene.querySelector('canvas')
@@ -96,9 +98,9 @@ const lanternShow=(()=>{
   }
   if(!ctx||reduced||resume){finish();canvas.hidden=true;return}
   const focus=material?[50,40]:artEdition()?[50,21]:[(faceFocus[heroIcon(j)][0]%50)*2,faceFocus[heroIcon(j)][1]]
-  const paint=director(ctx,colors,many&&!index,focus)
+  const paint=director(ctx,colors,many&&!index,focus,prism)
   // On later cards use only the short star aperture, with no flash of the uncovered portrait.
-  const offset=index?2.86:0
+  const offset=index?(prism?1.49:2.86):0
   if(!index)harborSound.cue('light')
   paint(offset)
   let begin,previous=-100
@@ -107,7 +109,8 @@ const lanternShow=(()=>{
    begin??=now-offset*1000
    let t=(now-begin)/1000
    if(state.seek&&t<3.72){begin=now-3720;t=3.72}
-   if(!state.ring&&t>=1.76&&t<2.8){state.ring=true;harborSound.cue('bell')}
+   if(prism&&!state.chimed&&t>=1.64&&t<3.2){state.chimed=true;state.hush=harborSound.cue('prism')}
+   if(!prism&&!state.ring&&t>=1.76&&t<2.8){state.ring=true;harborSound.cue('bell')}
    if(t>=3.25)finish()
    if(!shown)intro.style.opacity=String(1-smooth(.55,1.12,t))
    if(t<4.8||now-previous>40){
@@ -121,7 +124,7 @@ const lanternShow=(()=>{
  }
  const clamp=x=>Math.max(0,Math.min(x,1))
  function smooth(a,b,x){const p=clamp((x-a)/(b-a));return p*p*(3-2*p)}
- function director(g,palette,many,focus){
+ function director(g,palette,many,focus,prism){
   const canvas=g.canvas,W=400,C=200
   let H=720,Y=340
   const gold='#ffdc93',white='#fffde3',blue='#8dfaff',ink='#101334'
@@ -295,17 +298,18 @@ const lanternShow=(()=>{
    g.clearRect(0,0,W,H)
    if(t<3.75){
     flight(Math.min(2.38,t))
-    if(t>1.48)portal(t)
+    if(t>1.48){if(prism)prismClock(g,t,cx,Y,H);else portal(t)}
     if(t>2.92){
      const radius=(H+W)*.72*smooth(2.92,3.75,t)
      g.save();g.translate(cx,Y);g.rotate(Math.PI/4)
      g.globalCompositeOperation='destination-out';g.fillStyle='#000'
      g.fillRect(-radius,-radius,2*radius,2*radius)
      g.globalCompositeOperation='source-over'
-     g.strokeStyle=gold;g.lineWidth=3;g.strokeRect(-radius,-radius,2*radius,2*radius)
+     g.strokeStyle=prism?prismPaint(g,t,2*radius):gold;g.lineWidth=prism?6:3;g.strokeRect(-radius,-radius,2*radius,2*radius)
      g.restore()
     }
    }
+   if(prism&&t>2.7)prismFall(g,t,cx,Y,H)
    if(t>2.76){
     const elapsed=t-2.76,fade=(1-smooth(10,12,t))
     g.save();g.translate(cx,Y)
@@ -323,3 +327,89 @@ const lanternShow=(()=>{
  }
  return {action,start}
 })()
+
+// 虹冕。投影进同一画布，镜头和逐灯的裁剪共用中心点。
+function prismPaint(g,t,size){
+ const gradient=g.createLinearGradient(-size*.7,0,size*.7,0)
+ for(let k=0;k<=10;k++)gradient.addColorStop(k/10,'hsl('+((t*130+k*42)%360)+' 96% 77%)')
+ return gradient
+}
+function prismClock(g,t,x,y,H){
+ const pi=Math.PI,turn=pi*2,entry=Math.min(1,(t-1.48)/.55),burst=Math.max(0,(t-2.75)*1.68)
+ const phase=t-1.48,r=145*(1-(1-entry)**3+burst**3*1.9)
+ g.save();g.translate(x,y);g.globalAlpha=entry
+ const color=prismPaint(g,t,r*2),gold='#ffe9ae'
+ function poly(points,fill,outline,width=1){
+  g.beginPath()
+  for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
+  if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+  if(outline){g.strokeStyle=outline;g.lineWidth=width;g.stroke()}
+ }
+ function orbit(rad,width,c){
+  g.beginPath();g.arc(0,0,rad,0,turn);g.strokeStyle=c;g.lineWidth=width;g.stroke()
+ }
+ g.fillStyle='#070922dc';g.fillRect(-400,-H,800,H*2)
+ g.save();g.globalCompositeOperation='lighter'
+ for(let i=0;i<3;i++){
+  g.rotate(.84+t*.12)
+  for(let a=0;a<28;a++){
+   const f=a/28
+   g.beginPath();g.moveTo(-H,r*f)
+   g.bezierCurveTo(-r,-r*(2+f),r,r*(1.6-.6*f+Math.sin(t*3)),H,-r)
+   g.lineWidth=2+f*3;g.strokeStyle='hsla('+(t*140+i*100+f*95)+' 85% 57% / '+(.09*(1-f))+')';g.stroke()
+  }
+ }
+ g.restore()
+ const disc=g.createRadialGradient(0,0,0,0,0,r*1.7+.01)
+ for(const [stop,c] of [[0,'#fdfffd'],[.11,'#8892ff'],[.32,'#272060'],[.48,'#171c43'],[.57,'#4c409b'],[.66,'#68adff22'],[1,'#00000000']])disc.addColorStop(stop,c)
+ g.fillStyle=disc;g.fillRect(-2*r,-2*r,4*r,4*r)
+ g.save();g.rotate(phase*.4)
+ for(let i=0;i<24;i++){
+  g.rotate(pi/12)
+  const len=r*(1.1+.13*Math.cos(phase*5+i*.52)+(i%2?.08:.32))
+  poly([-r*.073,-r*.94,0,-len,r*.073,-r*.94,0,-r*.86],'hsla('+(15*i+t*140)+' 91% 65% / .5)',color,1.1)
+  poly([0,-len,0,-r*.86,r*.073,-r*.94],'#ffffff52')
+ }
+ g.restore()
+ orbit(r,4,color);orbit(r*.96,1,gold);orbit(r*.73,1,gold);orbit(r*.62,1,color)
+ g.save()
+ for(let k=0;k<60;k++){
+  g.rotate(pi/30)
+  if(k%5)poly([0,-r*.96,0,-r*.91],null,gold)
+  else{
+   poly([0,-r*.94,r*.04,-r*.84,0,-r*.74,-r*.04,-r*.84],k%15?color:'#ffef95',gold)
+   poly([0,-r*.62,0,-r*.52],null,color,1.4)
+  }
+ }
+ g.restore()
+ const left=Math.max(0,1-phase/1.23)
+ for(const a of [1,-1]){
+  g.save();g.rotate(a*(left**2*turn*(a>0?2:1)+.26*(1-entry)))
+  let len=r*(a===1?.85:.62)
+  poly([0,-len,5,-len*.72,2,-len*.47,2,17,0,28,-2,17,-2,-len*.47,-5,-len*.72],a===1?'#fff9bf':'#aeffff',gold)
+  g.restore()
+ }
+ const flare=r*(.17+.23*Math.max(0,phase-.68)+.72*burst)
+ for(let i=0;i<8;i++){
+  g.rotate(pi/4)
+  poly([0,-flare*(i%2?1.85:1),flare*.21,0,-flare*.21,0],i%2?'#fffce4':color)
+ }
+ g.restore()
+}
+function prismFall(g,t,x,y,H){
+ const f=t-2.7
+ if(f>5)return
+ g.save();g.translate(x,y)
+ for(let i=0;i<40;i++){
+  const a=i*2.399963+f*.1,rad=(1-Math.exp(-2*f))*(155+i*57%300)
+  g.save();g.translate(Math.cos(a)*rad,Math.sin(a)*rad+f*f*15)
+  g.rotate(a+f);g.scale(Math.cos(a+f*4),1)
+  const s=3+(i*7%13)
+  g.globalAlpha=Math.min(.85,(5-f)/4)*.88
+  g.fillStyle='hsl('+(t*125+67*i)+' 96% 78%)'
+  g.beginPath();g.moveTo(0,-s);g.lineTo(s*.41,0);g.lineTo(0,s);g.lineTo(-s*.41,0);g.closePath();g.fill()
+  g.fillStyle='#fff9';g.beginPath();g.moveTo(0,-s);g.lineTo(s*.41,0);g.lineTo(0,s);g.fill()
+  g.restore()
+ }
+ g.restore()
+}

@@ -108,12 +108,15 @@
 @media(min-width:900px){
 }
 
-/* 双章目录 */
-#novel .vnBooks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
-#novel .vnBooks button{font:600 clamp(17px,1.45vw,23px)/1.25 var(--type);border-bottom:1px solid #ffd59a36;letter-spacing:.1em;padding:.6em 0}
+/* 篇章目录 */
+#novel .vnBooks{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:4px;margin:0 0 10px}
+#novel .vnBooks button{font:600 clamp(15px,1.3vw,21px)/1.25 var(--type);border-bottom:1px solid #ffd59a36;letter-spacing:.045em;padding:.6em 0}
 #novel .vnBooks small{display:block;color:inherit;font:400 12px/1.7 system-ui;letter-spacing:.2em;margin-bottom:.28em}
 #novel .vnBooks .vnHere{background:linear-gradient(transparent,#fad59928);border-color:var(--gold)}
 #novel .vnHome[data-chapter="2"]{background-image:linear-gradient(100deg,#04132a4a,transparent 38%,#07182989 90%),linear-gradient(0deg,#08172b 0%,#08172b9c 24%,transparent 85%),url(story/cg27.webp)}
+#novel .vnHome[data-chapter="3"]{background-image:linear-gradient(100deg,#07152c28,transparent 42%,#07192b7a),linear-gradient(0deg,#071931 0%,#08172bb3 30%,transparent 82%),url(story/cg31.webp)}
+#novel .vnHome[data-chapter="3"] h1{font-size:clamp(34px,5.2vw,82px);letter-spacing:.06em}
+#novel .vnIndex>button small{flex-shrink:0;white-space:nowrap}
 #novel .vnIndex .vnTools{margin-bottom:.4em;padding-bottom:.38em}
 #novel .vnIndex>button{padding:.75em .55em}
 #novel .vnIndex .vnHere small{color:var(--gold)}
@@ -145,6 +148,9 @@
 #novel .vnActor .vnRig,#novel .vnVoice .vnRig{position:absolute;top:29%;left:50%;height:calc(var(--solo)*var(--eyegap));transform:translate(var(--ax),var(--ay))}
 #novel .vnActor[data-actor=P] .vnRig{top:27%;height:calc(var(--solo)*var(--eyegap)*.88)}
 #novel .vnActor[data-actor=D] .vnRig{top:30.5%}
+#novel .vnActor[data-actor=C] .vnRig{top:27%}
+#novel .vnStage[data-pair=yes] [data-actor=C] .vnRig{height:calc(var(--pair)*var(--eyegap)*.9)}
+#novel .vnPlay.vnDetail:not(.vnArt)::before{filter:brightness(.96)}
 #novel .vnStage[data-pair=yes] .vnRig{height:calc(var(--pair)*var(--eyegap))}
 #novel .vnStage[data-pair=yes] [data-actor=P] .vnRig{height:calc(var(--pair)*var(--eyegap)*.88)}
 #novel .vnActor[data-lane=left] .vnRig{left:max(24%,50% - 34dvh)}
@@ -200,7 +206,9 @@
 }
 @media(max-width:780px){
  #novel .vnHome[data-chapter="2"]{background-image:linear-gradient(transparent 6%,#0b192c8c 27%,#0b192c 64%),url(story/cg27.webp)}
- #novel .vnBooks button{font-size:16px}
+ #novel .vnHome[data-chapter="3"]{background-image:linear-gradient(transparent 5%,#0b192c94 28%,#0b192c 62%),url(story/cg31.webp);background-position:center,45% top}
+ #novel .vnHome[data-chapter="3"] h1{font-size:clamp(28px,10vw,54px)}
+ #novel .vnBooks button{font-size:clamp(13px,3.9vw,17px)}
  #novel .vnIndex>button{padding:.6em .45em}
  #novel .vnHead span{font-size:12px}
  #novel .vnPlay{--solo:min(9.4dvh,17.3vw);--pair:min(8.4dvh,12.15vw);--textSize:clamp(16px,4.5vw,20px)}
@@ -265,3 +273,12 @@
 
 #novel .vnPortrait .vnTools:last-child{margin-top:8px}
 #novel .vnDisplay .vnRig{align-self:center}
+@media(max-width:415px){
+ #novel .vnPortrait .vnTools:first-child{display:grid;grid-template-columns:repeat(3,1fr);gap:0 5px}
+ #novel .vnPortrait .vnTools:first-child button{padding:.3em}
+ #novel .vnIndex>button{gap:.6em}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #novel .vnHome[data-chapter="3"] h1{font-size:clamp(24px,4.6vw,44px)}
+ #novel .vnBooks button{font-size:14px}
+}

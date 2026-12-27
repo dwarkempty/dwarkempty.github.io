@@ -1,6 +1,8 @@
 // 故事进度与养成存档分开。以原稿事件下标定位，回溯时只保留此前的选择。
 const seaNovel=(()=>{
  const key='starport.novel.1', chars=Object.assign({},...seaBook.map(t=>t.cast))
+ const portraits=Object.keys(seaLayers)
+ const initialFaces=()=>Object.fromEntries(portraits.map(k=>[k,0]))
  let book,parts,chapter,progress
  const label=n=>'第'+'一二三四'[n-1]+'章'
  const artFor=s=>'cg'+chapter+(s+1)
@@ -20,7 +22,7 @@ const seaNovel=(()=>{
  function rig(k,mood=0,bare=false){
   const [w,h,x,y,d,ex,ey,space,cut]=seaLayers[k]
   const base=k==='Y'&&bare?'Y-hair':k+'-body'
-  const css='--ratio:'+w+'/'+h+';--ax:'+(-100*ex/w)+'%;--ay:'+(-100*ey/h)+'%;--iw:'+(w/h)+';--body:'+(100*cut/h)+'%;--eyegap:'+(h/space)+';--mood:'+mood+';--x:'+(100*x/w)+'%;--y:'+(100*y/h)+'%;--sw:'+(100*d/w)+'%;--sh:'+(100*d/h)+'%;--delay:'+(-1.1*'YDPL'.indexOf(k))+'s;'
+  const css='--ratio:'+w+'/'+h+';--ax:'+(-100*ex/w)+'%;--ay:'+(-100*ey/h)+'%;--iw:'+(w/h)+';--body:'+(100*cut/h)+'%;--eyegap:'+(h/space)+';--mood:'+mood+';--x:'+(100*x/w)+'%;--y:'+(100*y/h)+'%;--sw:'+(100*d/w)+'%;--sh:'+(100*d/h)+'%;--delay:'+(-1.1*portraits.indexOf(k))+'s;'
   return '<span class="vnRig" role="img" aria-label="'+chars[k][0]+' · '+chars[k][1][mood]+'" data-who="'+k+'" data-mood="'+mood+'" data-base="'+base+'" style="'+css+'">'+
    '<img alt="" class="vnUpper" src="'+url(base)+'"><img alt="" class="vnLower" src="'+url(k+'-lower')+'">'+
    '<span class="vnPatch" style="background-image:url('+url(k+'-faces')+')"></span></span>'
@@ -75,7 +77,7 @@ const seaNovel=(()=>{
   document.documentElement.dataset.bgm=track
   harborSound.sync()
  }
- // IDs encode chapter-one section and scene, never the author directions.
+ // Room cues are separate from the unmodified source event indices.
  const cues={
   11:[['applause',.28,0,1,3.1],['wagon',.65,.64]],12:[['paper',.22]],13:[['paper',.52,0,.86]],
   21:[['wagon',.24,0,.8,3.38]],22:[['anvil',.16,0,1.35]],23:[['breeze',.62]],
@@ -88,17 +90,34 @@ const seaNovel=(()=>{
   222:[['bellfall',.33,.1,1.15]],223:[['river',.5]],231:[['river',.2]],232:[['breeze',.47]],
   241:[['gust',.35,0,.61],['river',.45,.35]],242:[['breeze',.4]],251:[['river',.36]],
   252:[['river',.41]],253:[['river',.27,.5]],261:[['breeze',.51]],262:[['paper',.43,.21]],
-  271:[['river',.41]],272:[['paper',.33]],273:[['bellfall',.33]],274:[['river',.62],['gust',.34,.4,.75]]
+  271:[['river',.41]],272:[['paper',.33]],273:[['bellfall',.33]],274:[['river',.62],['gust',.34,.4,.75]],
+  311:[['poles',.72],['river',.28,.1]],312:[['breeze',.49]],313:[['river',.45]],
+  321:[['poles',.32,.1,.87]],322:[['paper',.42]],323:[['river',.58]],
+  331:[['breeze',.27]],332:[['paper',.34]],333:[['breeze',.42]],
+  341:[['tilerain',.91]],342:[['river',.7]],343:[['gust',.21,0,.72]],
+  351:[['river',.56]],353:[['breeze',.28]],352:[['river',.54]],354:[['river',.43],['poles',.3,.6]],
+  361:[['saw',.56]],362:[['saw',.43,0,1,2.9]],364:[['breeze',.32]],363:[['river',.42]],
+  365:[['breeze',.53]],366:[['river',.33,0,.86]],
+  371:[['paper',.41]],373:[['paper',.5,0,.88]],372:[['breeze',.43]],
+  374:[['river',.39]],375:[['paper',.33]],376:[['breeze',.22]]
+ }
+ const thirdCues={'1:44':['whistle',.18,0,.85],'1:49':['whistle',.24],'5:43':['applause',.19],'6:33':['whistle',.26],'6:38':['river',.54]}
+ function score(f,s){
+  const light={night:'night',quiet:'quiet',hush:'quiet',dark:'night'}[f.light]
+  if(light)return light
+  if(chapter===3)return [341,342,343,351,353,352].includes(f.room)?'sea':'ferry'
+  if(chapter===2)return [211,214,231,232,261,273,274].includes(f.room)?'maptheme':'sea'
+  return [0,1,2,6].includes(s)?'maptheme':'sea'
  }
  function timeline(s,path){
-  let scene,art=false,route='',faces={Y:0,D:0,P:0,L:0},chosen=[],list=[]
+  let scene,art=false,route='',faces=initialFaces(),chosen=[],list=[]
   for(const [i,e] of parts[s].events.entries()){
    const cut=parts[s].cuts?.[i]
    if(cut){const [loc,bg,cast,light,room]=cut;scene={loc,bg,cast,light,room}}
    const [type,a,b,c,d]=e
    if(type==='s'){scene={loc:a,bg:b,cast:c,light:d,room:e[5]}
     if(scene.room===64)faces.Y=4
-    if(scene.room===33)faces={Y:0,D:0,P:0,L:0}
+    if(scene.room===33)faces=initialFaces()
     art=false;continue}
    if(type==='c'||type==='r'){art=type==='c';continue}
    if(type==='+'){route='';continue}
@@ -123,7 +142,7 @@ const seaNovel=(()=>{
   timer=setTimeout(next,(1800+Array.from(line).length*178)/state.speed)
  }
  function home(){
-  stop();harborSound.clearRoom();music('maptheme');place=null
+  stop();harborSound.clearRoom();music(chapter===3?'ferry':'maptheme');place=null
   const pos=progress.last,done=progress.read.every(Boolean),n=pos?.s??0
   root.setAttribute('aria-label','主线剧情 · '+book.title)
   const resume=pos&&!pos.end?'继续阅读　'+num(n):done?'重读本章':pos?'继续阅读':'开始阅读'
@@ -139,6 +158,7 @@ const seaNovel=(()=>{
      ${parts.map((p,i)=>btn('part:'+i,`<span>${num(i)}</span>${p.title}<small>${pos&&i===n&&!pos.end?'上次读到':progress.read[i]?'已读':'›'}</small>`,pos&&i===n?'vnHere':'')).join('')}
     </div>
    </div></div>`
+  find('.vnBooks .vnHere').setAttribute('aria-current','page')
   find('input').oninput=e=>{state.name=clean(e.target.value);save()}
  }
  function start(s,i=0,path=[],end=false){
@@ -158,11 +178,13 @@ const seaNovel=(()=>{
   const f=frames[at], [kind,a,b,c]=f.e, ask=kind==='?', s=place
   const stage=find('.vnStage'),play=find('.vnPlay'),art=artFor(s),bg=f.art?art:f.bg
   if(ask)stop()
-  music(({night:'night',quiet:'quiet',hush:'quiet',dark:'night'})[f.light]||(chapter===2?([211,214,231,232,261,273,274].includes(f.room)?'maptheme':'sea'):([0,1,2,6].includes(s)?'maptheme':'sea')))
+  music(score(f,s))
   if(Number(play.dataset.room)!==f.room){
    play.dataset.room=f.room;harborSound.clearRoom()
    for(const cue of cues[f.room]||[])harborSound.environmental(...cue)
   }
+  const cue=chapter===3&&thirdCues[s+':'+f.i]
+  if(cue)harborSound.environmental(...cue)
   if(f.art)progress.cg[s]=true
   state.last=progress.last={chapter,s,i:f.i,path:f.path.slice()};save()
   find('.vnHead span').textContent=chapter+' · '+num(s)+'　'+f.loc
@@ -170,6 +192,7 @@ const seaNovel=(()=>{
   if(change){
    play.dataset.bg=bg;play.dataset.shot=f.room;play.style.setProperty('--back','url("'+url(bg)+'")')
    play.className='vnPlay '+(f.art?'vnArt ':'')+'vnLight'+f.light
+   if(!f.art&&!f.cast)play.classList.add('vnDetail')
    stage.innerHTML=f.art?`<img class="vnCG" alt="${escape(parts[s].art)}" src="${url(art)}"><div class="vnArtTools">${chapter===1&&s===6?btn('note','读纸页'):''}${btn('view','放大插画')}</div>`:
     [...f.cast].map((k,j)=>k==='_'?'':'<div class="vnActor" data-actor="'+k+'" data-lane="'+(f.cast.length===1?'center':j===0?'left':'right')+'">'+rig(k,f.faces[k],f.room===261||f.room===262)+'</div>').join('')
    stage.dataset.pair=f.cast.length===2&&!f.cast.includes('_')?'yes':'no'
@@ -208,7 +231,10 @@ const seaNovel=(()=>{
   find('[data-v=auto]').disabled=ask
   for(const n of frames.slice(at+1,at+3)){
    cache(n.art?art:n.bg)
-   if(!n.art)for(const k of n.cast)if(k!=='_')cache(k+'-faces')
+   if(!n.art)for(const k of n.cast)if(k!=='_'){
+    cache(k+'-faces');cache(k+'-lower')
+    cache(k==='Y'&&[261,262].includes(n.room)?'Y-hair':k+'-body')
+   }
   }
   schedule()
  }
@@ -254,13 +280,13 @@ const seaNovel=(()=>{
    return
   }
   const [name,moods]=chars[k]
-  modal('人物立绘',`<div class="vnPortrait"><div class="vnTools">${['Y','D','P','L'].map(x=>btn('cast:'+x,chars[x][0],x===k?'vnHere':'')).join('')}</div>
+  modal('人物立绘',`<div class="vnPortrait"><div class="vnTools">${portraits.map(x=>btn('cast:'+x,chars[x][0],x===k?'vnHere':'')).join('')}</div>
     <button class="vnFull vnDisplay" aria-label="放大立绘" data-v="zoom:${k+face}">${rig(k,face)}</button>
     <div class="vnTools">${moods.map((t,i)=>btn('cast:'+k+':'+i,t,i===face?'vnHere':'')).join('')}</div></div>`,'vnWide')
   prepareRig(find('.vnDisplay .vnRig'))
  }
  function picture(id,caption,mode){
-  if(/^[YDPL][0-5]$/.test(id)){
+  if(id.length===2&&portraits.includes(id[0])&&chars[id[0]][1][id[1]]){
    modal(escape(caption),'<button class="vnFull vnDisplay vnInspect" data-v="toggle" aria-label="切换大小">'+rig(id[0],+id[1])+'</button>'+btn(mode,'‹　返回','vnReturn'),'vnWide')
    prepareRig(find('.vnInspect .vnRig'));return
   }

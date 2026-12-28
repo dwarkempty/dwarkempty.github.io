@@ -19,7 +19,8 @@ function art(k,n=0){
 }
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function atmosphere(){
- return '<div class=air aria-hidden=true>'+repeat(18,j=>`<b class=glint style="left:${(j*37+4)%98}%;top:${6+(j*19)%21}%;animation-delay:-${j*.64}s"></b>`)+repeat(3,j=>`<b class=mist style="left:${j*31}%;top:${[10,16,22][j]}%;animation-delay:-${j*6}s"></b>`)+[[5,24,2,4],[29,38,4,8],[18,46,4,5],[64,53,3,7],[88,68,5,9],[52,57,2,3]].map(([x,y,w,h])=>`<b class=fall style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></b>`).join('')+repeat(2,j=>`<span class="walk w${j}"><b class=walker>${icon('人',j+3)}<em></em></b></span>`)+'</div>'
+ // The residents and the waterfalls are already painted into town.webp.
+ return '<div class=air aria-hidden=true>'+repeat(18,j=>`<b class=glint style="left:${(j*37+4)%98}%;top:${6+(j*19)%21}%;animation-delay:-${j*.64}s"></b>`)+'</div>'
 }
 const tales=['灯塔的光照不到的地方，就由我来领航吧。','练剑的时候，她喜欢跟海浪比快。','把薄荷种在船舷上，连风都带着清香。','她能听出每座海岛独有的风声。','从不卸甲的守卫，最怕小猫挠他的靴子。','她说月光也有重量，只是没人借她秤。','每射出一支箭，就有一盏星灯亮起。','最后一个离开甲板的人，总是他。']
 let category=0
@@ -1446,9 +1447,13 @@ function mountWar(w){
   <div class=motion>${sprite(u.img)}</div><span class=affects></span><div class=bursts></div><button class=examine data-go=验人${u.id} aria-label="查看${u.name}的战斗数值"></button></div>`
  }).join('')
  w.units=Array.from(zone.querySelectorAll('.fighter'))
- w.zone=zone;w.duration=500;w.elapsed=0;w.action=null
+ w.zone=zone;w.duration=w.patrol&&w.wave>1?330:500;w.elapsed=0;w.action=null
  w.animations=[];w.reduced=harborSound.reduced()
  showVitals(w,w.start)
+ if(w.patrol&&w.wave>1){
+  for(const el of zone.querySelectorAll('.opponent'))
+   warMotion(w,el,[{transform:'translateX(6cqw)',opacity:0},{transform:'none',opacity:1}],0,.9)
+ }
  if(!w.patrol)harborSound.cue(w.roster.some(u=>u.chief)?'boss':'start')
  runWar(w)
 }
@@ -1477,10 +1482,13 @@ function warMotion(w,node,frames,from=0,to=1){
  anim.pause()
  w.animations.push({anim,from})
 }
+function clearAction(w){
+ w.units.forEach(el=>{el.classList.remove('activeF');el.querySelector('.bursts').replaceChildren()})
+ w.zone.querySelectorAll('.flight,.battleFX').forEach(el=>el.remove())
+}
 function beginAction(w,e){
  const zone=w.zone,index=w.roster.findIndex(u=>u.id===e.actor),actor=w.roster[index],me=w.units[index]
- w.units.forEach(el=>{el.classList.remove('activeF');el.querySelector('.bursts').replaceChildren()})
- zone.querySelectorAll('.flight,.battleFX').forEach(el=>el.remove())
+ clearAction(w)
  me.classList.add('activeF')
  zone.querySelector('.roundNow').textContent=w.patrol?'第 '+w.wave+' 波':e.round+' / 15 回合'
  zone.style.setProperty('--magic',tints[actor.e])
@@ -1543,11 +1551,23 @@ function impact(w,e){
  log.insertAdjacentHTML('afterbegin',`<div><small>第 ${e.round} 回合</small> <b style="color:${actor.side?'#ff9eaa':'#92ffe4'}">${actor.side?actor.name:shortHero(actor.j)}</b> → ${[...seen].join('、')||'自身'} <span>${e.ability}</span></div>`)
  if(log.children.length>3)log.lastChild.remove()
 }
+// Keep the intermission on the same pausable clock as the action. Cancelling
+// a filled animation alone restores the projectile and the damage at frame 0.
+function turnPatrolWave(w,won){
+ clearAction(w)
+ w.action=null;w.between=true;w.elapsed=0;w.duration=w.reduced?240:420
+ const notice=w.zone.querySelector('.notice')
+ notice.textContent=won?'海雾散去 · 继续巡游':'整队休息 · 即将出发'
+ notice.style.color='#ffe5a4'
+ for(const el of w.zone.querySelectorAll('.opponent'))
+  warMotion(w,el,[{opacity:1},{opacity:0,transform:'translateX(2cqw)'}],0,.8)
+ warMotion(w,notice,[{opacity:1},{opacity:1,offset:.55},{opacity:0,transform:'translateY(-1cqw)'}])
+}
 function runWar(w){
  let last=performance.now()
  function frame(now){
   if(w.paused)return
-  if(w.patrol?!w.patrol.isConnected||w.patrol.closest('[hidden]'):w!==war||w.paused)return
+  if(w.patrol?patrolBattle!==w||!w.patrol.isConnected||w.patrol.closest('[hidden]'):w!==war)return
   w.elapsed+=Math.min(90,Math.max(0,now-last))*(w.patrol?1.5:S.pace)
   last=now
   if(w.action&&!w.hit&&w.elapsed>=w.duration*.39){
@@ -1557,12 +1577,13 @@ function runWar(w){
   if(w.elapsed>=w.duration){
    for(const {anim} of w.animations)anim.cancel()
    w.animations=[]
+   if(w.between)return patrolWave(w.patrol,w.wave+1)
    if(w.stream){
     const step=w.stream.next()
     if(step.done){
      if(w.patrol){
-      w.zone.querySelector('.notice').textContent=step.value.won?'海雾散去 · 继续巡游':'整队休息 · 即将出发'
-      w.between=true;w.timer=setTimeout(()=>patrolWave(w.patrol,w.wave+1),1400)
+      turnPatrolWave(w,step.value.won)
+      w.frame=requestAnimationFrame(frame)
       return
      }
      Object.assign(w,step.value);delete w.stream;return endWar()
@@ -3461,14 +3482,13 @@ function inspectCombat(id){
  const w=war||patrolBattle
  if(!w?.zone?.isConnected||document.querySelector('.fieldSheet'))return
  const resume=!w.paused
- w.paused=true;cancelAnimationFrame(w.frame);clearTimeout(w.timer)
+ w.paused=true;cancelAnimationFrame(w.frame)
  const page=w.zone.closest('.warPage')
  page?.classList.add('halted')
  fieldSheet(w.roster,w.visibleStates,id,()=>{
   if(!resume||!w.zone.isConnected||(!w.patrol&&war!==w))return
   w.paused=false;page?.classList.remove('halted')
-  if(w.between)w.timer=setTimeout(()=>patrolWave(w.patrol,w.wave+1),800)
-  else runWar(w)
+  runWar(w)
  },resume?'继续战斗':'返回暂停')
 }
 

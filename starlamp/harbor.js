@@ -17,7 +17,8 @@ function art(k,n=0){
 }
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function atmosphere(){
- return '<div class=air aria-hidden=true>'+repeat(18,j=>`<b class=glint style="left:${(j*37+4)%98}%;top:${6+(j*19)%21}%;animation-delay:-${j*.64}s"></b>`)+repeat(3,j=>`<b class=mist style="left:${j*31}%;top:${[10,16,22][j]}%;animation-delay:-${j*6}s"></b>`)+[[5,24,2,4],[29,38,4,8],[18,46,4,5],[64,53,3,7],[88,68,5,9],[52,57,2,3]].map(([x,y,w,h])=>`<b class=fall style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></b>`).join('')+repeat(2,j=>`<span class="walk w${j}"><b class=walker>${icon('人',j+3)}<em></em></b></span>`)+'</div>'
+ // The residents and the waterfalls are already painted into town.webp.
+ return '<div class=air aria-hidden=true>'+repeat(18,j=>`<b class=glint style="left:${(j*37+4)%98}%;top:${6+(j*19)%21}%;animation-delay:-${j*.64}s"></b>`)+'</div>'
 }
 const tales=['灯塔的光照不到的地方，就由我来领航吧。','练剑的时候，她喜欢跟海浪比快。','把薄荷种在船舷上，连风都带着清香。','她能听出每座海岛独有的风声。','从不卸甲的守卫，最怕小猫挠他的靴子。','她说月光也有重量，只是没人借她秤。','每射出一支箭，就有一盏星灯亮起。','最后一个离开甲板的人，总是他。']
 let category=0

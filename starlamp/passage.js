@@ -13,14 +13,13 @@ function inspectCombat(id){
  const w=war||patrolBattle
  if(!w?.zone?.isConnected||document.querySelector('.fieldSheet'))return
  const resume=!w.paused
- w.paused=true;cancelAnimationFrame(w.frame);clearTimeout(w.timer)
+ w.paused=true;cancelAnimationFrame(w.frame)
  const page=w.zone.closest('.warPage')
  page?.classList.add('halted')
  fieldSheet(w.roster,w.visibleStates,id,()=>{
   if(!resume||!w.zone.isConnected||(!w.patrol&&war!==w))return
   w.paused=false;page?.classList.remove('halted')
-  if(w.between)w.timer=setTimeout(()=>patrolWave(w.patrol,w.wave+1),800)
-  else runWar(w)
+  runWar(w)
  },resume?'继续战斗':'返回暂停')
 }
 

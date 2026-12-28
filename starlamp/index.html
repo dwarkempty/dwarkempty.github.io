@@ -14,16 +14,107 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#101126;color:#fff6dd;font:bold 14px system-ui;display:grid;place-items:center;height:100dvh}body:before{content:'';position:fixed;inset:0;background:center/cover url(town.webp);filter:blur(26px) brightness(.37)}main{width:min(100vw,56dvh);height:100dvh;position:relative;overflow:hidden;container-type:inline-size;background:linear-gradient(#121236aa,transparent 25%,transparent 70%,#120f32bc),center/100% 100% url(town.webp);box-shadow:0 0 60px #080620;isolation:isolate}button{color:inherit;font:inherit;border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation}button:active{scale:.95}canvas{width:8cqw;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #221334);vertical-align:middle}header,nav,.row,.chip,.bar,.action{display:flex;align-items:center;justify-content:space-between}header{position:absolute;top:2%;width:94%;left:3%;font-size:3.1cqw}.chip,.tag,.box,.action,.bar{background:linear-gradient(#343460f5,#171936f7);border:1px solid #ffdd96;box-shadow:0 2px 0 #241731,0 0 0 2px #211735b0,inset 0 0 0 2px #ffffff12;border-radius:6px}.chip{padding:1cqw 2cqw;gap:1cqw}.chip canvas{width:5cqw}.me{display:flex;align-items:center;gap:2cqw;text-align:left;text-shadow:0 2px 3px #090523}.me canvas{width:12cqw;background:#6b579a;border:2px solid #ffe198;border-radius:6px}small{display:block;color:#ffda88;font-size:2.7cqw;margin-top:3px}h1{position:absolute;top:9%;width:100%;text-align:center;font:900 6cqw serif;letter-spacing:1cqw;text-shadow:0 2px #37204a,0 0 8px #341436;margin:0}h1 small{letter-spacing:.6cqw;color:#fff0bc}aside{position:absolute;top:16%;display:grid;gap:2cqw;left:3%}aside button,nav button{font-size:3cqw;text-shadow:0 2px 2px #130e35,1px 0 3px #18102c;position:relative}aside canvas,nav canvas{display:block;margin:0 auto 1cqw;width:8cqw}.dot:after{content:'';position:absolute;right:0;top:0;background:#ff5357;border:1px solid #ffe494;width:2cqw;height:2cqw;border-radius:50%}.tag{position:absolute;translate:-50% -50%;padding:1.2cqw 3cqw;font-size:3.4cqw;letter-spacing:.25cqw;white-space:nowrap}.tag:before{content:'◆';color:#ffda78;font-size:2.5cqw;margin-right:1cqw}.tag:after{content:'';position:absolute;left:46%;top:110%;border:1.2cqw solid transparent;border-top-color:#ffe29b;animation:bob 2s infinite}footer{position:absolute;bottom:12%;width:94%;left:3%;display:flex;align-items:end;justify-content:space-between}.chest{font-size:3cqw;text-shadow:1px 2px 3px black;position:relative}.chest canvas{display:block;width:14cqw;animation:bob 2.6s infinite}.action{padding:2cqw 4cqw;gap:3cqw;background:linear-gradient(#ffe895,#ef9647);color:#562c28;border-color:#fff1bc;box-shadow:0 3px #984333,0 0 0 2px #351933,inset 0 0 0 2px #ffd080;font-size:4cqw}.action small{color:#673434}.action canvas{width:9cqw}nav{position:absolute;bottom:0;width:100%;background:linear-gradient(#35345a,#14142f);border-top:2px solid #ffda8c;height:10%;box-shadow:0 -3px #221c38;padding:0 2%}nav button{flex:1;height:100%;display:grid;align-content:center}nav button:first-child{background:linear-gradient(#f4b95866,transparent);color:#ffe097}i{position:absolute;background:#fff7bc;box-shadow:0 0 6px 2px #ffc342;border-radius:50%;animation:rise 6s infinite;pointer-events:none}@keyframes rise{0%,100%{opacity:0}45%{opacity:1}100%{transform:translate(15px,-70px)}}@keyframes bob{50%{transform:translateY(4px)}}#cover{position:absolute;inset:0;background:#0a0927a6;display:grid;place-items:center;z-index:4}#cover[hidden]{display:none}.box{width:90%;padding:4cqw;max-height:84%;overflow:auto;font-size:3.6cqw}.box h2{margin:0;color:#ffdf96;font-size:5cqw}.box .action{margin:4cqw auto 1cqw;justify-content:center}.bar{margin:3cqw 0;padding:2cqw;width:100%;text-align:left;border-color:#827498}.bar.on{border-color:#ffd071;background:#574258}.bar span{flex:1;margin-left:3cqw}p{color:#e5def9;line-height:1.7}.big{text-align:center;margin:4cqw}.big canvas{width:22cqw}#toast{position:absolute;top:24%;left:50%;translate:-50%;z-index:6;background:#13132af5;color:#ffe398;border-radius:5px;white-space:nowrap;font-size:3.3cqw;padding:2cqw 4cqw;pointer-events:none}#toast:empty{display:none}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-#boot,#saveWarning{position:fixed;z-index:1000;background:#171936f7;color:#fff1cf;border:1px solid #ffdd96;border-radius:10px;text-align:center;padding:1em;max-width:90vw}
-#boot{top:45%;left:50%;transform:translate(-50%,-50%);width:20em}
-#boot a,#boot button{color:#ffda88;margin:.6em}
-#saveWarning{bottom:11%;font-size:12px;pointer-events:none}
+#saveWarning{position:fixed;z-index:1000;background:#171936f7;color:#fff1cf;border:1px solid #ffdd96;border-radius:10px;text-align:center;padding:1em;max-width:90vw;bottom:11%;font-size:12px;pointer-events:none}
 </style>
-<main id=game></main>
-<div id=boot role=status><strong>星灯纪行</strong><p id=phase>正在载入暮星港…</p><button onclick="location.reload()">重新加载</button><a href="../">返回首页</a></div>
+<!-- port-boot -->
+<style>
+#boot{position:fixed;inset:0;z-index:2147483500;display:grid;place-items:center;color:#fff0c4;background:#07122c55;transition:opacity .2s ease-out}
+#boot~#game[inert]{visibility:hidden}
+#boot.out{opacity:0;pointer-events:none}
+#boot .harborSky{position:relative;overflow:hidden;isolation:isolate;height:100dvh;width:min(100vw,61dvh);container-type:inline-size;text-align:center;background:linear-gradient(0deg,#060f24 0%,#07142ef5 9%,#081432bb 22%,transparent 45% 58%,#0d15449e 78%,#080f2a55),url(town.webp) center/100% 100%,#131d45}
+#boot .crest{position:absolute;top:8%;width:100%;font:700 11cqw/1.32 "Songti SC",SimSun,serif;letter-spacing:.15em;text-indent:.15em;text-shadow:0 .25em .45em #07102f,0 2px 2px #140e38}
+#boot .crest svg{display:block;margin:0 auto 1.8cqw;width:16cqw;filter:drop-shadow(0 0 6px #ffdc8b99)}
+#boot .crest small{display:flex;align-items:center;justify-content:center;gap:3cqw;color:#fff0c5;font-size:4.2cqw;letter-spacing:.5em;text-indent:.5em}
+#boot .crest small:before,#boot .crest small:after{content:"";width:14cqw;height:1px;background:linear-gradient(90deg,transparent,#ffde8b)}
+#boot .crest small:after{transform:rotate(180deg)}
+#boot .landfall{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:11%;right:11%;text-shadow:0 1px 4px #071022}
+#boot .rail{height:clamp(7px,2.3cqw,13px);padding:2px;border:1px solid #d9be85;background:#091126;box-shadow:0 0 0 2px #0b122780;border-radius:20px}
+#boot .rail span{height:100%;width:0;position:relative;display:block;border-radius:12px;background:linear-gradient(90deg,#f3974d,#ffcd68 50%,#fff4b7);box-shadow:0 0 11px #ffb64c9e}
+#boot .rail span:after{content:"✦";position:absolute;right:0;top:50%;font:normal 6cqw/1 Georgia,serif;color:#fffad6;text-shadow:0 0 7px #ffb33a;transform:translate(50%,-50%)}
+#boot .status{display:flex;justify-content:space-between;align-items:center;margin-bottom:3.2cqw;font-size:clamp(12px,3.55cqw,19px);letter-spacing:.12em}
+#boot .percentage{font-variant-numeric:tabular-nums;color:#ffe09a;letter-spacing:.04em}
+#boot .version{margin-top:4.5cqw;color:#c4c8db;font:500 clamp(11px,2.8cqw,15px) system-ui;letter-spacing:.13em}
+#boot .retry{margin-top:3cqw}
+#boot .retry button,#boot .retry a{display:inline-block;padding:.6em 1.1em;border:1px solid #f3d18d92;border-radius:5px;background:#0c1838;color:#ffe3a8;margin:0 .3em;text-decoration:none}
+#boot.still{transition:none}
+@media(prefers-reduced-motion:reduce){#boot{transition:none}}
+</style>
+<div id="boot">
+ <div class="harborSky">
+  <div class="crest"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="#ffe7a8">
+   <circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="41" stroke-dasharray="1 5.44"/>
+   <path d="M24 24 50 42 76 24 58 50 76 76 50 58 24 76 42 50Z" fill="#f9ab54"/>
+   <path d="M50 1 60 40 99 50 60 60 50 99 40 60 1 50 40 40Z" fill="#fff2be"/>
+   <path d="M50 3V50L60 40ZM97 50H50L60 60ZM50 97V50L40 60ZM3 50H50L40 40Z" fill="#d99446" stroke="none"/>
+   <path d="M50 40 60 50 50 60 40 50Z" fill="#2b577c" stroke-width="2"/></svg>星灯纪行<small>暮星港</small></div>
+  <div class="landfall">
+   <div class="status"><span id="phase" role="status">正在载入暮星港</span><span class="percentage">0%</span></div>
+   <div class="rail" role="progressbar" aria-label="进入暮星港" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+   <div class="retry" hidden><button type="button" onclick="location.reload()">重新加载</button><a href="../">返回首页</a></div>
+   <div class="version">v0.18fix</div>
+  </div>
+ </div>
+</div>
+<script>
+const portBoot=(()=>{
+ const panel=document.getElementById('boot'),rail=panel.querySelector('.rail'),label=panel.querySelector('#phase')
+ const percent=panel.querySelector('.percentage'),retry=panel.querySelector('.retry')
+ let target=5,shown=0,last=performance.now(),frame,failed=false,still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const slow=setTimeout(()=>{retry.hidden=false},10000)
+ function fail(){
+  failed=true;clearTimeout(slow);cancelAnimationFrame(frame)
+  label.textContent='启动失败，请重新加载';retry.hidden=false
+ }
+ function update(now){
+  frame=0
+  shown=still?target:Math.min(target,shown+Math.min(80,now-last)/7)
+  last=now
+  const value=Math.floor(shown)
+  percent.textContent=value+'%'
+  rail.setAttribute('aria-valuenow',value)
+  rail.firstElementChild.style.width=shown+'%'
+  if(shown<target)frame=requestAnimationFrame(update)
+  else if(value===100){
+   clearTimeout(slow)
+   document.getElementById('game').inert=false
+   panel.classList.toggle('still',still);panel.classList.add('out')
+   setTimeout(()=>panel.remove(),still?0:230)
+  }
+ }
+ function mark(value){
+  if(failed)return
+  target=Math.max(value,target)
+  if(!frame){last=performance.now();frame=requestAnimationFrame(update)}
+ }
+ function start(game,reduced){
+  still=reduced;mark(60)
+  label.textContent='正在点亮港灯'
+  const urls=new Set()
+  for(const el of [game,...game.querySelectorAll('.face,.buyEntry span,.expedition,.navigator img')]){
+   if(el.src)urls.add(el.src)
+   for(const match of getComputedStyle(el).backgroundImage.matchAll(/url\("([^"]+)"\)/g))urls.add(match[1])
+  }
+  let done=0
+  const images=[...urls].map(src=>{
+   const img=new Image();img.src=src
+   return img.decode().catch(()=>{}).then(()=>mark(60+36*++done/urls.size))
+  })
+  // A slow decorative image can finish in the background.
+  let timeout
+  Promise.race([Promise.all(images),new Promise(resolve=>{timeout=setTimeout(resolve,4000)})]).then(()=>{
+   clearTimeout(timeout)
+   if(!failed){label.textContent='暮星港已就绪';mark(100)}
+  })
+ }
+ mark(5)
+ window.addEventListener('error',e=>{if(panel.isConnected&&e.target===window&&target<100)fail()})
+ return {stylesReady:()=>mark(28),coreReady:()=>mark(51),start,fail}
+})()
+</script>
+<!-- /port-boot -->
+<main id=game inert></main>
 <div hidden id=saveWarning role=status></div>
 <script>
-const bootPanel=document.getElementById('boot'),phaseText=document.getElementById('phase')
 function loadAsset(url,retry=true){
  return new Promise((resolve,reject)=>{
   const css=url.includes('.css?'),el=document.createElement(css?'link':'script')
@@ -129,18 +220,18 @@ if(fleetAction(n))return;
 if(!war&&(nightUI(n)||coastUI(n)||marketUI(n)||armoryUI(n)))return;
 if(warUI(n)!==false)return; if(portUI(n)!==false)return; if(beaconUI(n)!==false)return; if(atelierUI(n)!==false)return; if(forgeUI(n)!==false)return; if(voyagerUI(n)!==false)return; if(bellUI(n)!==false)return; if(starUI(n)!==false)return; if(extra(n)!==false)return;
 if(['关','主城'].includes(n)){document.querySelector('#cover').hidden=true;return}
-if(n=='旅人档案')return show(n,'<div class=portrait>'+face(0)+'</div>'+'<center>夏音璃——领航员</center><p>星灯纪行　v0.18 给鱼画上长头发　VIP '+vip()+'<br>队伍战力　'+power()+'<br>' +(canSave?'进度自动保存在本浏览器。':'本次进度不会保存。')+'</p>'+act('旅伴画廊','画廊')+act('查看编队','编队'))
+if(n=='旅人档案')return show(n,'<div class=portrait>'+face(0)+'</div>'+'<center>夏音璃——领航员</center><p>星灯纪行　v0.18fix 给鱼画上长头发　VIP '+vip()+'<br>队伍战力　'+power()+'<br>' +(canSave?'进度自动保存在本浏览器。':'本次进度不会保存。')+'</p>'+act('旅伴画廊','画廊')+act('查看编队','编队'))
 if(n=='初遇礼'||n=='信箱'){let gift=n=='初遇礼';return show(n,big(gift?'礼':'信')+'<p>'+(gift?'初次相遇，愿星灯照亮你的旅途。<br>星晶 × 500':'来自港口的来信<br>领航员，巡游船已经靠岸。收下这笔补给，去唤星塔结识旅伴吧。<br>金币 × 2,000')+'</p>'+((gift?S.gift:S.mail)?act('领取',gift?'礼':'邮'):'已领取'))}
 if(n=='礼'&&S.gift||n=='邮'&&S.mail){if(n=='礼'){S.gift=false;S.gem+=500}else{S.mail=false;S.gold+=2000}draw();return msg('已领取补给')}
 if(n.startsWith('队')){let j=+n.slice(1);if(!S.heroes[j]?.own)return;if(S.team.includes(j)){if(S.team.length==1)return msg('至少保留一位旅伴');S.team=S.team.filter(x=>x!=j)}else if(S.team.length<5)S.team.push(j);else return msg('请先点选一位上阵旅伴换下');draw();return collection(true)}
 if(n=='锻火坊'||n=='云集市'){let f=n=='锻火坊';return show(n,big(f?'剑':'晶')+'<p>'+(f?'淬炼全队武器，每次提升 200 战力。<br>当前加成 +'+S.atk:'商人带来了星晶，唤星塔里可以使用。')+'</p>'+act(f?'淬炼 · 800 金币':'兑换 100 星晶 · 1000 金币',f?'炼':'换')+(f?act('淬炼 10 次 · 8,000 金币','十炼')+act('淬炼 100 次 · 80,000 金币','百炼')+act('星海武库 · 套装试穿','铸图')+act('星铸工坊','星坊')+act('旅伴装备','旅伴装备')+act('前往星穹塔','星穹塔'):act('免费模拟内购','星灯宝库')))}
 if(['炼','换'].includes(n)){let f=n=='炼',cost=f?800:1000;if(S.gold<cost)return msg('金币不足');S.gold-=cost;if(f)S.atk+=200;else S.gem+=100;draw();go(f?'锻火坊':'云集市');return msg(f?'战力 +200':'星晶 +100')}
 }
-Promise.all([loadAsset('core.css?v=767aef0e7c7c'),loadAsset('core.js?v=83237020b9bc')]).then(()=>{
+Promise.all([loadAsset('core.css?v=2ab83da2d3c8').then(portBoot.stylesReady),loadAsset('core.js?v=e57c5fd0109f').then(portBoot.coreReady)]).then(()=>{
 harborSound.init();game.onclick=e=>{let btn=e.target.closest('button');if(btn)go(btn.dataset.go);else if(e.target.id=='cover')go('关')};document.onkeydown=e=>{if(e.key=='Escape')go('关')};initStars();initFestival(S);initPath(S);portInit();initWar(S);initBeacon(S);initOcean(S);initNight(S);draw();setInterval(harborClock,1000)
-bootPanel.remove()
+portBoot.start(game,harborSound.reduced())
 }).catch(error=>{
  console.error(error)
- phaseText.textContent='暮星港启动失败，请检查网络后重试。'
+ portBoot.fail()
 })
 </script></html>

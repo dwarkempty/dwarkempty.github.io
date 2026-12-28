@@ -2,8 +2,13 @@ const seaSprite=i=>`<span aria-hidden=true class="actor beast" style="--x:${i%4*
 const originalArt=j=>`--pic:url(duo${Math.floor(heroIcon(j)/2)}.webp);--side:${heroIcon(j)%2?100:0}%;--fx:${[18,87,23,82,22,83,20,83,19,81,24,88,22,82,17,81,16,83,15,85,16,86,11,86,17,87,20,85][heroIcon(j)]}%;--fy:${[19,17,18,9,10,17,15,9,19,17,8,12,12,12,6,36,10,8,8,9,4,12,3,15,20,18,6,15][heroIcon(j)]}%`
 const sceneTitles=['星图穹顶','枫火剑庭','百草温室','霜林雪岭','拂晓城垒','月蚀幻镜','花火灯市','冰湖深处','时砂回廊','暮雪钟楼','纸翼天际','水母幽庭','深蓝沉船','绯雪古塔','万卷图室','夜幕剧场','白羽圣堂','迎风扬帆','风暴管风琴','流金花夜','弦月海鳐','地心熔炉','黑潮之眼','金隼决斗场','铃兰春庭','极光鲸歌','星环花园','蚀日火山']
 const artEdition=()=>typeof S!=='undefined'&&S.oldArt
+const urFocus={"8":[57,14],"17":[48,13],"33":[55,13],"34":[57,18],"35":[55,14]}
 function flashArt(j){
  if(artEdition())return originalArt(j)
+ if(urFocus[j]){
+  const [cx,cy]=urFocus[j]
+  return `--pic:url(ur${j}.webp);--side:50%;--fx:${(cx*2.5-50)/1.5}%;--fy:${(cy*5-50)/4}%;--zoom:250%`
+ }
  const i=heroIcon(j),[x,y]=faceFocus[i]||[i%2?75:25,16]
  return `--pic:url(folio${Math.floor(i/2)}.webp);--side:${i%2?100:0}%;--fx:${(x*5-50)/4}%;--fy:${(y*5-50)/4}%;--zoom:500%`
 }
@@ -13,7 +18,7 @@ function changeArt(){
  draw()
 }
 const newFace=j=>`<span aria-hidden=true class="face newFace" style="${flashArt(j)}"></span>`
-const poster=j=>`<span class="poster ${artEdition()?'archivePic':'scenePic'}" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}"></span>`
+const poster=j=>`<span class="poster ${artEdition()?'archivePic':'scenePic'}" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}${!artEdition()&&urFocus[j]?';background-size:100% 100%':''}"></span>`
 const showIds=[0,1,2,3,4,5,6,7,8,17]
 let imagePos=0,albumTo='名册',pictureTo='画廊',hideText=false
 function album(){

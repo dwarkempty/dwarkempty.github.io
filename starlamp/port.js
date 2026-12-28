@@ -150,7 +150,7 @@ function purchase(i){
 function harborClock(){
  let c=document.querySelector('#cover'),chest=document.querySelector('.chest')
  if(resetDaily()){
-  localStorage.setItem(key,JSON.stringify(S))
+  savePort()
   if(!c.hidden&&c.querySelector('.store,.voyage,.ascent')&&!runTower)go(c.querySelector('.store .selected')?.dataset.go|| (c.querySelector('.ascent')?'星穹塔':'巡游宝箱'))
  }
  let now=Date.now(),m=minutesAt(now)
@@ -199,7 +199,7 @@ function autoTower(){
  let earned=climb()
  if(!earned)return towerEnd('第 '+n+' 层未通过，可调整编队或点灯')
  combine(runTower.items,earned)
- localStorage.setItem(key,JSON.stringify(S))
+ savePort()
  let panel=document.querySelector('.running')
  panel.innerHTML=`<div class=cleared>✦ 第 ${n} 层突破 ✦</div><strong>${n-runTower.start} 连胜</strong>${drops(runTower.items)}`
  let wallet=document.querySelector('.streak .wallet')

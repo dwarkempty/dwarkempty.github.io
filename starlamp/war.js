@@ -251,7 +251,7 @@ function warUI(n){
  if(war){
   if(n==='战速'){
    S.pace=S.pace===4?1:S.pace*2
-   localStorage.setItem(key,JSON.stringify(S))
+   savePort()
    document.querySelector('[data-go=战速]').textContent='×'+S.pace+' 倍速';return
   }
   if(n==='战停'){

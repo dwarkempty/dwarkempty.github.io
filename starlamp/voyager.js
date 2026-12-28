@@ -123,7 +123,7 @@ function puzzleHome(){
  ${done?'<center class=boost>✦ 已点亮 · 奖励已领取</center>'+act(o.won.length===120?'全部完成 · 回到远航':'下一道谜题',o.won.length===120?'远航':'下一谜'):`<div class=row>已走 ${b.count} 步 ${back('提示灯','提示一步') }${back('再排灯','重新开始')}</div>${drops({pearl:4,gold:8000,crystal:2})}`}
  </article><div class=shortcuts>${k?back('谜题'+(k-1),'上一关'):''}${back('星兽','培养星兽') }${k<119?back('谜题'+(k+1),'下一关'):''}</div>`)
 }
-function saveOcean(){localStorage.setItem(key,JSON.stringify(S))}
+function saveOcean(){savePort()}
 function voyagerUI(n){
  const o=S.ocean
  if(n==='换画册'){changeArt();return album()}

@@ -119,7 +119,7 @@ function starUI(n){
  }
  if(n[0]==='选'){matIndex=+n.slice(1);return materials()}
  if(n==='兑砂'||n==='兑卡')return exchange(n==='兑卡')
- if(n==='限定'||n[0]==='池'){S.banner=n==='限定'?2:+n[1];localStorage.setItem(key,JSON.stringify(S));return summon()}
+ if(n==='限定'||n[0]==='池'){S.banner=n==='限定'?2:+n[1];savePort();return summon()}
  if(n==='唤星塔')return summon()
  if(n==='概率')return odds()
  if(n==='抽10'||n==='抽1')return roll(+n.slice(1))

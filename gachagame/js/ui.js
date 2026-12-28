@@ -174,7 +174,12 @@ function hideDrawModal() {
 function resetGame() {
   if (!confirm("确定初始化网页吗？\n\n这会删除本地全部存档（抽卡记录、角色、武器和材料），且无法撤销。")) return;
   window.isResettingGame = true;
-  localStorage.removeItem("gachaGame");
+  try { localStorage.removeItem("gachaGame"); }
+  catch {
+    window.isResettingGame = false;
+    alert("无法访问本地存储，未能重置。");
+    return;
+  }
   window.location.reload();
 }
 

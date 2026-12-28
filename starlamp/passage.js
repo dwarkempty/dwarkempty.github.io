@@ -142,7 +142,7 @@ function pickRelic(r){
  if(!o.offers.length||!r.find)return
  const order=r.find===1?[0,3,5,10,7,8,4,6,1,11,2,9]:[6,1,4,11,2,9,8,0,5,3,7,10]
  const i=order.find(k=>o.offers.includes(k))
- if(i!=null&&chooseFind(i)){r.picked.push(finds[i][0]);localStorage.setItem(key,JSON.stringify(S))}
+ if(i!=null&&chooseFind(i)){r.picked.push(finds[i][0]);savePort()}
 }
 function passageResult(w){
  const r=passage

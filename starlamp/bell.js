@@ -31,7 +31,7 @@ function meetBell(back){
 function bellUI(n){
  if(n==='试映'||n==='重温')return meetBell(n==='试映'?'池2':'养成')
  if(n==='铃声'){
-  S.quietBell=!S.quietBell;localStorage.setItem(key,JSON.stringify(S))
+  S.quietBell=!S.quietBell;savePort()
   document.querySelector('.sceneTop button').textContent=S.quietBell?'开启钟声':'关闭钟声'
   if(!S.quietBell)chime()
   return

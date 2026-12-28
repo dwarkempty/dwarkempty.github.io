@@ -33,20 +33,36 @@ let currentRecordTab = 0;
 let currentModalIndex = null;
 let currentModalType = "char";
 
+let playerStorageDisabled = false;
+
+function disablePlayerStorage() {
+  if (playerStorageDisabled) return;
+  playerStorageDisabled = true;
+  const warning = document.createElement("div");
+  warning.setAttribute("role", "status");
+  warning.textContent = "无法读写本地存档，本次进度不会保存。原存档未覆盖。";
+  warning.style.cssText = "background:#402a20;color:#fff;padding:8px;text-align:center";
+  document.body.prepend(warning);
+}
+
 function saveGame() {
-  localStorage.setItem("gachaGame", JSON.stringify(player));
+  if (playerStorageDisabled) return;
+  try { localStorage.setItem("gachaGame", JSON.stringify(player)); }
+  catch { disablePlayerStorage(); }
 }
 
 function loadGame() {
-  const saved = localStorage.getItem("gachaGame");
-  if (saved) {
+  let saved;
+  try { saved = localStorage.getItem("gachaGame"); }
+  catch { disablePlayerStorage(); }
+  if (saved != null) {
     try {
       const data = JSON.parse(saved);
       if (data && typeof data === "object" && !Array.isArray(data)) {
         player = { ...player, ...data };
-      }
+      } else disablePlayerStorage();
     } catch (error) {
-      localStorage.removeItem("gachaGame");
+      disablePlayerStorage();
       console.warn("存档无法读取，已使用默认状态", error);
     }
   }

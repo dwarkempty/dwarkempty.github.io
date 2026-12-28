@@ -123,7 +123,7 @@ function finishFight(){
  clearTimeout(m.timer)
  if(m.idx<m.rounds.length){m.idx=m.rounds.length-1;return advanceFight()}
  let loot=m.won&&clearTrial(m.j,m.n)
- if(loot){localStorage.setItem(key,JSON.stringify(S));chime()}
+ if(loot){savePort();chime()}
  document.querySelector('.matchBtns').innerHTML=`<h2>${m.won?'✦ 挑战胜利 ✦':'挑战未通过'}</h2>
  <center>${loot?desc(loot):m.won?'练习完成':m.rounds.at(-1).life?'回合耗尽，试试赤焰套装':'试试霜卫套装或汲取天赋'}</center>
  ${act(m.won&&m.n<30?'挑战下一关':'再战一次','镜战')}${back('研4','返回试炼')}`

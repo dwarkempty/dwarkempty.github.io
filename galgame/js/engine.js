@@ -1,4 +1,20 @@
 // engine.js - 完整游戏引擎（从原单文件版完整迁移 + 模块化适配）
+function readDiaryItem(key) {
+    try { return localStorage.getItem(key); }
+    catch { return null; }
+}
+
+function writeDiaryItem(key, value) {
+    try {
+        if (value === undefined) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+        return true;
+    } catch {
+        showToast('本地存储不可用或空间不足，未能保存更改');
+        return false;
+    }
+}
+
 let currentScreen = 'title';
 let dialogueIndex = 0;
 let dialogueHistory = [];
@@ -27,8 +43,8 @@ const SAVE_PREFIX = window.SAVE_PREFIX || 'galgame_save_slot_';
 // 游戏启动时恢复画廊解锁状态
 function restoreGalleryUnlocks() {
     if (!window.galleryItems) return;
-    const day1Done = localStorage.getItem('galgame_day1_completed') === 'true';
-    const day2Done = localStorage.getItem('galgame_day2_completed') === 'true';
+    const day1Done = readDiaryItem('galgame_day1_completed') === 'true';
+    const day2Done = readDiaryItem('galgame_day2_completed') === 'true';
     
     window.galleryItems.forEach(item => {
         if (day2Done) {
@@ -292,7 +308,7 @@ function restartFromEnd() {
 // ==================== 存档系统 ====================
 function getSlotData(slot) {
     try {
-        const raw = localStorage.getItem(SAVE_PREFIX + slot);
+        const raw = readDiaryItem(SAVE_PREFIX + slot);
         return raw ? JSON.parse(raw) : null;
     } catch(e) { return null; }
 }
@@ -341,7 +357,7 @@ function hideSaveLoad() {
 function saveToSlot(slot) {
     if (currentScreen !== 'game') { showToast('请在游戏中存档'); return; }
     const data = { index: dialogueIndex, history: dialogueHistory, timestamp: new Date().toISOString(), progress: `${dialogueIndex + 1}/${getStory(currentChapter).length}` };
-    localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(data));
+    if (!writeDiaryItem(SAVE_PREFIX + slot, JSON.stringify(data))) return;
     showToast(`已保存到槽位 ${slot}`);
     showSaveLoad();
 }
@@ -360,7 +376,7 @@ function loadFromSlot(slot) {
 
 function deleteSlot(slot) {
     if (confirm(`确定删除槽位 ${slot} 的存档吗？`)) {
-        localStorage.removeItem(SAVE_PREFIX + slot);
+        if (!writeDiaryItem(SAVE_PREFIX + slot)) return;
         showToast(`槽位 ${slot} 已删除`);
         showSaveLoad();
     }
@@ -644,7 +660,7 @@ function hideSettings() {
 
 function saveSettings() {
     const settings = { textSpeed, autoDelay, volume: bgm ? bgm.volume : 0.65 };
-    localStorage.setItem('galgame_settings_v2', JSON.stringify(settings));
+    if (!writeDiaryItem('galgame_settings_v2', JSON.stringify(settings))) return;
     showToast('设置已保存');
     hideSettings();
 }
@@ -666,7 +682,7 @@ function resetSettings() {
 // ==================== 初始化 ====================
 function initGame() {
     restoreGalleryUnlocks();
-    const savedSettings = localStorage.getItem('galgame_settings_v2');
+    const savedSettings = readDiaryItem('galgame_settings_v2');
     if (savedSettings) {
         try {
             const s = JSON.parse(savedSettings);
@@ -729,7 +745,7 @@ function showBgmAppreciation() {
     const list = document.getElementById('bgm-list');
     if (!modal || !list) return;
 
-    const isUnlocked = localStorage.getItem('galgame_day1_completed') === 'true' || getSlotData(1) !== null;
+    const isUnlocked = readDiaryItem('galgame_day1_completed') === 'true' || getSlotData(1) !== null;
     
     list.innerHTML = `
         <div class="space-y-4">
@@ -798,7 +814,7 @@ function hideBgmAppreciation() {
 }
 
 function markDay1Completed() {
-    localStorage.setItem('galgame_day1_completed', 'true');
+    writeDiaryItem('galgame_day1_completed', 'true');
     // 自动解锁立绘
     if (window.galleryItems) {
         window.galleryItems.forEach(item => {
@@ -808,7 +824,7 @@ function markDay1Completed() {
 }
 
 function markDay2Completed() {
-    localStorage.setItem('galgame_day2_completed', 'true');
+    writeDiaryItem('galgame_day2_completed', 'true');
     // 自动解锁所有剩余内容
     if (window.galleryItems) {
         window.galleryItems.forEach(item => item.unlocked = true);

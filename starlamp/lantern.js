@@ -3,7 +3,7 @@ const lanternShow=(()=>{
  const tau=Math.PI*2,cos=Math.cos,sin=Math.sin
  const tones={R:['#65cfff','#bfefff'],SR:['#b38bff','#f0bfff'],SSR:['#ffc250','#fff6b5'],UR:['#ff5269','#ffb370'],EX:['#8bfaff','#ffacef','#ffe29a','#ae91ff']}
  const tower=new Image()
- tower.src='tower.webp'
+
  let active
  function stop(){
   if(!active)return
@@ -57,6 +57,7 @@ const lanternShow=(()=>{
  }
  function show(items,preview,replay,index,resume=false){
   stop()
+  if(!tower.src)tower.src='tower.webp'
   const lead=items[index],next=index+1<items.length
   const j=lead.j,material=!!lead.qty,colors=tones[band(j)],many=items.length>1
   const prism=band(j)==='EX'

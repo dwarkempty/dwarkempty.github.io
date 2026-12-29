@@ -2,14 +2,14 @@
 let bellBack='池2',bellPart=0
 const bellText=[
  ['暮星港 · 防波堤','天色暗下来，白石堤上的灯一盏接一盏亮了。'],
- ['夏音璃——守灯人','「找到你了。」夏音璃举高提灯，朝这边挥了挥手。'],
- ['夏音璃——守灯人','「我把最后一盏灯留在了这里。你看，果然等到你了。」']
+ ['夏音璃——守夜人','「找到你了。」夏音璃把食指轻轻抵在唇边。红缎带在风里一扬，铜钟响了。'],
+ ['夏音璃——守夜人','「你听，第三声。最后一艘船回港了，我也等到你了。」']
 ]
 function chime(){if(!S.quietBell)harborSound.cue('bell')}
 const bellStrip=()=>`<div class=bellstrip><span>专属灯券 <b>× ${S.bells}</b></span><button data-go=试映>登场预览 ▷</button></div>`
 function bellTrait(own){
  let buff=5+tier(S.heroes[XIA].stars)*2
- return `<div class=belltrait><strong>✧ 灯火共鸣</strong>　上阵时全队战力 +${buff}%<small>每跨一阶再加 2 个百分点。守灯人是夏音璃的 SP 形态。与 UR 领航员同时编入队伍时额外 +3%。</small><div class=bellopts>${back('重温','▷ 登场演出')}${own?back('陪伴',S.navXia?'换回原领航员':'让守灯人引路'):''}</div></div>`
+ return `<div class=belltrait><strong>✧ 灯火共鸣</strong>　上阵时全队战力 +${buff}%<small>每跨一阶再加 2 个百分点。守夜人是夏音璃的 SP 形态。与 UR 领航员同时编入队伍时额外 +3%。</small><div class=bellopts>${back('重温','▷ 登场演出')}${own?back('陪伴',S.navXia?'换回原领航员':'让守夜人引路'):''}</div></div>`
 }
 function bellScene(){
  let c=document.querySelector('#cover')
@@ -43,10 +43,10 @@ function bellUI(n){
   bellPart++;return bellScene()
  }
  if(n==='陪伴'&&S.heroes[XIA].own){
-  S.navXia=!S.navXia;draw();msg(S.navXia?'守灯人来到了主城':'领航员已回到主城');return
+  S.navXia=!S.navXia;draw();msg(S.navXia?'守夜人来到了主城':'领航员已回到主城');return
  }
  if(n==='引路'&&S.navXia){
-  return show('夏音璃——守灯人','<div class=guide><img src="bell-guide.webp" alt="夏音璃"></div><p>'+(S.team.includes(XIA)?S.team.includes(0)?'看，地图上这两点灯火，刚好把回家的路连起来了。':'起雾的时候，记得看岸边。我会举着灯等你回来。':'今天也带我一起出海吧？我连灯油都补满了。')+'</p>'+act('查看守灯人','档17')+act('调整编队','编队'))
+  return show('夏音璃——守夜人','<div class=guide><img src="bell-guide.webp?v=av6" alt="夏音璃"></div><p>'+(S.team.includes(XIA)?S.team.includes(0)?'看，地图上这两点灯火，刚好把回家的路连起来了。':'起雾的时候，跟着钟声走。我会在岸边等你。':'今天也带我一起出海吧？钟上的缎带我系好啦。')+'</p>'+act('查看守夜人','档17')+act('调整编队','编队'))
  }
  return false
 }

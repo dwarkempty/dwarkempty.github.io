@@ -129,11 +129,11 @@ function power(team=S.team){
 function initStars(){
  names.push('伊莉丝','米洛','桃酥','阿铁','小汐','芙铃','夜鸦','海伦','森叶')
  jobs.push('时弦射手','行商','烘焙师','侍从','水手','魔法师','斥候','祭司','德鲁伊')
- tales.push('若能把时间拨回初遇那天，我还是会为你拉开这张弓。')
- names[XIA]='夏音璃——守灯人';jobs[XIA]='守灯人';tales[XIA]='我把最后一盏灯留在了这里。你看，果然等到你了。'
+ tales.push('看见弓上这点蓝光了吗？我把我们初遇那天的黄昏留在里面了。')
+ names[XIA]='夏音璃——守夜人';jobs[XIA]='守夜人';tales[XIA]='嘘，听。铜钟响过三声，最后一艘船就该回家了。'
  upgradeSave(S)
 }
-const shortHero=j=>j===0?'领航员':j===XIA?'守灯人':names[j]
+const shortHero=j=>j===0?'领航员':j===XIA?'守夜人':names[j]
 let current=0,sourceView='旅伴',lastLoot=[],filter=0
 const tagQ=j=>`<b class="badge ${band(j)}">${quality[j]}</b>`
 function stars(s){
@@ -206,7 +206,7 @@ function buttons(){
 function summon(){
  let b=S.banner
  render('唤星塔',`<div class=tabs>${['常驻','时弦限定','灯火限定'].map((n,i)=>`<button class="${i===b?'selected':''}" data-go=池${i}>${n}</button>`).join('')}</div>
- <button class="banner ${b===2?'bellspecial':b?'special':'regular'}" data-go=预${featured[b]}>${b?'':'<img src="guide.webp" alt="">'}<span class=bcopy>${tagQ(featured[b])}<strong>${b===2?'夏音璃——守灯人':b?'时弦 · 伊莉丝':'夏音璃——领航员'}</strong><span>${b?'限定登场':'常驻旅伴'}　查看档案 ›</span></span></button>
+ <button class="banner ${b===2?'bellspecial':b?'special':'regular'}" data-go=预${featured[b]}>${b?'':'<img src="guide.webp" alt="">'}<span class=bcopy>${tagQ(featured[b])}<strong>${b===2?'夏音璃——守夜人':b?'时弦 · 伊莉丝':'夏音璃——领航员'}</strong><span>${b?'限定登场':'常驻旅伴'}　查看档案 ›</span></span></button>
  <button class=previewLamp data-go=映灯>✧　逐灯 · 演出预览　/　不消耗资源</button>
  ${b===2?bellStrip():""}<div class=row><span>再抽 <b>${30-S.pity[b]}</b> 次内必得 ${b?names[featured[b]]:'UR'}</span>${back('概率','概率详情')}</div>
  <div class=meter><div style="width:${100*S.pity[b]/30}%"></div></div>
@@ -221,7 +221,7 @@ function odds(){
 }
 function results(instant=false){
  let loot=lastLoot,one=loot.length===1,hi=loot.find(r=>quality[r.j]==="UR+")||loot.find(r=>quality[r.j]==='UR')
- render('唤星结果',`<div class="loot ${one?'single':''}">${loot.map(({j,fresh,qty},i)=>card(j,'看'+j,qty?'星砂 ×'+qty:fresh?'新旅伴':'本体 +1',i*95)).join('')}</div><center class=note>${hi?quality[hi.j]+' · '+names[hi.j]+' 降临！':'点击卡片查看详情'}</center><p>星砂 +${loot.reduce((a,b)=>a+b.qty,0)}　星尘 +${loot.reduce((a,b)=>a+b.qty,0)}　同名本体 +${loot.filter(r=>!r.qty&&!r.fresh).length}</p>${loot.some(r=>r.j===XIA)?back("看17","查看守灯人"):""}<button class=previewLamp data-go=重映星灯>✧　回放本次演出</button>${buttons()}${back('唤星塔','返回唤星塔')}`,'唤星塔',instant?'pool result instantLoot':'pool result')
+ render('唤星结果',`<div class="loot ${one?'single':''}">${loot.map(({j,fresh,qty},i)=>card(j,'看'+j,qty?'星砂 ×'+qty:fresh?'新旅伴':'本体 +1',i*95)).join('')}</div><center class=note>${hi?quality[hi.j]+' · '+names[hi.j]+' 降临！':'点击卡片查看详情'}</center><p>星砂 +${loot.reduce((a,b)=>a+b.qty,0)}　星尘 +${loot.reduce((a,b)=>a+b.qty,0)}　同名本体 +${loot.filter(r=>!r.qty&&!r.fresh).length}</p>${loot.some(r=>r.j===XIA)?back("看17","查看守夜人"):""}<button class=previewLamp data-go=重映星灯>✧　回放本次演出</button>${buttons()}${back('唤星塔','返回唤星塔')}`,'唤星塔',instant?'pool result instantLoot':'pool result')
 }
 function roll(n){
  let loot=multi(n)
@@ -261,14 +261,14 @@ function starUI(n){
 let bellBack='池2',bellPart=0
 const bellText=[
  ['暮星港 · 防波堤','天色暗下来，白石堤上的灯一盏接一盏亮了。'],
- ['夏音璃——守灯人','「找到你了。」夏音璃举高提灯，朝这边挥了挥手。'],
- ['夏音璃——守灯人','「我把最后一盏灯留在了这里。你看，果然等到你了。」']
+ ['夏音璃——守夜人','「找到你了。」夏音璃把食指轻轻抵在唇边。红缎带在风里一扬，铜钟响了。'],
+ ['夏音璃——守夜人','「你听，第三声。最后一艘船回港了，我也等到你了。」']
 ]
 function chime(){if(!S.quietBell)harborSound.cue('bell')}
 const bellStrip=()=>`<div class=bellstrip><span>专属灯券 <b>× ${S.bells}</b></span><button data-go=试映>登场预览 ▷</button></div>`
 function bellTrait(own){
  let buff=5+tier(S.heroes[XIA].stars)*2
- return `<div class=belltrait><strong>✧ 灯火共鸣</strong>　上阵时全队战力 +${buff}%<small>每跨一阶再加 2 个百分点。守灯人是夏音璃的 SP 形态。与 UR 领航员同时编入队伍时额外 +3%。</small><div class=bellopts>${back('重温','▷ 登场演出')}${own?back('陪伴',S.navXia?'换回原领航员':'让守灯人引路'):''}</div></div>`
+ return `<div class=belltrait><strong>✧ 灯火共鸣</strong>　上阵时全队战力 +${buff}%<small>每跨一阶再加 2 个百分点。守夜人是夏音璃的 SP 形态。与 UR 领航员同时编入队伍时额外 +3%。</small><div class=bellopts>${back('重温','▷ 登场演出')}${own?back('陪伴',S.navXia?'换回原领航员':'让守夜人引路'):''}</div></div>`
 }
 function bellScene(){
  let c=document.querySelector('#cover')
@@ -302,10 +302,10 @@ function bellUI(n){
   bellPart++;return bellScene()
  }
  if(n==='陪伴'&&S.heroes[XIA].own){
-  S.navXia=!S.navXia;draw();msg(S.navXia?'守灯人来到了主城':'领航员已回到主城');return
+  S.navXia=!S.navXia;draw();msg(S.navXia?'守夜人来到了主城':'领航员已回到主城');return
  }
  if(n==='引路'&&S.navXia){
-  return show('夏音璃——守灯人','<div class=guide><img src="bell-guide.webp" alt="夏音璃"></div><p>'+(S.team.includes(XIA)?S.team.includes(0)?'看，地图上这两点灯火，刚好把回家的路连起来了。':'起雾的时候，记得看岸边。我会举着灯等你回来。':'今天也带我一起出海吧？我连灯油都补满了。')+'</p>'+act('查看守灯人','档17')+act('调整编队','编队'))
+  return show('夏音璃——守夜人','<div class=guide><img src="bell-guide.webp?v=av6" alt="夏音璃"></div><p>'+(S.team.includes(XIA)?S.team.includes(0)?'看，地图上这两点灯火，刚好把回家的路连起来了。':'起雾的时候，跟着钟声走。我会在岸边等你。':'今天也带我一起出海吧？钟上的缎带我系好啦。')+'</p>'+act('查看守夜人','档17')+act('调整编队','编队'))
  }
  return false
 }
@@ -1061,7 +1061,7 @@ const atlas=[
  ],
  [
   "路上的旅伴",
-  "夏音璃是和你一起出发的妹妹。「领航员」与「守灯人」记录她在不同阶段的模样。编队可以同时选用这两种形态。"
+  "夏音璃是和你一起出发的妹妹。「领航员」与「守夜人」记录她在不同阶段的模样。编队可以同时选用这两种形态。"
  ]
 ]
 const mates=[
@@ -1073,8 +1073,8 @@ const mates=[
  "幻术师。她说月光也有重量，只是没人借她秤。",
  "巡灯弓手。她记得每一盏熄灭的灯，也记得最后一次替它添油的人。",
  "书库骑士。最后一个离开甲板的人，总是他。",
- "时弦射手。她会把一段黄昏的光留在箭羽上，等天黑了照亮靶心。",
- "夏音璃的另一种形态。航海日记随身带着，灯火落在哪里，她就把哪里画进图里。"
+ "金发精灵伊莉丝把一小段黄昏藏在弓臂的蓝宝石里。她回眸时，弓上的白羽会先抖一下。",
+ "银发红眸的守夜人。她把金色雪花绣在红裙上，每绣完一朵，就有一艘船循着铜钟声回港。"
 ]
 const chapterOf=n=>Math.min(2,Math.floor((n-1)/6))
 const stageCode=n=>(chapterOf(n)+1)+' - '+((n-1)%6+1)
@@ -1365,7 +1365,9 @@ function settleWar(mode,n,won,roster=[]){
 ;
 /* war.js */
 let war=null,patrolBattle=null,previousWar=null,formationTo='出征'
-const sprite=i=>i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
+// Battle image IDs use a different index from the permanent character IDs.
+const v6Sprite={8:0,9:1,53:2,54:3,55:4}
+const sprite=i=>v6Sprite[i]!=null?`<span class="actor ${i>=38?'guest':'skin'+i} v6Unit" aria-hidden=true style="--x:${v6Sprite[i]*25}%;--y:50%"></span>`:i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
 function tactics(j){
  const h=S.heroes[j],i=heroIcon(j),k=kits[i],v=heroSheet(j),sk=signature(j)
  const lines=[
@@ -2165,12 +2167,13 @@ const seaSprite=i=>`<span aria-hidden=true class="actor beast" style="--x:${i%4*
 const originalArt=j=>`--pic:url(duo${Math.floor(heroIcon(j)/2)}.webp);--side:${heroIcon(j)%2?100:0}%;--fx:${[18,87,23,82,22,83,20,83,19,81,24,88,22,82,17,81,16,83,15,85,16,86,11,86,17,87,20,85][heroIcon(j)]}%;--fy:${[19,17,18,9,10,17,15,9,19,17,8,12,12,12,6,36,10,8,8,9,4,12,3,15,20,18,6,15][heroIcon(j)]}%`
 const sceneTitles=['星图穹顶','枫火剑庭','百草温室','霜林雪岭','拂晓城垒','月蚀幻镜','花火灯市','冰湖深处','时砂回廊','暮雪钟楼','纸翼天际','水母幽庭','深蓝沉船','绯雪古塔','万卷图室','夜幕剧场','白羽圣堂','迎风扬帆','风暴管风琴','流金花夜','弦月海鳐','地心熔炉','黑潮之眼','金隼决斗场','铃兰春庭','极光鲸歌','星环花园','蚀日火山']
 const artEdition=()=>typeof S!=='undefined'&&S.oldArt
-const urFocus={"8":[57,14],"17":[48,13],"33":[55,13],"34":[57,18],"35":[55,14]}
+// Face center as a percentage of the full image, followed by the crop zoom.
+const urFocus={8:[41.5,16,3.45],17:[43,14.7,3.1],33:[49.5,16.9,2.94],34:[41.6,19.5,2.65],35:[48,19.3,2.53]}
 function flashArt(j){
  if(artEdition())return originalArt(j)
  if(urFocus[j]){
-  const [cx,cy]=urFocus[j]
-  return `--pic:url(ur${j}.webp);--side:50%;--fx:${(cx*2.5-50)/1.5}%;--fy:${(cy*5-50)/4}%;--zoom:250%`
+  const [cx,cy,zoom]=urFocus[j],vertical=zoom*16/11
+  return `--pic:url(ur${j}.webp?v=av6);--side:50%;--fx:${(cx*zoom-50)/(zoom-1)}%;--fy:${(cy*vertical-50)/(vertical-1)}%;--zoom:${zoom*100}%`
  }
  const i=heroIcon(j),[x,y]=faceFocus[i]||[i%2?75:25,16]
  return `--pic:url(folio${Math.floor(i/2)}.webp);--side:${i%2?100:0}%;--fx:${(x*5-50)/4}%;--fy:${(y*5-50)/4}%;--zoom:500%`
@@ -2181,7 +2184,7 @@ function changeArt(){
  draw()
 }
 const newFace=j=>`<span aria-hidden=true class="face newFace" style="${flashArt(j)}"></span>`
-const poster=j=>`<span class="poster ${artEdition()?'archivePic':'scenePic'}" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}${!artEdition()&&urFocus[j]?';background-size:100% 100%':''}"></span>`
+const poster=j=>`<span class="poster ${artEdition()?'archivePic':urFocus[j]?'scenePic v6Art':'scenePic'}" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}"></span>`
 const showIds=[0,1,2,3,4,5,6,7,8,17]
 let imagePos=0,albumTo='名册',pictureTo='画廊',hideText=false
 function album(){
@@ -2667,6 +2670,7 @@ function repaintForge(gems,save=true){
 ;
 /* festival.js */
 // 星潮来信。旧卡及素材 ID 永久保留。每条依次为身份、战斗参数、技能、觉醒、专属星器、绝技和来信。
+const guestNotes={"33":"维尔汐把耳朵贴近海蓝盾面，能听见很远的鲸歌。她的珊瑚冠上，蓝宝石正随潮汐一明一暗。","34":"希罗的粉色发辫里藏着星尘。她眨眼比出一个小小的剪刀手，金翼杖里的星河便跟着转了一圈。","35":"阿特亚把赤色披带系在黑袍外。掌心的黑日只剩一圈火光，照亮了他银发下的眼睛。"}
 const newcomers=[
 ['绯鸢','飞邮使',1,0,1770,131,'crit',9,'飞火急件','后列单体 145%，点燃两次','疾递','speed',20,'火漆戳','越桅追风',[110,2,0,0,0,0],'信封上有一道焦痕？那是我赶在夕阳落海前，借了它一点火。'],
 ['汀萤','潮间医师',3,2,1710,114,'resist',16,'浮灯疗愈','最虚弱两人回复 150% 攻击，解除灼烧','微光','guard',8,'玻璃浮盏','海月回流',[135,1,22,0,0,0],'每只水母都听得见心跳。把手伸进水里，让它替你数。'],
@@ -2683,15 +2687,15 @@ const newcomers=[
 ['玄锚','黑潮提督',3,1,2310,104,'anti',18,'镇海令','全体 75%，前列友军获得施法者生命 14% 的盾','军纪','guard',10,'定海铁环','潮落重锚',[180,1,0,16,0,95],'撤退的号角由我亲自吹。最后一艘船离港之前，我不走。'],
 ['莱因','金隼剑士',0,0,2360,129,'critDmg',30,'猎隼决斗','三段 74%，每段追踪最虚弱敌人','决胜','crit',14,'黄金羽穗','逐光剑阵',[91,3,0,0,0,0],'我把挑战书折成一只纸隼，它竟真的飞去了海的另一头。'],
 ['铃芽','花铃乐师',2,2,2250,120,'speed',16,'百花轮唱','最虚弱三人回复 150% 攻击并解除灼烧，全队下轮速度 +20','重奏','resist',20,'银铃花枝','春潮新曲',[190,1,15,10,0,0],'这些铃兰每年只开一夜。听，第二声是去年的回响。'],
-['维尔汐','鲸庭女王',3,1,2870,100,'guard',10,'鲸庭敕令','前列各 108% 加防御 75%，全队获施法者生命 13% 的盾','深蓝王冠','resist',25,'鲸骨王印','深渊加冕',[178,1,0,18,0,130],'王座在海沟里。可我更喜欢在甲板边，听人给鲸群起名字。'],
-['希罗·玛利亚','星环织梦师',0,2,2810,132,'control',18,'虹环休止符','敌方全体 68%，38% 基础概率冰封一次行动。全队下轮速度 +20，最虚弱两人回复 90% 攻击','安可星愿','speed',20,'第七色星仪','星河摇篮曲',[92,2,12,12,0,0],'看见那颗粉色的星了吗？我让它停了一拍，等你的愿望追上来。'],
-['阿特亚','烬日行者',1,0,2890,119,'pierce',15,'坠日焚海','全体 84% 并点燃两次，追加 124% 穿盾打击，追踪最虚弱敌人','日蚀','critDmg',35,'新日残核','天火断界',[98,3,0,0,10,0],'那天我把太阳带回港口。有人递给我一杯凉水，问我烫不烫。']
+['维尔汐','鲸庭女王',3,1,2870,100,'guard',10,'鲸庭敕令','前列各 108% 加防御 75%，全队获施法者生命 13% 的盾','深蓝王冠','resist',25,'鲸骨王印','深渊加冕',[178,1,0,18,0,130],'把耳朵贴在盾上。听见了吗？那头小鲸又在学着叫我的名字。'],
+['希罗·玛利亚','星环织梦师',0,2,2810,132,'control',18,'虹环休止符','敌方全体 68%，38% 基础概率冰封一次行动。全队下轮速度 +20，最虚弱两人回复 90% 攻击','安可星愿','speed',20,'第七色星仪','星河摇篮曲',[92,2,12,12,0,0],'一、二，眨眼！看，杖里的星星也跟着你眨了一下。'],
+['阿特亚','烬日行者',1,0,2890,119,'pierce',15,'坠日焚海','全体 84% 并点燃两次，追加 124% 穿盾打击，追踪最虚弱敌人','日蚀','critDmg',35,'新日残核','天火断界',[98,3,0,0,10,0],'别怕，掌心这一圈火足够照路。走吧，我送你回港。']
 ]
 const awaken=[]
 function initFestival(s){
  newcomers.forEach(([name,job,e,g,base,speed,key,v,skill,desc,awake,buff,val,relic,ult,coef,tale],i)=>{
   const j=i+18,k=heroIcon(j)
-  names[j]=name;jobs[j]=job;tales[j]=tale;mates[k]=tale;showIds[k]=j
+  names[j]=name;jobs[j]=job;tales[j]=tale;mates[k]=guestNotes[j]??tale;showIds[k]=j
   quality[j]=i<10?'SSR':i<15?'UR':'UR+';growthType[j]=g;element[j]=e
   passive[j]=job+'之证';sigNames[k]=ult
   kits[k]=[skill,j===34?'控制 / 辅助':j===35?'爆发输出':job,desc,awake,attrs[buff]+' +'+val+(buff==='speed'?'':'%'),key,v]
@@ -2780,7 +2784,7 @@ function fleetAction(n){
  case '明':
   show('试排 · 战力明细',`<p>个人战力 + 淬炼，再计灯火共鸣和灯塔。阵型加成只影响实战。</p>
   ${crew(0,t,d.form).map(u=>`<p>${u.front?'前':'后'} · ${u.name}　✦ ${stats(u.j).power}<br>攻击 ${u.atk}　防御 ${u.def}　生命 ${u.hp}　速度 ${u.speed}</p>`).join('')}
-  <p>淬炼 +${S.atk}　灯塔 +${lightPower(S.beacon.lights,t)}<br>守灯人上阵触发灯火，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
+  <p>淬炼 +${S.atk}　灯塔 +${lightPower(S.beacon.lights,t)}<br>守夜人上阵触发灯火，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
   document.querySelector('.box button').dataset.go='列回';return true
  case '案':{
   if(i===d.active)return true
@@ -2927,7 +2931,7 @@ const lanternShow=(()=>{
    if(skip===document.activeElement)reveal.querySelector('button:last-child').focus({preventScroll:true})
   }
   if(!ctx||reduced||resume){finish();canvas.hidden=true;return}
-  const focus=material?[50,40]:artEdition()?[50,21]:[(faceFocus[heroIcon(j)][0]%50)*2,faceFocus[heroIcon(j)][1]]
+  const focus=material?[50,40]:artEdition()?[50,21]:urFocus[j]?urFocus[j].slice(0,2):[(faceFocus[heroIcon(j)][0]%50)*2,faceFocus[heroIcon(j)][1]]
   const paint=director(ctx,colors,many&&!index,focus,prism)
   // On later cards use only the short star aperture, with no flash of the uncovered portrait.
   const offset=index?(prism?1.49:2.86):0

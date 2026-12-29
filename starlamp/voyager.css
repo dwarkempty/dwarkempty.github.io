@@ -146,3 +146,17 @@ footer{bottom:11.8%}
 .keeper{display:flex;flex-direction:column;background:white}
 .keeper img{min-height:0;flex:1;width:100%;object-fit:contain}
 .keeper>div{background:#13223a;padding:5cqw;font-size:3.6cqw}
+
+/* Only the five portrait sheets below use 11:16. Keep the original album intact. */
+span.actor.v6Unit{background-image:url(ur-party-v6.webp);background-size:500% 100%;background-position:var(--x) 50%;background-repeat:no-repeat}
+.poster.scenePic.v6Art{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#121a2d;aspect-ratio:11/16}
+.folio button:has(.v6Art){background:#13223a;display:flex;flex-direction:column}
+.folio button .v6Art{flex:1 0 auto}
+.folio button .v6Art+span{width:100%}
+.folioView .artFull:has(.v6Art){background:#101931;isolation:isolate}
+.folioView .artFull:has(.v6Art):before{content:"";position:absolute;inset:-9%;background:var(--pic) center/cover;filter:blur(20px) brightness(.48);z-index:-1}
+.folioView .artFull .poster.v6Art{width:min(100cqw,68.75cqh);aspect-ratio:11/16}
+.lightImage .poster.v6Art{width:min(100cqw,68.75dvh);height:auto;aspect-ratio:11/16}
+.bellScene .poster.v6Art,.reveal .poster.v6Art{height:100%;width:100%;background-position:center top;background-color:#111a30}
+.banner.special{background-image:url(ur8.webp?v=av6);background-size:cover;background-position:50% 6%}
+.banner.bellspecial{background-image:url(ur17.webp?v=av6);background-size:cover;background-position:50% 6%}

@@ -1,5 +1,7 @@
 let war=null,patrolBattle=null,previousWar=null,formationTo='出征'
-const sprite=i=>i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
+// Battle image IDs use a different index from the permanent character IDs.
+const v6Sprite={8:0,9:1,53:2,54:3,55:4}
+const sprite=i=>v6Sprite[i]!=null?`<span class="actor ${i>=38?'guest':'skin'+i} v6Unit" aria-hidden=true style="--x:${v6Sprite[i]*25}%;--y:50%"></span>`:i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
 function tactics(j){
  const h=S.heroes[j],i=heroIcon(j),k=kits[i],v=heroSheet(j),sk=signature(j)
  const lines=[

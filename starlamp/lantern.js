@@ -98,7 +98,7 @@ const lanternShow=(()=>{
    if(skip===document.activeElement)reveal.querySelector('button:last-child').focus({preventScroll:true})
   }
   if(!ctx||reduced||resume){finish();canvas.hidden=true;return}
-  const focus=material?[50,40]:artEdition()?[50,21]:[(faceFocus[heroIcon(j)][0]%50)*2,faceFocus[heroIcon(j)][1]]
+  const focus=material?[50,40]:artEdition()?[50,21]:urFocus[j]?urFocus[j].slice(0,2):[(faceFocus[heroIcon(j)][0]%50)*2,faceFocus[heroIcon(j)][1]]
   const paint=director(ctx,colors,many&&!index,focus,prism)
   // On later cards use only the short star aperture, with no flash of the uncovered portrait.
   const offset=index?(prism?1.49:2.86):0

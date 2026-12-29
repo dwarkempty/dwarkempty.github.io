@@ -43,7 +43,7 @@ function fleetAction(n){
  case '明':
   show('试排 · 战力明细',`<p>个人战力 + 淬炼，再计灯火共鸣和灯塔。阵型加成只影响实战。</p>
   ${crew(0,t,d.form).map(u=>`<p>${u.front?'前':'后'} · ${u.name}　✦ ${stats(u.j).power}<br>攻击 ${u.atk}　防御 ${u.def}　生命 ${u.hp}　速度 ${u.speed}</p>`).join('')}
-  <p>淬炼 +${S.atk}　灯塔 +${lightPower(S.beacon.lights,t)}<br>守灯人上阵触发灯火，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
+  <p>淬炼 +${S.atk}　灯塔 +${lightPower(S.beacon.lights,t)}<br>守夜人上阵触发灯火，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
   document.querySelector('.box button').dataset.go='列回';return true
  case '案':{
   if(i===d.active)return true

@@ -1,11 +1,11 @@
 function initStars(){
  names.push('伊莉丝','米洛','桃酥','阿铁','小汐','芙铃','夜鸦','海伦','森叶')
  jobs.push('时弦射手','行商','烘焙师','侍从','水手','魔法师','斥候','祭司','德鲁伊')
- tales.push('若能把时间拨回初遇那天，我还是会为你拉开这张弓。')
- names[XIA]='夏音璃——守灯人';jobs[XIA]='守灯人';tales[XIA]='我把最后一盏灯留在了这里。你看，果然等到你了。'
+ tales.push('看见弓上这点蓝光了吗？我把我们初遇那天的黄昏留在里面了。')
+ names[XIA]='夏音璃——守夜人';jobs[XIA]='守夜人';tales[XIA]='嘘，听。铜钟响过三声，最后一艘船就该回家了。'
  upgradeSave(S)
 }
-const shortHero=j=>j===0?'领航员':j===XIA?'守灯人':names[j]
+const shortHero=j=>j===0?'领航员':j===XIA?'守夜人':names[j]
 let current=0,sourceView='旅伴',lastLoot=[],filter=0
 const tagQ=j=>`<b class="badge ${band(j)}">${quality[j]}</b>`
 function stars(s){
@@ -78,7 +78,7 @@ function buttons(){
 function summon(){
  let b=S.banner
  render('唤星塔',`<div class=tabs>${['常驻','时弦限定','灯火限定'].map((n,i)=>`<button class="${i===b?'selected':''}" data-go=池${i}>${n}</button>`).join('')}</div>
- <button class="banner ${b===2?'bellspecial':b?'special':'regular'}" data-go=预${featured[b]}>${b?'':'<img src="guide.webp" alt="">'}<span class=bcopy>${tagQ(featured[b])}<strong>${b===2?'夏音璃——守灯人':b?'时弦 · 伊莉丝':'夏音璃——领航员'}</strong><span>${b?'限定登场':'常驻旅伴'}　查看档案 ›</span></span></button>
+ <button class="banner ${b===2?'bellspecial':b?'special':'regular'}" data-go=预${featured[b]}>${b?'':'<img src="guide.webp" alt="">'}<span class=bcopy>${tagQ(featured[b])}<strong>${b===2?'夏音璃——守夜人':b?'时弦 · 伊莉丝':'夏音璃——领航员'}</strong><span>${b?'限定登场':'常驻旅伴'}　查看档案 ›</span></span></button>
  <button class=previewLamp data-go=映灯>✧　逐灯 · 演出预览　/　不消耗资源</button>
  ${b===2?bellStrip():""}<div class=row><span>再抽 <b>${30-S.pity[b]}</b> 次内必得 ${b?names[featured[b]]:'UR'}</span>${back('概率','概率详情')}</div>
  <div class=meter><div style="width:${100*S.pity[b]/30}%"></div></div>
@@ -93,7 +93,7 @@ function odds(){
 }
 function results(instant=false){
  let loot=lastLoot,one=loot.length===1,hi=loot.find(r=>quality[r.j]==="UR+")||loot.find(r=>quality[r.j]==='UR')
- render('唤星结果',`<div class="loot ${one?'single':''}">${loot.map(({j,fresh,qty},i)=>card(j,'看'+j,qty?'星砂 ×'+qty:fresh?'新旅伴':'本体 +1',i*95)).join('')}</div><center class=note>${hi?quality[hi.j]+' · '+names[hi.j]+' 降临！':'点击卡片查看详情'}</center><p>星砂 +${loot.reduce((a,b)=>a+b.qty,0)}　星尘 +${loot.reduce((a,b)=>a+b.qty,0)}　同名本体 +${loot.filter(r=>!r.qty&&!r.fresh).length}</p>${loot.some(r=>r.j===XIA)?back("看17","查看守灯人"):""}<button class=previewLamp data-go=重映星灯>✧　回放本次演出</button>${buttons()}${back('唤星塔','返回唤星塔')}`,'唤星塔',instant?'pool result instantLoot':'pool result')
+ render('唤星结果',`<div class="loot ${one?'single':''}">${loot.map(({j,fresh,qty},i)=>card(j,'看'+j,qty?'星砂 ×'+qty:fresh?'新旅伴':'本体 +1',i*95)).join('')}</div><center class=note>${hi?quality[hi.j]+' · '+names[hi.j]+' 降临！':'点击卡片查看详情'}</center><p>星砂 +${loot.reduce((a,b)=>a+b.qty,0)}　星尘 +${loot.reduce((a,b)=>a+b.qty,0)}　同名本体 +${loot.filter(r=>!r.qty&&!r.fresh).length}</p>${loot.some(r=>r.j===XIA)?back("看17","查看守夜人"):""}<button class=previewLamp data-go=重映星灯>✧　回放本次演出</button>${buttons()}${back('唤星塔','返回唤星塔')}`,'唤星塔',instant?'pool result instantLoot':'pool result')
 }
 function roll(n){
  let loot=multi(n)

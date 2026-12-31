@@ -51,7 +51,7 @@
    <div class="status"><span id="phase" role="status">正在载入暮星港</span><span class="percentage">0%</span></div>
    <div class="rail" role="progressbar" aria-label="进入暮星港" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span></span></div>
    <div class="retry" hidden><button type="button" onclick="location.reload()">重新加载</button><a href="../">返回首页</a></div>
-   <div class="version">v0.18fix</div>
+   <div class="version">1.0-Alpha</div>
   </div>
  </div>
 </div>
@@ -78,7 +78,11 @@ const portBoot=(()=>{
    clearTimeout(slow)
    document.getElementById('game').inert=false
    panel.classList.toggle('still',still);panel.classList.add('out')
-   setTimeout(()=>panel.remove(),still?0:230)
+   setTimeout(()=>{
+    panel.remove()
+    const notice=document.getElementById('alphaNotice')
+    if(notice?.showModal) notice.showModal()
+   },still?0:230)
   }
  }
  function mark(value){
@@ -112,6 +116,19 @@ const portBoot=(()=>{
 })()
 </script>
 <!-- /port-boot -->
+<style>
+#alphaNotice{margin:auto;width:min(88vw,380px);max-height:86dvh;overflow:auto;padding:24px;background:#101c38;color:#fff4db;border:1px solid #d9be85;border-radius:14px;font:16px/1.8 system-ui;text-align:left;box-shadow:0 12px 48px #0008}
+#alphaNotice::backdrop{background:#060d21b8}
+#alphaNotice h2{font:700 21px/1.5 serif;color:#ffe3a8;margin:0 0 14px}
+#alphaNotice p{margin:0 0 14px}
+#alphaNotice button{display:block;width:100%;padding:10px;background:#ffe3a8;color:#101c38;border:0;border-radius:8px;font:600 16px/1.5 system-ui;cursor:pointer}
+</style>
+<dialog id="alphaNotice" aria-labelledby="alphaTitle" lang="zh-CN">
+ <h2 id="alphaTitle">1.0-Alpha 版本更新公告</h2>
+ <p>本次版本更新定为 1.0-Alpha。</p>
+ <p>所有角色的技能组及星痕将由制作人亲自重置。相关开发工作暂停，等待制作人提供正式设计文档后再跟进。</p>
+ <form method="dialog"><button type="submit">进入暮星港</button></form>
+</dialog>
 <main id=game inert></main>
 <div hidden id=saveWarning role=status></div>
 <script>
@@ -220,7 +237,7 @@ if(fleetAction(n))return;
 if(!war&&(nightUI(n)||coastUI(n)||marketUI(n)||armoryUI(n)))return;
 if(warUI(n)!==false)return; if(portUI(n)!==false)return; if(beaconUI(n)!==false)return; if(atelierUI(n)!==false)return; if(forgeUI(n)!==false)return; if(voyagerUI(n)!==false)return; if(bellUI(n)!==false)return; if(starUI(n)!==false)return; if(extra(n)!==false)return;
 if(['关','主城'].includes(n)){document.querySelector('#cover').hidden=true;return}
-if(n=='旅人档案')return show(n,'<div class=portrait>'+face(0)+'</div>'+'<center>夏音璃——领航员</center><p>星灯纪行　v0.18fix 给鱼画上长头发　VIP '+vip()+'<br>队伍战力　'+power()+'<br>' +(canSave?'进度自动保存在本浏览器。':'本次进度不会保存。')+'</p>'+act('旅伴画廊','画廊')+act('查看编队','编队'))
+if(n=='旅人档案')return show(n,'<div class=portrait>'+face(0)+'</div>'+'<center>夏音璃——领航员</center><p>星灯纪行　1.0-Alpha 给鱼画上长头发　VIP '+vip()+'<br>队伍战力　'+power()+'<br>' +(canSave?'进度自动保存在本浏览器。':'本次进度不会保存。')+'</p>'+act('旅伴画廊','画廊')+act('查看编队','编队'))
 if(n=='初遇礼'||n=='信箱'){let gift=n=='初遇礼';return show(n,big(gift?'礼':'信')+'<p>'+(gift?'初次相遇，愿星灯照亮你的旅途。<br>星晶 × 500':'来自港口的来信<br>领航员，巡游船已经靠岸。收下这笔补给，去唤星塔结识旅伴吧。<br>金币 × 2,000')+'</p>'+((gift?S.gift:S.mail)?act('领取',gift?'礼':'邮'):'已领取'))}
 if(n=='礼'&&S.gift||n=='邮'&&S.mail){if(n=='礼'){S.gift=false;S.gem+=500}else{S.mail=false;S.gold+=2000}draw();return msg('已领取补给')}
 if(n.startsWith('队')){let j=+n.slice(1);if(!S.heroes[j]?.own)return;if(S.team.includes(j)){if(S.team.length==1)return msg('至少保留一位旅伴');S.team=S.team.filter(x=>x!=j)}else if(S.team.length<5)S.team.push(j);else return msg('请先点选一位上阵旅伴换下');draw();return collection(true)}

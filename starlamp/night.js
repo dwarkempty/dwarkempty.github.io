@@ -80,7 +80,7 @@ const nightCharts=[
 ]
 const nightZone=n=>Math.floor((n-1)/12)
 const nightTitle=n=>nightCharts[nightZone(n)][0]+' · '+((n-1)%12+1)
-const nightPower=n=>Math.round(3950*1.053**(n-1)*(n%12===0?1.1:1))
+const nightPower=n=>battleBudget('night',n)
 const shoalSprite=k=>`<span class="actor shoalSprite atlas${Math.floor(k/16)}" aria-hidden=true style="--x:${k%4*100/3}%;--y:${Math.floor(k%16/4)*100/3}%"></span>`
 function assignBreed(u,k){
  const b=shoal[k]
@@ -116,12 +116,12 @@ function nightFleet(n){
   const k=pool[(n*5+j*7)%pool.length]
   if(!ids.includes(k))ids.push(k)
  }
- return ids.map((k,i)=>{
+ return tuneFoes(ids.map((k,i)=>{
   const chief=i===0&&stage===11,m=q*(chief?1.56:1),front=i<(count>=4?2:1)
   return assignBreed({side:1,id:'b'+i,index:i,chief,front,
    atk:Math.round(m*(front?.305:.333)),hp:Math.round(m*(front?2.85:2.46)),def:Math.round(m*(front?.17:.13)),
    speed:shoal[k].speed+Math.floor(Math.sqrt(n)*4),crit:10+z,anti:6,critDmg:150,dodge:6,hit:104,pierce:4+z*2,control:6,resist:chief?45:10,guard:0,follow:0,leech:0},k)
- })
+ }),'night',n)
 }
 
 function initNight(s){
@@ -171,16 +171,16 @@ function nightHome(){
  render('夜巡群岛',`<div class=coastHero style="--view:url(coast${fieldMaps[z]}.webp)"><small>暮星港夜巡队　·　${r.at} / 96</small>
  <h2>${name}</h2><div>${done?'群岛全通':nightTitle(n).split(' · ')[1]+' / 12　·　'+(n%12?'巡航':'首领战')}</div>
  <div class=mapChief>${shoalSprite(nightBosses[z])}<span>${shoal[nightBosses[z]].name}</span></div></div>
- <div class=nightMenu>${[['图志','异种图志',open?'可领 '+open:unlocked+'/32',26],['铸图','星海武库','套装',4],['补给铺','补给铺','调制',13],['委托','港务委托',ready?'可领 '+ready:'今日',25]].map(([cmd,title,sub,k])=>`<button data-go=${cmd}>${goodsPic(k)}<b>${title}</b><small>${sub}</small></button>`).join('')}</div>
+ <div class=nightMenu>${[['图志','异种图志',open?'可领 '+open:unlocked+'/32',26],['星痕工坊','星痕工坊','调谐',4],['补给铺','补给铺','调制',13],['委托','港务委托',ready?'可领 '+ready:'今日',25]].map(([cmd,title,sub,k])=>`<button data-go=${cmd}>${goodsPic(k)}<b>${title}</b><small>${sub}</small></button>`).join('')}</div>
  <div class=huntLinks>${back('悬赏','巡航悬赏　'+huntToday().at+' / 3')}${back('采集0','定向采集　'+(r.at?surveyLeft()+' 次':'未开启'))}</div>
- ${done?`<article>${post}</article>`:`<div class=lineTitle>${n%12?'海雾敌阵':'岛屿首领'} <small>建议 ${fmt(nightPower(n))} 战力</small></div>
+ ${done?`<article>${post}</article>`:`<div class=lineTitle>${n%12?'海雾敌阵':'岛屿首领'} <small>${squad.length} 名敌人</small></div>
  ${foeStrip('night',squad)}
  <div class=nightBonus>${r.active.map((slot,i)=>`<button data-go=补给铺>${goodsPic(slot?.id??(i?18:12))}${slot?goodsNames[slot.id]+' · '+slot.left+' 战':i?'带上点心 ＋':'使用药剂 ＋'}</button>`).join('')}</div>
- <div class=row><b>我方 ${fmt(power())}</b>${back('夜阵','调整编队')}</div>
+ <div class=row><b>我方 · ${forms[S.form].name}</b>${back('夜阵','调整编队')}</div>
  ${act('开始夜巡','夜战')}${passageLink('night')}
  <div class=lineTitle>首通奖励${back('夜获','掉落一览 ›')}</div>${drops(nightLoot(n))}
  <p>${n%12===1&&z?nightCharts[z-1][2]+' ':''}${pre}</p>`}
- ${flex(back('主线航图','主线航图')+back('背包','背包')+back('锻火坊','淬炼'))}`,'关','waterway nightPage')
+ ${flex(back('主线航图','主线航图')+back('背包','背包')+back('星痕工坊','星痕'))}`,'关','waterway nightPage')
 }
 let monsterPick=0,monsterFilter=-1
 function pendingCharts(){
@@ -248,16 +248,16 @@ function huntToday(){
 const huntNext=()=>huntToday().at+1
 const huntBoss=(n,h=huntToday())=>nightBosses[(h.seed+3*n)%nightBosses.length]
 const huntMap=(n,h=huntToday())=>(h.seed+5*n)%12
-const huntPower=(n,h=huntToday())=>Math.round(nightPower(h.rank)*[.56,.74,.94][n-1])
+const huntPower=(n,h=huntToday())=>Math.round(nightPower(h.rank)*[.43,.62,.8][n-1])
 function huntFleet(n,h=huntToday()){
  const k=huntBoss(n,h),side=[1,2,3][n-1],q=huntPower(n,h)/(side+1.6)
  const ids=[k,...Array.from({length:side},(_,i)=>nightMinions[(h.seed+n*7+i*5)%nightMinions.length])]
- return ids.map((id,i)=>{
+ return tuneFoes(ids.map((id,i)=>{
   const chief=i===0,front=i<(side===3?2:1),scale=q*(chief?1.6:1)
   return assignBreed({id:'b'+i,index:i,chief,contract:h.date,side:1,front,
    hp:Math.round(scale*(chief?3.35:2.4)),atk:Math.round(scale*(chief?.285:.32)),def:Math.round(scale*(front?.175:.12)),
    speed:shoal[id].speed+Math.floor(Math.sqrt(h.rank)*3),crit:12,anti:6,critDmg:150,dodge:5,hit:104,pierce:8,control:7,resist:chief?40:8,guard:0,follow:0,leech:0},id)
- })
+ }),'hunt',h.rank)
 }
 const huntLoot=(n,h=huntToday())=>({gold:3200+800*n+200*h.rank,['nx'+((h.seed+n*5)%12)]:2+n,['nx'+[24,27,32][n-1]]:1,...(n===3?{tickets:3}:{})})
 function huntReward(n,roster){
@@ -273,8 +273,8 @@ function huntView(){
  <div>${coasts[huntMap(n)][0]}　·　${done?'明日再会':'第 '+n+' 场'}</div>
  <div class=mapChief>${shoalSprite(huntBoss(n))}<span>${done?'已讨伐':'悬赏首领'}</span></div></div>
  <div class=huntDeck>${[1,2,3].map(i=>`<div class="${i<=h.at?'paid':n===i?'here':''}">${shoalSprite(huntBoss(i))}<strong>${shoal[huntBoss(i)].name}</strong><small>${i<=h.at?'已领取':i===n?'正在追踪':'第 '+i+' 场'}</small></div>`).join('')}</div>
- ${done?act('查看港务委托','委托'):`<div class=lineTitle>目标与同伴 <small>建议战力 ${fmt(huntPower(n,h))}</small></div>
- ${foeStrip('hunt',huntFleet(n,h),n)}<div class=row><b>我方 ${fmt(power())}</b>${back('赏阵','调整编队')}</div>
+ ${done?act('查看港务委托','委托'):`<div class=lineTitle>目标与同伴 <small>巡航悬赏</small></div>
+ ${foeStrip('hunt',huntFleet(n,h),n)}<div class=row><b>我方 · ${forms[S.form].name}</b>${back('赏阵','调整编队')}</div>
  ${act('讨伐 '+shoal[huntBoss(n)].name,'赏战'+n)}${passageLink('hunt')}
  <div class=lineTitle>本场赏金　<small>胜利后自动发放</small></div>${drops(huntLoot(n,h))}`}
  <p>每天轮换三个目标。按开战时的夜巡进度确定当天难度，失败可免费再战。此处不使用夜巡补给。</p>

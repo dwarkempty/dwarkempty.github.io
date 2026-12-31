@@ -39,8 +39,8 @@ const harborSound=(()=>{
   }
   let a=tracks[id]
   if(!a){
-   const el=new Audio(),volume=ac.createGain()
-   el.preload='none';el.src='audio/'+id+'.mp3';el.loop=true
+   const el=new Audio('audio/'+id+'.mp3'),volume=ac.createGain()
+   el.loop=true
    volume.gain.value=0
    ac.createMediaElementSource(el).connect(volume).connect(master)
    a=tracks[id]={el,volume}
@@ -61,7 +61,7 @@ const harborSound=(()=>{
    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
    let data=noise.getChannelData(0)
    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
-   for(const name of ['blade','gust','prism','anvil','paper','coins'])fetch('audio/'+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>samples[name]=b).catch(()=>{})
+   for(const name of ['blade','gust','prism','anvil','paper','coins'])fetch('audio/'+name+(['blade','gust'].includes(name)?'.wav':'.mp3')).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>samples[name]=b).catch(()=>{})
    mix();sync()
   }
   if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})

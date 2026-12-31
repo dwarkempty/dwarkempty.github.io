@@ -1,0 +1,49 @@
+.store.starpage{background:linear-gradient(180deg,#15213cd9,#211d3efa 28%,#101629),url(town.webp) center/cover}
+.store .treasure{height:30cqw;border-radius:2cqw 5cqw 2cqw 2cqw;box-shadow:inset 0 0 0 1px #ffe2a176;background:linear-gradient(100deg,#180d29dd,transparent 90%),center 51%/cover url(treasury.webp);overflow:hidden}
+.store .treasure:after{content:'';position:absolute;inset:0;pointer-events:none;animation:flareGlide 7s 1s infinite ease-in-out;background:linear-gradient(115deg,transparent 30%,#fff3 49%,transparent 68%);transform:translateX(-110%)}
+.store .treasure small{color:#ffdc93;letter-spacing:.09em}
+.store .treasure strong{font-size:5.8cqw;line-height:1.1;color:#fff3cb}
+.store .safe{font-size:3.05cqw;margin:2.2cqw 0;font-weight:600}
+.store .tabs{background:#0d162ccb;box-shadow:inset 0 0 0 1px #f8d89e31;border-radius:2.2cqw;padding:.75cqw;gap:.8cqw}
+.store .tabs button{border:none;border-radius:1.8cqw;background:none;font-size:3.3cqw;min-height:9cqw;white-space:nowrap;color:var(--muted)}
+.store .tabs button.selected{color:#402843;background:linear-gradient(110deg,#fff2ca,#ffd07c)}
+.supplyTabs{display:flex;gap:1.5cqw;justify-content:space-between;border-bottom:1px solid var(--rule);position:sticky;top:13cqw;background:#1d203cf5;z-index:2;backdrop-filter:blur(12px);margin-inline:-4cqw;padding-inline:4cqw}
+.supplyTabs button{flex:1;font-size:3.35cqw;line-height:10.5cqw;border-bottom:2px solid transparent;color:#b6c8e1}
+.supplyTabs button:nth-child(3){flex:1.5}
+.supplyTabs .on{color:var(--pale);border-color:#ffd995;background:linear-gradient(transparent,#d6aa5923)}
+.supplyHint,.orderAmount,.orderSum{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;margin:3.2cqw 0}
+.supplyHint strong{font-size:4cqw;font-family:serif;color:#ffebbf}
+.supplyHint small{font:500 2.95cqw system-ui;color:#cec5e2}
+.goodsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.6cqw}
+.store .giftBox{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;min-width:0;background:radial-gradient(ellipse 95% 55% at 35% 16%,var(--aura),transparent 98%),linear-gradient(160deg,#253b5b,#161e38);box-shadow:0 1cqw 2.5cqw #07102866,inset 0 0 0 1px #fff2;border:1px solid var(--border);border-radius:2cqw 4.4cqw 2cqw 2cqw;padding:3cqw 2.7cqw 2.7cqw;animation:uiCard .33s ease-out backwards}
+.giftBox.grade0{--aura:#7161b1;--border:#b2a7ff73}
+.giftBox.grade1{--aura:#337f94;--border:#6ce9ec69}
+.giftBox.grade2{--aura:#a35066;--border:#feca9477}
+.store .giftBox:nth-child(even){animation-delay:.06s}
+.giftBox em{position:absolute;left:0;top:0;z-index:1;background:linear-gradient(100deg,#ffdc98,#fff0c9);color:#523739;font:650 2.65cqw/1 system-ui;padding:1.1cqw 1.8cqw;border-radius:0 0 2.2cqw}
+.packOrb{position:relative;display:grid;place-items:center;isolation:isolate;height:21cqw;width:100%}
+.packOrb:before,.packOrb:after{position:absolute;content:'';pointer-events:none;z-index:-1;border-radius:50%;width:22cqw;aspect-ratio:1;border:1px solid #ffe8b564;box-shadow:inset 0 0 4cqw #ffc87026;outline:1px dashed #fff1ce52;outline-offset:-1cqw}
+.packOrb:after{width:32cqw;aspect-ratio:4;rotate:-18deg;border-color:#f0dfa462;outline:none}
+.packOrb .treasureIcon{width:19cqw;filter:drop-shadow(0 1cqw 2cqw #08113196)}
+.giftBox strong{font-size:4.1cqw;letter-spacing:.05em;color:#fff2cf;font-family:serif;margin:1.3cqw 0}
+.packItems{display:flex;flex-direction:column;font:500 3cqw/1.55 system-ui;color:#d5e3f8;flex:1;margin-bottom:2cqw}
+.packItems span:first-child{color:#fcd898}
+.offerCost{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;color:#372136;padding:1.65cqw 2.3cqw;background:linear-gradient(110deg,#ffefc9,#ffcb77);font-size:3.2cqw;border-radius:1.6cqw}
+.offerCost b{font-weight:700}
+.orderSheet{max-height:93%}
+.orderHero{background:radial-gradient(ellipse at 0 40%,#53719b8a,transparent 65%),#0c1b38b8;padding:2.6cqw 3.4cqw;display:flex;align-items:center;gap:4.6cqw;border-radius:2.8cqw;border:1px solid var(--rule)}
+.orderHero .treasureIcon{width:16cqw}
+.orderHero strong{display:block;font-size:3.8cqw;color:var(--jade);margin-bottom:1cqw}
+.orderHero small{color:#ffe1a8;font-weight:600;font-size:3.05cqw}
+.orderAmount b{margin-right:auto}
+.orderAmount button{min-width:15.5cqw;border:1px solid #c9dbff42;background:#9bb8df12;border-radius:2cqw;padding:1.6cqw 2cqw;min-height:9cqw;color:#e1ecff}
+.orderAmount button.chosen{color:#ffe29d;border-color:#efd89b;background:#ffdc8b19}
+.parcelList{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;gap:1.2cqw}
+.parcel{display:flex;align-items:center;gap:3cqw;background:#9fb9e40d;border-radius:1.8cqw;padding:1.5cqw 3cqw;border:1px solid #b7e4ff1a}
+.parcel b{font-size:4cqw;color:#ffe1a4;margin-left:auto;font-variant-numeric:tabular-nums}
+.parcel small{display:block;color:#b3c5d9;font-size:3.05cqw}
+.parcel .treasureIcon,.parcel .tile{width:9.4cqw;height:9.4cqw}
+.orderSum{font-size:3.25cqw;color:#c6d3ee}
+.orderSum b{color:#ffdd96}
+@media(hover:hover){.giftBox:hover .treasureIcon{animation:suspended 1.7s ease-in-out infinite}.giftBox:hover{border-color:#ffe6ba}}
+

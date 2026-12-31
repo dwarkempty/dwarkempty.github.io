@@ -1,22 +1,23 @@
 let war=null,patrolBattle=null,previousWar=null,formationTo='出征'
 // Battle image IDs use a different index from the permanent character IDs.
 const v6Sprite={8:0,9:1,53:2,54:3,55:4}
-const sprite=i=>v6Sprite[i]!=null?`<span class="actor ${i>=38?'guest':'skin'+i} v6Unit" aria-hidden=true style="--x:${v6Sprite[i]*25}%;--y:50%"></span>`:i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
+const sprite=i=>pixelUnit(i)||legacySprite(i)
+const legacySprite=i=>v6Sprite[i]!=null?`<span class="actor ${i>=38?'guest':'skin'+i} v6Unit" aria-hidden=true style="--x:${v6Sprite[i]*25}%;--y:50%"></span>`:i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
 function tactics(j){
  const h=S.heroes[j],i=heroIcon(j),k=kits[i],v=heroSheet(j),sk=signature(j)
  const lines=[
-  [i,k[0],'主动 · 第 1 回合起，每 3 回合',k[2]+'。'+relicNote(j),true],
-  [10+growthType[j],passive[j],'常驻 · 随星阶提升',roles[growthType[j]]+' +'+stats(j).pct+'%，'+attrs[k[5]]+' +'+k[6]+(k[5]==='speed'?'':'%')+'。已计入面板。',true],
-  [i,sk.name+' Lv.'+sk.lv,'绝技 · 第 2 回合起，每 3 回合',(['攻击前列','攻击前列','攻击前列','优先后列','攻击前列','攻击前列','攻击前列','攻击前列','优先生命比例最低者','攻击前列'][i]||'攻击前列')+'。'+sk.text+'。回复与护盾作用于自身。',h.path.rank>=1],
-  [13+i%3,k[3],'觉醒 · 6 星',k[4]+'。',h.stars>=6]
+  [i,k[0],'战技 · 冷却 '+crewBook[j][7]+' 回合',boostedSkill(j,1),true],
+  [10+growthType[j],passive[j],'常驻 · 随技能提升',activeDescription(j,3),true],
+  [i,sk.name+' Lv.'+orb(j).skills[2],'终结技 · 冷却 '+crewBook[j][8]+' 回合',boostedSkill(j,2),true],
+  [13+i%3,k[3],'专属被动',k[4]+'。',true]
  ]
- render('属性与技能',`<div class=rankhead>${sprite(j>=18?j+20:i)}<div><b>${names[j]} · ${k[1]}</b><small>${houses[element[j]]}系　${jobs[j]}　${stars(h.stars)}</small></div></div>
+ render('属性与技能',`<div class=rankhead>${sprite(j>=18?j+20:i)}<div><b>${names[j]} · ${k[1]}</b><small>${houses[element[j]]}系　${jobs[j]}　星轨 ${orb(j).rank}/6</small></div></div>
  <div class=attributes>${Object.entries({atk:'攻击',def:'防御',hp:'生命',...attrs}).map(([id,title])=>`<span>${title}<b>${fmt(v[id])}${['atk','def','hp','speed'].includes(id)?'':'%'}</b></span>`).join('')}</div>
  <div class=tabs>${stances.map((s,idx)=>`<button class="${h.style===idx?'selected':''}" data-go=战术${idx}>${s}</button>`).join('')}</div>
  <center class=boost>${stanceNotes[h.style]}　·　可免费切换</center>
  <div class=lineTitle>队伍技能 <small>全体队战生效</small></div>
  ${lines.map(([img,title,info,t,on],idx)=>`<article class="lesson ${on?'':'sealed'}">${idx===0||idx===2?skillTile(j):tile(img)}<div><strong>${title}</strong>　<small>${!on?idx===2?'10 级进阶解锁':'6 星解锁':info}</small><p>${t}</p></div></article>`).join('')}
- <p>数值为个人面板，出战另计阵型、淬炼与共鸣。技能轮空时普通攻击。星镜试炼沿用个人规则。</p>
+ <p>数值为个人面板，出战另计阵型、灯塔与共鸣。技能轮空时普通攻击。星镜试炼沿用个人规则。</p>
  ${act('伤害公式与试算','验算')}${act('返回养成','养成')}`,'养成','academy tactics')
 }
 function formation(){
@@ -26,8 +27,8 @@ function formation(){
  <small>点上方头像移至首位。普通攻击优先前排，点下方卡片可上下阵。</small></div>`
 }
 function rules(n){
- render('战斗手册',`<article><strong>出手与胜负</strong><p>最多 5 位旅伴。每轮双方按速度从高到低行动，同速时我方优先、同队依序。15 回合内击倒全部敌人即获胜。超时视为撤退。</p><strong>主动与绝技</strong><p>第 1、4、7… 回合使用主动。10 级进阶后，第 2、5、8… 回合使用绝技。其余时间普攻。6 星解锁觉醒被动。</p><strong>阵型与加成</strong><p>普通攻击先打前排，再打后排，优先靠前的站位。全队淬炼按个人战力总和折成比例，和灯火共鸣一起提高全员攻、防、生命。</p>
- <strong>星辉 → 炎阳 → 森风 → 霜月 → 星辉</strong><p>顺向克制增伤 20%。命中扣除敌方闪避，暴击扣除抗暴。穿透降低防御影响。追击触发时追加 60% 攻击。控制命中和抵抗修正冰封概率。</p><strong>异常状态</strong><p>灼烧在目标接下来两次行动前（千灯星器 +15 时为三次）造成施法者 28% 攻击的伤害，刷新不叠加。冰封跳过一次行动。护盾优先抵挡伤害。加速影响下一回合排序。</p></article>${act('返回备战',n?'航'+n:'星穹塔')}`,n?'航'+n:'星穹塔','academy')
+ render('战斗手册',`<article><strong>出手与胜负</strong><p>最多 5 位旅伴。每轮双方按速度从高到低行动，同速时我方优先、同队依序。15 回合内击倒全部敌人即获胜。超时视为撤退。</p><strong>主动与绝技</strong><p>战技首回合就绪，终结技第二回合就绪。技能分别计时，同时就绪优先终结技。其余时间普攻。专属被动初始解锁。</p><strong>阵型与加成</strong><p>普通攻击先打前排，再打后排，优先靠前的站位。灯塔研修和灯火共鸣提高全员攻、防、生命。减伤上限 65%，吸血上限 80%。暴击和暴伤无面板上限，暴击率先扣抗暴，再进行概率判定。</p>
+ <strong>星辉 → 炎阳 → 森风 → 霜月 → 星辉</strong><p>顺向增伤 30%，逆向降低 30%，SR 攻击中立。命中扣除敌方闪避，暴击扣除抗暴。穿透降低防御影响。追击触发时追加 125% 攻击。控制命中和抵抗修正冰封概率。</p><strong>异常状态</strong><p>灼烧在目标接下来两次行动前（千灯装备自己的星器时为三次）造成旅伴 95% 或敌人 28% 攻击的伤害，刷新不叠加。冰封跳过一次行动，解冻后免疫冰封至下一轮结束。中后段破浪首领首次降至半血时获得 18% 生命盾并解冻，下次行动伤害提高 45%。护盾优先抵挡伤害。加速影响下一回合排序。</p></article>${act('返回备战',n?'航'+n:'星穹塔')}`,n?'航'+n:'星穹塔','academy')
 }
 function launch(mode,n,boost=0){
  if(mode==='hunt'){
@@ -105,7 +106,9 @@ function showVitals(w,states){
    el.classList.toggle('iced',!!s.freeze)
    el.querySelector('.hpLine div').style.width=100*s.life/u.hp+'%'
    el.querySelector('.armorLine').style.width=Math.min(100,100*s.shield/u.hp)+'%'
-   el.querySelector('.affects').textContent=[s.burn?'燃':'',s.freeze?'冻':'',s.haste?'速':'',s.shield?'盾':''].join('')
+   el.querySelector('.affects').textContent=[s.burn?'燃':'',s.freeze?'冻':'',s.haste?'速':'',s.shield?'盾':''].join('').slice(0,2)+(s.status?' '+s.status.split(' · ')[0]:'')
+   el.classList.toggle('raging',!!s.status?.includes('蓄势'))
+   el.classList.toggle('aimed',!!s.status?.includes('航标'))
   })
   return {pct:100*health/hp,count}
  })
@@ -133,6 +136,7 @@ function beginAction(w,e){
  const targets=w.units.filter((_,i)=>w.roster[i].side!==actor.side&&ids.has(w.roster[i].id))
  const moving=me.querySelector('.motion')
  if(typeof chargeAura==='function')chargeAura(w,me,actor,e)
+ burstFrame(w,actor,e)
  if(e.special){
   harborSound.cue('cast',actor.side?.3:-.3)
   warMotion(w,moving,[{transform:'none'},{transform:'translateY(-2cqw) scale(1.16)',filter:'brightness(1.55)',offset:.31},{transform:'none'}])
@@ -171,9 +175,10 @@ function impact(w,e){
    const prev=parts.get(label)
    parts.set(label,{kind:m.kind,value:(prev?.value||0)+value})
   }
-  const text=Array.from(parts,([label,m])=>`<b class="${m.kind}">${label}${m.value?short(m.value):''}</b>`).join('')
+  const text=compactMarks(parts)
   box.innerHTML=`<div class="${hit?'impactStar':'haloWard'}"></div><div class=popups>${text}</div>`
   if(typeof strikeAura==='function')strikeAura(w,target,marks,hit)
+  surgeImpact(w,target,marks,e)
   const flash=box.firstElementChild
   warMotion(w,flash,[{transform:'scale(.3)',opacity:1},{transform:'scale(1.25)',opacity:.85,offset:.32},{transform:'scale(1.55)',opacity:0}],.39,.86)
   warMotion(w,box.querySelector('.popups'),[{transform:'scale(.72)'},{transform:'translateY(-4cqw) scale(1.12)',offset:.34},{transform:'translateY(-8cqw)',opacity:.85}],.39,1)
@@ -182,7 +187,7 @@ function impact(w,e){
  const actor=w.roster.find(u=>u.id===e.actor)
  const seen=new Set(e.marks.map(m=>w.roster.find(u=>u.id===m.id).name))
  const panel=w.patrol||document
- panel.querySelector('.warPulse').innerHTML=`<span>${actor.side?actor.name:shortHero(actor.j)} · ${e.ability}</span><b>${total?'伤害 '+short(total):''} ${healed?'治疗 +'+short(healed):''}</b>`
+ panel.querySelector('.warPulse').innerHTML=`<span>${actor.side?actor.name:shortHero(actor.j)} · ${e.ability}</span><b>${total?'伤害 '+battleNumber(total):''} ${healed?'治疗 +'+battleNumber(healed):''}</b>`
  const log=panel.querySelector('.warNotes')
  log.insertAdjacentHTML('afterbegin',`<div><small>第 ${e.round} 回合</small> <b style="color:${actor.side?'#ff9eaa':'#92ffe4'}">${actor.side?actor.name:shortHero(actor.j)}</b> → ${[...seen].join('、')||'自身'} <span>${e.ability}</span></div>`)
  if(log.children.length>3)log.lastChild.remove()
@@ -228,7 +233,7 @@ function runWar(w){
    if(w.idx>=w.events.length)return endWar()
    w.elapsed-=w.duration
    w.action=w.events[w.idx++];w.hit=false
-   w.duration=w.action.special?1080:760
+   w.duration=w.action.category==='ult'&&!w.reduced&&!w.patrol?1450:w.action.special?980:680
    beginAction(w,w.action)
   }
   for(const {anim,from} of w.animations)anim.currentTime=Math.max(0,w.elapsed-from*w.duration)
@@ -258,7 +263,7 @@ function resultWar(){
  render(w.won?'胜利':'暂时撤退',`<div class=medal>${sprite((champ||party[0]).img)}<div><strong>${subtitle}</strong><p>${w.rounds} 回合　${champ?'输出最高 · '+champ.name:'战斗结束'}</p></div></div>
  ${sea&&w.won?seaReport(w.n):''}
  ${w.won?'':`<article class=chlog>${w.timeout?'回合耗尽。换上强袭战术，提升队伍伤害。':'试试让守卫站到首位，后排放入治疗或群盾旅伴。'}</article>`}
- ${!w.won&&!w.replay?temperLink(w.mode):''}
+ ${!w.won&&!w.replay?growthLink(w.mode):''}
  ${w.replay||w.won&&!w.loot?'<center class=fine>战斗回顾 · 无重复奖励</center>':w.loot?drops(w.loot):''}
  <div class=tableWar><div><span>旅伴</span><span>伤害</span><span>承伤</span><span>治疗</span><span>吸收</span></div>
  ${party.map(u=>`<div style="--bar:${u.damage*100/record}%"><b>${shortHero(u.j)}</b><b>${short(u.damage)}</b><span>${short(u.taken)}</span><span>${short(u.heals)}</span><span>${short(u.blocked)}</span></div>`).join('')}</div>
@@ -266,14 +271,14 @@ function resultWar(){
  ${flex(back('战回','回放')+back('战详','回合战报')+back(w.won?'旅伴':'重战',w.won?'养成':'再战一次'))}`,next,'journal resultsPage')
 }
 function warLog(){
- const w=previousWar,who=id=>w.roster.find(x=>x.id===id).name
- render('回合战报',w.events.map((e,i)=>`${!i||w.events[i-1].round!==e.round?'<h2>第 '+e.round+' 回合</h2>':''}<article class=chlog><strong>${who(e.actor)} · ${e.ability}</strong><p>${e.marks.map(m=>who(m.id)+' '+m.s).join('　')||'行动结束'}</p></article>`).join(''),'战果','journal')
+ const w=previousWar
+ render('回合战报',w.events.map((e,i)=>(!i||w.events[i-1].round!==e.round?'<h2>第 '+e.round+' 回合</h2>':'')+battleLogCard(w,e)).join(''),'战果','journal surgeLog')
 }
 function warUI(n){
  if(war){
   if(n==='战速'){
    S.pace=S.pace===4?1:S.pace*2
-   savePort()
+   localStorage.setItem(key,JSON.stringify(S))
    document.querySelector('[data-go=战速]').textContent='×'+S.pace+' 倍速';return
   }
   if(n==='战停'){
@@ -300,7 +305,7 @@ function warUI(n){
  if(n==='远航阵'){formationTo='远航';return collection(true)}
  if(n==='潮阵'){formationTo='潮汐航路';return collection(true)}
  if(n==='塔阵'){formationTo='星穹塔';return collection(true)}
- if(n==='骑士殿'||n==='编队'){formationTo='出征';return collection(true)}
+ if(n==='编队'){formationTo='出征';return collection(true)}
  if(n==='战技')return tactics(current)
  if(/^战术[012]$/.test(n)){
   S.heroes[current].style=+n[2];draw();return tactics(current)

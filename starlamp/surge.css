@@ -1,0 +1,105 @@
+.pool21 .summonTabs button.selected{position:relative;overflow:hidden}
+.pool21 .summonTabs button.selected:after{content:'';position:absolute;inset:0;transform:translateX(-110%);background:linear-gradient(110deg,transparent 28%,#fffa,transparent 74%);animation:flareGlide 5s infinite}
+.gachaArt{--tone:#93e5ff;position:relative;isolation:isolate;height:min(37dvh,73cqw);overflow:hidden;border-radius:2.5cqw 6cqw 2.5cqw 2.5cqw;border:1px solid #ffd582a1;background:#111834;box-shadow:0 1cqw 4cqw #03081966}
+.theme2{--tone:#ff8da6}.theme1{--tone:#ed94ff}.theme3{--tone:#ff9746}
+.featuredHero{position:absolute;inset:0;overflow:hidden;display:flex;align-items:flex-end;width:100%;text-align:left;isolation:isolate}
+.featuredHero:before{content:'';position:absolute;inset:0;background:var(--pic) center 5%/cover no-repeat;image-rendering:auto;z-index:-2;animation:entryPortrait .52s cubic-bezier(.15,.9,.3,1) backwards}
+.featuredHero:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#081127ef,transparent 55%),linear-gradient(45deg,#101537bd,transparent 42%);z-index:-1}
+@keyframes entryPortrait{from{opacity:.2;transform:scale(1.08) translateY(3%)}}
+.skyRing{position:absolute;left:-49%;bottom:-108%;width:170%;aspect-ratio:1;border:1px solid #ffe7a96e;border-radius:50%;outline:1px dashed #fff3c789;outline-offset:-2cqw;animation:spin 38s linear infinite;z-index:-1}
+.skyRing:after,.skyRing:before{position:absolute;content:'✦';color:#ffefa6;text-shadow:0 0 2cqw #ffc153;left:49%;top:-3%;font-size:5cqw}
+.skyRing:before{top:48%;left:-1.5%}
+.starDust{position:absolute;inset:-35% 0;opacity:.88;background:radial-gradient(circle at 25% 25%,white 0 .22cqw,transparent .55cqw) 0 0/18cqw 25cqw,radial-gradient(circle at 54% 57%,var(--tone) 0 .25cqw,transparent .75cqw) 0 0/25cqw 19cqw;animation:skyDrift 11s linear infinite;pointer-events:none}
+@keyframes skyDrift{to{translate:4% -20%;opacity:.3}}
+.gachaTitle{position:relative;display:grid;gap:.9cqw;margin:0 0 4.1cqw 4.4cqw;text-shadow:0 .5cqw 1cqw #05091b;animation:uiLift .38s}
+.gachaTitle strong{font:750 6.2cqw/1.16 serif;letter-spacing:.06em;color:#fff5d6}
+.gachaArt .gachaTitle small{color:#ffe199;font-size:3.4cqw;letter-spacing:.12em}
+.gachaTitle>span{font:550 3.3cqw system-ui;color:#deeaff}
+.pool21 .showReel{position:absolute;right:3cqw;bottom:3.5cqw;border:1px solid #ffe0af82;background:#0d172ccc;backdrop-filter:blur(5px);font:600 3.2cqw system-ui;color:#ffebbe;line-height:8.8cqw;padding:0 3cqw;border-radius:6cqw}
+.pool21 .callRow{margin:1.7cqw 0}
+.pityTrack{padding:3.1cqw;margin:2.6cqw 0 2.2cqw;background:linear-gradient(120deg,#213757ed,#132038);border:1px solid #aacff338;border-radius:2.2cqw;font-size:3.3cqw}
+.pityTrack>div:not(.pityRail){display:flex;align-items:center;justify-content:space-between;gap:.6cqw}
+.pityTrack b,.pityTrack strong{color:#ffe5a1}
+.pityTrack b{font-size:4.7cqw;font-variant-numeric:tabular-nums}
+.pityTrack.assured{border-color:#ffdb8f99;background:linear-gradient(120deg,#503249,#1a263f)}
+.pityRail{height:1.7cqw;position:relative;margin:1.7cqw 0 2.4cqw;border-radius:2cqw;background:#081328;box-shadow:inset 0 0 1cqw #0006}
+.pityRail i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#54bdfc,#9ae9ff 48%,#ffe290);box-shadow:0 0 2cqw #66c9ff5c;transform-origin:left;animation:pityRise .55s ease-out}
+.pityRail:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - .5cqw),#0b1a36a6 calc(12.5% - .5cqw) 12.5%)}
+@keyframes pityRise{from{transform:scaleX(.1)}}
+.pityRule{line-height:1.3;color:#8be4eb;font-size:3.1cqw}
+.pityRule small{font-size:3cqw;color:#cddbf1}
+.assured .pityRule{color:#ffdd91}
+.pool21 .draws{margin:2cqw 0 3.5cqw}
+.pool21 .urLine{margin-bottom:3cqw}
+.pool21 .urLine button{position:relative}
+.pool21 .urLine button .face{border-color:#ffe5a3}
+@media(max-height:710px){.pool21 .gachaArt{height:52cqw}.pool21 .summonTabs{margin-block:1.3cqw}.pityTrack{padding:2cqw}.pityRail{margin:1cqw 0 1.6cqw}}
+
+
+.warPage .surgeVeil{position:absolute;inset:0;z-index:4;background:radial-gradient(ellipse at 30% 56%,transparent,#02091f 78%);pointer-events:none}
+.surgePanel{display:flex;position:absolute;isolation:isolate;z-index:6;top:8.7%;left:-2%;width:104%;height:23cqw;align-items:center;justify-content:flex-end;padding-right:12cqw;background:linear-gradient(102deg,#12163100,#10213de8 45%,#081630ed 80%,transparent);border-block:1px solid var(--flare);clip-path:polygon(0 0,100% 0,95% 100%,0 100%);pointer-events:none;overflow:hidden;box-shadow:inset 0 0 3cqw #0e1736}
+.surgePanel:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 5cqw,#fff1 5.2cqw 5.5cqw),linear-gradient(95deg,var(--flare),transparent 86%);opacity:.45}
+.heroSweep{position:absolute;left:1%;width:63%;height:100%;background:var(--pic) var(--fx) var(--fy)/var(--zoom) auto;image-rendering:auto;mask-image:linear-gradient(100deg,#000 0 52%,transparent 94%);z-index:-1}
+.burstWords{display:grid;justify-items:end;line-height:1.4;text-shadow:0 2px 5px #000}
+.warPage .burstWords small{font:650 3cqw/1.5 system-ui;letter-spacing:.24em;color:var(--flare)}
+.burstWords b{color:#fffae4;font:750 6.3cqw/1.4 serif;letter-spacing:.13em}
+.flareStreak{position:absolute;top:0;left:-12%;width:28%;height:100%;background:linear-gradient(90deg,transparent,#fff7,transparent)}
+.seaNova{position:absolute;pointer-events:none;z-index:1;left:14%;top:28%;width:82%;aspect-ratio:1;border-radius:50%;border:1.2cqw solid var(--magic);outline:.5cqw dashed white;outline-offset:-4cqw;box-shadow:inset 0 0 8cqw var(--magic),0 0 10cqw var(--magic);mix-blend-mode:screen}
+.novaShard{position:absolute;width:5cqw;height:1.2cqw;left:44%;top:52%;background:linear-gradient(90deg,var(--magic),white);clip-path:polygon(0 50%,78% 0,100% 50%,78% 100%);pointer-events:none}
+.warPage .fighter.raging .unitCard{outline:1px solid #ff9e72;box-shadow:0 0 3cqw #ff784d8c}
+.warPage .fighter.aimed .unitCard{outline:1px solid #ffe191}
+.warPage .fighter.aimed .unitCard:after{position:absolute;left:-1.8cqw;top:-1.6cqw;content:'✦';color:#ffe888;filter:drop-shadow(0 0 3px #ff9e38);font-size:4cqw}
+.warPage .actors .fighter .affects{max-width:23cqw;font:600 2.55cqw/1.24 system-ui;letter-spacing:.05em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-inline:1cqw}
+.warPage .actors .fighter.compact .affects{max-width:16cqw;font-size:2.4cqw}
+.warPage .warzone .popups{width:30cqw;letter-spacing:0;line-height:1.14;pointer-events:none}
+.warPage .fighter:not(.opponent) .popups{translate:-42% 0}
+.warPage .fighter.opponent .popups{translate:-56% 0}
+.warPage .warzone .popups b{white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:1.1cqw #161433}
+.warPage .warzone .popups .critical{font-size:4.5cqw;color:#fff5a3;filter:drop-shadow(0 0 .6cqw #ff9436)}
+.warPage .warzone .popups .proc{font-size:3.2cqw;color:#92fff3}
+.warPage .warPulse{display:flex;align-items:center;justify-content:space-between;gap:1cqw;min-height:10cqw;font-size:3.15cqw;line-height:1.4}
+.warPulse span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.warPulse b{flex-shrink:0;max-width:49%;text-align:right;font-variant-numeric:tabular-nums}
+.warPage .notice>div{display:inline-flex;align-items:center;justify-content:center;gap:1.5cqw}
+.warPage .notice .tile.cameo{border:1px solid var(--magic);border-radius:50%}
+.surgeLog h2{font:700 4.7cqw/1.35 serif;color:#ffe4a3;margin:4cqw 0 1.6cqw}
+.surgeLog .turnCard{background:linear-gradient(110deg,#192c4b,#13213c);padding:2.7cqw 3cqw;margin:2cqw 0;border:1px solid #b8d4ff2b;border-radius:2.6cqw;text-align:left}
+.surgeLog .turnCard .turnHead{position:static;display:flex;gap:2.3cqw;align-items:center;height:auto;padding:0 0 1.5cqw;margin:0 0 1.4cqw;border-bottom:1px solid #bcd6ff28;background:none;font-size:3.6cqw;color:#acf1eb;box-shadow:none}
+.surgeLog .them .turnHead{color:#ffadad}
+.turnHead .face,.turnHead .actor{width:8.3cqw;border-radius:50%}
+.turnHead em{font:650 3.45cqw system-ui;color:#ffdfa1;margin-left:auto}
+.turnCard>div{display:flex;align-items:baseline;gap:1.5cqw;margin-block:.8cqw;font-size:3.15cqw;color:#ebf1ff}
+.turnCard>div>b{width:20cqw;flex-shrink:0;color:#b6c6dd}
+.turnCard>div span{display:inline-block;margin-right:1.5cqw}
+.turnCard .critical,.turnCard .fire{color:#ffb98a}
+.turnCard .healing{color:#7bf1c2}
+.turnCard .barrier{color:#9bdcff}
+.turnCard .proc{color:#ffe699}
+.orbitView .obStats b{font-size:3.55cqw}
+.orbitView .crewBadge small{white-space:nowrap}
+.orbitView .obHead strong{letter-spacing:.04em}
+.surgeActions{display:flex;gap:1.2cqw;margin:1.7cqw 0}
+.orbitView .surgeActions button{flex:1;min-height:8.7cqw;font-size:3.2cqw;border:1px solid #c4dfff42;background:#d3ebff09;border-radius:1.8cqw}
+.obSheet .skillInfo{font-size:3.45cqw;line-height:1.62;color:#e0eeff}
+.skillInfo mark{padding:0;background:none;color:#ffdc8e;font-weight:650}
+.obSheet .skillRatio{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:1.45cqw 2.6cqw;margin:2cqw 0;background:#08162c8c;border-radius:1.5cqw;color:#a8c4ed;font-size:3.25cqw}
+.skillRatio span{color:#96efdc;font-variant-numeric:tabular-nums}
+.warPage .tableWar>div{font-size:3cqw}
+@media(prefers-reduced-motion:reduce){.surgePanel,.surgeVeil,.seaNova,.novaShard{display:none}}
+
+
+.surgePanel .heroSweep{background-size:var(--sweepZoom) auto;background-position:var(--sweepX) var(--sweepY)}
+.surgePanel{top:8.2%;height:21.6cqw}
+.beacon .crewPower{display:grid;grid-template-columns:12cqw minmax(0,1fr) 2cqw;position:relative;gap:2.5cqw;padding:2.4cqw 1.2cqw;align-items:center}
+.beacon .crewPower>strong{position:absolute;right:6cqw;top:2.4cqw;min-width:0;font:650 3.35cqw system-ui}
+.beacon .crewPower .partyNumbers{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1.3cqw;font-size:3cqw;white-space:nowrap;margin-top:1.3cqw;color:#a4bbd7}
+.crewPower .partyNumbers b{color:#b1efed;font:600 3.05cqw system-ui}
+.orbitView .obSheet:has(.skillInfo){display:flex;flex-direction:column}
+.orbitView .obSheet .skillInfo{margin:2cqw 0}
+.orbitView .obSheet:has(.skillInfo) .extraLine{margin-top:auto}
+.orbitView .obSheet:has(.skillInfo)>*{flex:none}
+.warPage .warPulse:empty{display:none}
+.warPage .warNotes{margin-bottom:1.5cqw}
+.warPage .warTip{margin-top:1cqw}
+.fleet .fscore span{font-size:3.2cqw}
+

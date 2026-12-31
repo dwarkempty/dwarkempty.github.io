@@ -19,7 +19,7 @@ const coastStep=n=>(n-19)%20+1
 const sectorTitle=n=>n<=18?ledger[n-1][0]:coasts[coastId(n)][0]
 const sectorCode=n=>n<=18?stageCode(n):(coastId(n)+4)+' - '+coastStep(n)
 const chapterTitle=n=>n<=18?chapters[chapterOf(n)][0]:sectorTitle(n)
-const coastPower=n=>Math.round(118000*1.015**(n-19)*(coastStep(n)%10?1:1.075))
+const coastPower=n=>battleBudget('story',n)
 const coastLoot=n=>{
  const z=coastId(n),p=coastStep(n),boss=p%10===0
  return {gold:Math.round(16500*1.18**z)*(boss?4:1),stone:boss?15:3,shards:boss?24:5,['nx'+((n-19)%12)]:boss?6:2,...(boss?{tickets:10,['nx'+(p===20?35:31)]:1}:{})}
@@ -30,14 +30,14 @@ function coastFleet(n){
  for(let i=4;i;i--){const pick=(n*13+z*7+i*i)%(i+1);[ids[i],ids[pick]]=[ids[pick],ids[i]]}
  if(step%10===0)ids[0]=step===20?lord:nightBosses[(nightBosses.indexOf(lord)+3)%8]
  if(step%5===0)ids[2]=nightMinions.find(k=>!ids.includes(k)&&k%4===(z+2)%4)
- return ids.map((k,i)=>{
+ return tuneFoes(ids.map((k,i)=>{
   const chief=i===0&&step%10===0,front=i<2,m=q*(chief?1.54:1)
   const u=assignBreed({side:1,id:'b'+i,index:i,chief,front,atk:Math.round(m*(front?.301:.337)),hp:Math.round(m*(front?2.95:2.4)),def:Math.round(m*(front?.185:.13)),
    speed:shoal[k].speed+43+z*3,crit:11+z,anti:6+Math.floor(z/2),critDmg:150,dodge:6,hit:104,pierce:6+z,control:5,resist:chief?52:10,guard:0,follow:0,leech:0},k)
   if(key==='hp'||key==='def')u[key]=Math.round(u[key]*(100+gain)/100)
   else u[key]+=gain
   return u
- })
+ }),"story",n)
 }
 // 每张航图依照区域改变节点弧度。点击区域保持足够大，键盘顺序始终从 1 到 20。
 function coastRoute(z,from,cleared,live){
@@ -74,7 +74,7 @@ function coastMap(z){
  <button data-go=全图>全部地图　${z+1} / 12　⌄</button>
  <button data-go=海区${Math.min(11,z+1)} ${z<11?'':'disabled'} aria-label=下一区>›</button></div>
  ${coastRoute(z,from,cleared,live)}
- ${live?act('挑战 '+sectorCode(focus)+' · '+short(coastPower(focus))+' 战力','航'+focus)+passageLink('story'):locked?act('回到当前关卡','出征'):act('回顾区域首领','航'+(from+19))}
+ ${live?act('挑战 '+sectorCode(focus),'航'+focus)+passageLink('story'):locked?act('回到当前关卡','出征'):act('回顾区域首领','航'+(from+19))}
  <div class="mapNote byway"><span>每 10 关迎战首领</span>${back('海获'+z,'掉落一览 ›')}</div>
  ${flex(back('纪事','近岸航图')+back('夜航','夜巡群岛')+back('星穹塔','星穹塔'))}`,'关','waterway')
 }
@@ -90,11 +90,11 @@ function coastPreview(n){
  render(sectorCode(n)+'　'+name,`<div class=coastHero style="--view:url(coast${z}.webp)"><small>第 ${n} 关　/　${storyMax}</small>
  <h2>${coastStep(n)%10?'航线遭遇':'首领镇守'}</h2><div>${weather}　·　敌方${note}</div></div>
  <div class=lineTitle>敌阵　<small>点击查看技能和数值</small></div>${foeStrip('story',enemyFleet('story',n),n)}
- <div class=lineTitle>我方 ${fmt(power())}　<small>建议 ${fmt(coastPower(n))}</small>${back('编队','调整')}</div>
+ <div class=lineTitle>我方 · ${forms[S.form].name}　<small>${S.team.length} 人</small>${back('编队','调整')}</div>
  <div class=runCrew>${S.team.map(j=>face(j)).join('')}</div>
  ${act(done?'重演 · 无奖励':'开始挑战','征'+n)}
  ${done?'':passageLink('story')+'<div class=lineTitle>首通奖励</div>'+drops(coastLoot(n))}
- ${flex(back('海区'+z,'区域航图')+back('全图','全部地图')+back('海获'+z,'掉落一览')+back('锻火坊','淬炼'))}`,'海区'+z,'waterway')
+ ${flex(back('海区'+z,'区域航图')+back('全图','全部地图')+back('海获'+z,'掉落一览')+back('星痕工坊','星痕'))}`,'海区'+z,'waterway')
 }
 function coastUI(n){
  if(yieldUI(n))return true

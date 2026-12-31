@@ -1,8 +1,8 @@
 // 船上补给与委托。库存沿用 grant / pay 的整数账本，开启前预览全部产出。
 const provisions=[
- {gold:12000},{seal:6},{stone:8,ore:4},{crystal:10,dew:2},{shards:12,pearl:4},{tickets:3,gem:160},
- {ore:9,hammer:2,dew:4},{pearl:12,crystal:10,seal:3},{shards:24,stone:12,tickets:2},
- {gold:40000,hammer:8,dew:12},{gem:500,tickets:8,seal:10},{choice:1,gem:800,tickets:10,shards:30}
+ {gold:12000},{seal:6},{stone:8,shards:4},{crystal:10,seal:2},{shards:12,pearl:4},{tickets:3,gem:160},
+ {stone:9,shards:6,crystal:4},{pearl:12,crystal:10,seal:3},{shards:24,stone:12,tickets:2},
+ {gold:40000,crystal:8,shards:12},{gem:500,tickets:8,seal:10},{choice:1,gem:800,tickets:10,shards:30}
 ]
 const freshRank=i=>[1,1,1,1,1,2,2,2,0,1,2,0,2,2,2,2,2,2,1,1,1,1,1,1,0,1,1,2,2,3,1,2,2,3,3,4][i]
 const rawCost=i=>({['nx'+(i-12)]:2,['nx'+((i+5)%12)]:1})
@@ -11,7 +11,7 @@ const addGoods=goods=>{
   const id='nx'+i
   goods.push({id,key:200+i,pic:200+i,rank:freshRank(i),name:goodsNames[i],count:S[id],tab:i<12?2:i<30?5:4,
    src:i<12?'夜巡、主线外海、巡游箱和委托':i<24?'补给铺调制或夜巡首通':'港务委托、夜巡及外海首通',
-   use:i<12?'解锁套装或制作'+goodsNames[i+12]:i<24?'夜巡全队'+buffLabel(i)+'，持续 5 次胜利':desc(provisions[i-24]),
+   use:i<12?'制作'+goodsNames[i+12]:i<24?'夜巡全队'+buffLabel(i)+'，持续 5 次胜利':desc(provisions[i-24]),
    dest:i<12?'配方'+(i+12):'物品'+i,action:i<12?'制作':i<24?'使用':i<30?'兑换':'开启'})
  }
 }
@@ -154,13 +154,13 @@ function gatherPage(){
  <article><div class=recipeTitle>${goodsPic(gatherPick)}<div><b>${goodsNames[gatherPick]}</b>　持有 ${S['nx'+gatherPick]}<p>${next?'夜巡第 '+next+' 关首通另得 5 份。':'也可以通过巡游或外海首胜获得。'}</p></div></div>
  ${remaining?qtyBar('采量',gatherQty,remaining)+act('免费采集 '+gatherQty+' 次　·　获得 '+gain*gatherQty+' 份','采定'+gatherPick):act(n.at?'前往巡游':'前往夜巡',n.at?'巡游宝箱':'夜航')}
  <p>只取所选材料。无需金币，不会消耗已装备的补给次数。</p></article>
- ${act('返回'+({返铸:'武库',返调:'补给铺',返藏:'背包',夜航:'夜巡'}[gatherFrom]||'夜巡'),gatherFrom)}`,gatherFrom,'waterway nightPage')
+ ${act('返回'+({返调:'补给铺',返藏:'背包',夜航:'夜巡'}[gatherFrom]||'夜巡'),gatherFrom)}`,gatherFrom,'waterway nightPage')
 }
 function gatherUI(n){
  const k=+n.slice(2)
  if(n.startsWith('采集')){
   if(!Number.isInteger(k)||k<0||k>=12)return true
-  gatherFrom=document.querySelector('.armory')?'返铸':document.querySelector('.inventoryPage')?'返藏':document.querySelector('.recipeGrid')?'返调':'夜航'
+  gatherFrom=document.querySelector('.inventoryPage')?'返藏':document.querySelector('.recipeGrid')?'返调':'夜航'
   gatherPick=k;gatherQty=1;gatherPage()
  }else if(n.startsWith('采料')){gatherPick=k;gatherPage()}
  else if(n.startsWith('采量')){gatherQty=quantity(gatherQty,n[2],surveyLeft());gatherPage()}
@@ -169,7 +169,7 @@ function gatherUI(n){
   draw();harborSound.cue('collect')
   const total=surveyGain()*gatherQty
   go(gatherFrom);msg('已采集 '+goodsNames[k]+' × '+total)
- }else if(n==='返铸')armory()
+ }
  else if(n==='返调')provisionsPage()
  else if(n==='返藏')hold(200+gatherPick)
  else return false

@@ -1,56 +1,42 @@
-.starlit{position:absolute;inset:0;overflow:hidden;background:#0b102a;color:#fff7df;isolation:isolate;display:grid;place-items:center;font-size:3.6cqw}
-.starlit .lightImage,.lightFilm,.lightSeek{position:absolute;inset:0;width:100%;height:100%}
-.lightImage{background:radial-gradient(ellipse at 50% 44%,var(--lit2),#241a40 55%,#0c1029);display:grid;place-items:center}
-.lightImage .poster{width:min(100cqw,50dvh);height:auto;aspect-ratio:1/2;box-shadow:0 0 22cqw var(--lit)}
-.lightImage .face{width:55cqw;margin-bottom:20dvh;box-shadow:0 0 0 .75cqw #fff5ce,0 0 0 2cqw #271b3d,0 0 0 2.25cqw var(--lit2),0 0 24cqw var(--lit);border-radius:50%}
-.lightImage:after{content:"";position:absolute;inset:0;background:linear-gradient(#090e2b99,transparent 15%,transparent 63%,#0d1029ca 79%,#090b20 94%)}
-.lightFilm{pointer-events:none}
-.lightHead{position:absolute;top:0;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:3cqw 4cqw;letter-spacing:.35cqw;font-size:3.2cqw;text-shadow:0 1px 4px #090718,0 1px 6px #090718;z-index:3}
-.lightHead button,.lightFoot button,.previewLamp{border:1px solid #ffe2ac9e;background:#090e2caa;padding:0 3.6cqw;border-radius:6cqw;min-height:11cqw;font-size:3.6cqw;color:#ffeabf}
-.lightSeek{cursor:pointer}
-.lightIntro{position:absolute;text-align:center;bottom:8%;text-shadow:0 .5cqw 1.5cqw #14041d;pointer-events:none}
-.lightIntro strong{font:600 7cqw/1.6 "STSong","SimSun",serif;letter-spacing:1.4cqw}
-.lightIntro span{display:block;font-size:3.4cqw;letter-spacing:1cqw}
-.lightReveal{position:absolute;inset:auto 0 0;text-align:center;padding:1cqw 5cqw 4cqw;text-shadow:0 .4cqw 1.6cqw #05061a,0 0 1.6cqw #0d102b}
-.lightReveal:not([hidden]){animation:lightRise .55s cubic-bezier(.2,.85,.23,1) both}
-.lightTag{color:var(--lit2);font-size:3.6cqw;letter-spacing:.6cqw;display:flex;align-items:center;gap:3cqw;justify-content:center}
-.lightTag:before,.lightTag:after{content:"";height:1px;width:18cqw;background:linear-gradient(to right,transparent,var(--lit2))}
-.lightTag:after{transform:rotate(180deg)}
-.lightName{display:flex;align-items:center;justify-content:center;gap:2cqw;margin:1.2cqw 0}
-.lightName strong{font:700 8cqw/1.25 "STSong","SimSun",serif;letter-spacing:.7cqw}
-.lightName .badge{position:static;display:inline-block;font-size:4.4cqw;color:var(--lit);background:#131127d4;border:1px solid var(--lit);padding:.2cqw 1.4cqw;border-radius:1cqw}
-.lightJob{color:#ffe4b0;letter-spacing:.8cqw}
-.lightTale{font-size:3.45cqw;line-height:1.55;margin:2.2cqw auto 0;max-width:82cqw}
+.voyageFilm{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#09112b,#203661);color:#fff6db;font-size:3.6cqw;touch-action:manipulation}
+.voyageFilm .lightFilm,.unveiled,.toFace,.summonArt{position:absolute;inset:0;width:100%;height:100%;display:block;margin:0;padding:0}
+.voyageFilm [hidden]{display:none!important}
+.voyageFilm .lightFilm{object-fit:cover;image-rendering:auto;z-index:1;pointer-events:none}
+.voyageFilm .lightFilm.dissolve{opacity:0;transition:opacity .5s}
+.unveiled{display:block;visibility:hidden;background:var(--hero) center 14%/cover no-repeat;image-rendering:auto}
+.arrived .unveiled{visibility:visible}
+.voyageFilm:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#9cdcff69,transparent 50%),url(wish-harbor.webp) center/cover;image-rendering:auto;z-index:-1}
+.voyageFilm:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(#06112ab0,transparent 12%,transparent 80%,#0511296b)}
+.voyageFilm header.filmControls{position:absolute;inset:0 0 auto;z-index:6;height:auto;width:100%;padding:max(4cqw,env(safe-area-inset-top)) 4cqw 2cqw;display:flex;justify-content:space-between;align-items:center;font:550 3.2cqw/1.5 system-ui;letter-spacing:.12em;color:#edf6ff;background:none;text-shadow:0 2px 5px #091338}
+.filmControls button,.filmFoot button{font-size:3.6cqw;border:1px solid #ffebb97a;color:#fff5df;border-radius:6cqw;padding:1.6cqw 4cqw;background:#09173585;backdrop-filter:blur(7px)}
+.toFace,.summonArt{z-index:3;background:none;border:none;box-shadow:none;border-radius:0;animation:none}
+.voyageFilm :is(.toFace,.summonArt):active{scale:1;filter:none}
+.listening .toFace span{visibility:hidden}
+.voyageFilm.clean .lightFilm{display:none}
+.toFace span{position:absolute;bottom:7%;left:0;width:100%;color:#fff4da;font:500 3.25cqw/2 system-ui;text-shadow:0 1px 5px #060c26;letter-spacing:.3em;animation:glowWhisper 2.3s ease-in-out infinite}
+@keyframes glowWhisper{50%{opacity:.45}}
+.summonInfo{position:absolute;bottom:0;left:0;right:0;z-index:4;pointer-events:none;text-align:left;padding:16cqw 6cqw max(6cqw,env(safe-area-inset-bottom));background:linear-gradient(0deg,#050c22fa 15%,#07122deb 46%,#081127a6 74%,transparent);animation:revealInk .55s ease-out both}
+@keyframes revealInk{from{opacity:0;transform:translateY(4%)}} 
+.fastCard .summonInfo{animation:none}
+.wishLine{display:flex;align-items:center;gap:2.5cqw;color:var(--glint);font-size:3.2cqw;letter-spacing:.18em;text-shadow:0 1px 3px #09142c}
+.wishLine b{font:italic 900 6.4cqw/1.2 Georgia,serif;text-shadow:0 0 3cqw var(--glint)}
+.wishLine:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,var(--glint),transparent)}
+.wishName{font:700 7.3cqw/1.3 serif;letter-spacing:.1em;text-shadow:0 .35cqw 1.2cqw #130c22;animation:goldInk .7s .08s backwards}
+@keyframes goldInk{from{opacity:0;letter-spacing:.2em;filter:blur(4px)}}
+.wishTag{margin-top:1.4cqw;color:var(--glint);letter-spacing:.14em;font-size:3.2cqw}
+.summonInfo p{margin:3cqw 0 4.4cqw;color:#d2e2f8;line-height:1.8;font:500 3.4cqw/1.7 system-ui}
+.wishPositions{display:flex;align-items:center;justify-content:center;gap:3.4cqw;margin:4cqw 0}
+.wishPositions i{display:block;width:1.45cqw;aspect-ratio:1;rotate:45deg;background:#76859c}
+.wishPositions .past,.wishPositions .present{background:var(--ray);box-shadow:0 0 7px var(--ray)}
+.wishPositions .present{scale:1.6;outline:1px solid var(--ray);outline-offset:2px}
+.filmFoot{display:flex;justify-content:space-between;align-items:center;gap:3cqw;pointer-events:auto}
+.filmFoot button{min-height:11.6cqw;text-align:center;font-weight:650;flex:1;border-radius:2cqw}
+.filmFoot .continueWish{flex:2;color:#342632;border-color:#ffedc6;background:linear-gradient(110deg,#fff2cb,#f8cc7e);text-shadow:none;box-shadow:inset 0 -2px #d0925a66}
+.voyageFilm .summonArt:focus-visible{outline:0}
+.voyageFilm.clean .summonInfo,.voyageFilm.clean .filmControls,.voyageFilm.clean:after{visibility:hidden}
+.voyageFilm.clean .unveiled{background-size:contain;background-position:center;background-color:#071326}
 .instantLoot.page,.instantLoot .loot .hc{animation:none}
-.lightFoot{display:flex;justify-content:center;gap:3cqw;margin:3.5cqw auto 0}
-.lightFoot button{min-height:12cqw;padding:0 6cqw}
-.lightFoot button:last-child{font-weight:700;color:#281d3d;background:linear-gradient(120deg,#ffe4ab,#fff1cd 42%,#e9b974);min-width:44cqw}
-.previewLamp{display:block;margin:1.6cqw auto;color:#ffe9b6;min-height:9.8cqw;border-radius:1.4cqw;font-size:3.4cqw;width:100%;background:linear-gradient(110deg,#171b3f,#3e345b,#171b3f)}
-@keyframes lightRise{from{transform:translateY(6cqw);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.starlit *,.result .loot .hc{animation:none!important}}
-.lightView{position:absolute;inset:0;width:100%;height:100%}
-.starlit.clearArt .lightReveal,.starlit.clearArt .lightHead span,.starlit.clearArt .lightImage:after{visibility:hidden}
-.starlit.clearArt .lightFilm{opacity:0}
-.lightReveal{pointer-events:none}
-.lightReveal button{pointer-events:auto}
-.starlit.lit .lightHead span{background:#10132b99;padding:1.2cqw 2cqw;border-radius:1cqw}
-.starlit.lit .lightName strong{background:linear-gradient(110deg,#ffdb97 10%,#fffaf2 25%,#ffdb97 40%,#fff9e2 60%);background-size:240% auto;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 3px #13102b);animation:inkLight 1.15s .3s both}
-@keyframes inkLight{from{background-position:100% center}to{background-position:0 center}}
-@media(prefers-reduced-motion:reduce){.starlit.lit .lightName strong{animation:none}}
-@media(forced-colors:active){.starlit.lit .lightName strong{color:CanvasText}}
-main:has(.starlit){overflow:clip}.starlit .lightFilm{image-rendering:auto;filter:none}
+.previewLamp{display:block;margin:1.6cqw auto;min-height:9.8cqw;width:100%;background:#0d1b37b0;border:1px solid #ffd6917a;color:#ffe6aa;border-radius:1.8cqw;font:600 3.45cqw system-ui}
+@media(prefers-reduced-motion:reduce){.voyageFilm *{animation:none!important;transition:none!important}}
+html.calm .voyageFilm *{animation:none!important;transition:none!important}
 
-/* 连续的色相带留在边沿，画心交给立绘。 */
-.prismRim,.EX .lightName strong,.EX .lightName .badge,.result .hc.EX:before{--spectrum:linear-gradient(115deg,#ffdd97,#ffa7e8,#c3b1ff,#96defe,#98ffe2,#fff4b2,#ffdd97,#ffa7e8,#c3b1ff,#96defe,#98ffe2,#fff4b2,#ffdd97)}
-.prismRim,.result .hc.EX:before{content:'';position:absolute;inset:0;pointer-events:none;padding:1.2cqw;z-index:2;background:var(--spectrum);background-size:300% 100%;mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude}
-.prismRim{visibility:hidden}
-.starlit.lit:not(.clearArt) .prismRim{visibility:visible}
-.result .hc.EX:before{border-radius:inherit;padding:.66cqw}
-.starlit.lit.EX .lightName strong,.starlit.lit.EX .lightName .badge{background:var(--spectrum);background-clip:text;background-size:300% 100%;color:transparent;filter:drop-shadow(0 .3cqw .75cqw #10052b);text-shadow:none}
-.starlit.lit.EX .lightName .badge{font-weight:1000;border-radius:1.5cqw;border-color:#b6f6ff}
-.starlit.lit.EX .lightTag{color:#c2fffd}
-.starlit.lit.EX .lightImage:after{background:linear-gradient(#10092499,transparent 18%,transparent 54%,#100924d8 76%,#100924 99%);box-shadow:inset 0 0 8cqw #76ceff6e}
-.starlit.lit.EX .lightName strong,.starlit.lit.EX .lightName .badge,.prismRim,.result .hc.EX:before{animation:spectrumFlow 5s linear infinite}
-@keyframes spectrumFlow{from{background-position:0% 50%}to{background-position:75% 50%}}
-@media(prefers-reduced-motion:reduce){.result .hc.EX:before,.starlit.lit.EX .lightName strong,.prismRim{animation:none!important}}
-@media(forced-colors:active){.starlit.lit.EX .lightName strong,.starlit.lit.EX .lightName .badge{color:CanvasText}}

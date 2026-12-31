@@ -134,7 +134,7 @@ const oceanTotal=360
 const seaInfo=n=>({zone:Math.floor((n-1)/10)%12,rank:Math.floor((n-1)/120),step:(n-1)%10+1})
 const seaTitle=n=>{let {zone,rank,step}=seaInfo(n);return seas[rank]+' · '+waters[zone][0]+' '+step}
 const nextSea=()=>S.ocean.at+1
-const seaLimit=n=>Math.round(3550*Math.pow(1.018,n-1)*(n%10?1:1.09))
+const seaLimit=n=>battleBudget('sea',n)
 const forecast=(n,r)=>(n+seaInfo(n).zone+3*r+Math.floor(n/8))%6
 function seaFleet(n,r=S.ocean.route){
  const {zone,rank,step}=seaInfo(n),boss=step===10
@@ -142,7 +142,7 @@ function seaFleet(n,r=S.ocean.route){
  const ids=[0,1,2,3,4,5,6,7],weather=forecast(n,r)
  let seed=n*391+zone*239+31*r+1
  const pick=()=>ids.splice((seed=seed*16807%2147483647)%ids.length,1)[0]
- return Array.from({length:number},(_,i)=>{
+ return tuneFoes(Array.from({length:number},(_,i)=>{
   const chief=boss&&i===0,k=chief?(waters[zone][2]-8+rank)%4+8:pick()
   const scale=q*(chief?1.52:1)*(r?1.09:1)
   const tank=k===0||k===9
@@ -158,7 +158,7 @@ function seaFleet(n,r=S.ocean.route){
   if(rank>=1)u.pierce+=14
   if(rank>=2)u.leech+=10
   return u
- })
+ }),'sea',n)
 }
 function useFinds(team){
  for(const u of team)for(const k of S.ocean.mounted){
@@ -180,7 +180,7 @@ function useFinds(team){
 }
 function seaGift(n,r=S.ocean.route){
  let boss=n%10===0,f=1+Math.floor((n-1)/120)
- return {...(S.jewels?{ore:2,seal:1,dew:1}:{}),pearl:(boss?10:2)+(r?2:0),gold:(boss?30000:6000)*(f===3?7:f),shards:(boss?30:6)*f,...(boss?{crystal:16,stone:20}:{})}
+ return {seal:1,stone:1,pearl:(boss?10:2)+(r?2:0),gold:(boss?30000:6000)*(f===3?7:f),shards:(boss?30:6)*f,...(boss?{crystal:16,stone:20}:{})}
 }
 function settleSea(n,roster){
  const o=S.ocean
@@ -263,15 +263,4 @@ function fitHull(i){
  if(o.mounted.includes(i)){o.mounted=o.mounted.filter(v=>v!==i);return true}
  if(o.mounted.length>=2)return false
  o.mounted.push(i);return true
-}
-function sailQuote(){
- let gap=seaLimit(nextSea())*(S.ocean.route?1.09:1)-power()
- let count=Math.max(0,Math.min(Math.ceil(gap/(200*(1+echoBonus(S)/100))),Math.floor(S.gold/800)))
- return {count,cost:count*800}
-}
-function sailForge(){
- const x=sailQuote()
- if(!x.count||S.ocean.at>=oceanTotal)return false
- S.gold-=x.cost;S.atk+=200*x.count
- return true
 }

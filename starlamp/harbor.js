@@ -31,6 +31,6 @@ function lineup(){
  return '<div class=party>'+repeat(5,i=>S.team[i]==null?'<span class=empty>+</span>':'<button data-go="队'+S.team[i]+'" aria-label="撤下'+names[S.team[i]]+'">'+face(S.team[i])+'</button>')+'</div>'
 }
 function extra(n){
- if(n=='引路')return show('夏音璃——领航员','<div class=guide><img src="guide.webp" alt="夏音璃——领航员"></div><p>'+ (S.stage>storyMax?'灯塔又亮起来了！要看看我们走过的路吗？':S.team.length<5?'队伍还有空位，带上其他旅伴再出发吧！':'队伍集结完毕，下一站是'+sectorTitle(S.stage)+'。')+'</p>'+act(S.stage>storyMax?'查看航图':S.team.length<5?'去编队':'继续出征',S.stage>storyMax?'主线航图':S.team.length<5?'编队':'出征'))
+ if(n=='引路')return show('夏音璃——领航员','<div class=guide>' + face(0) + '</div><p>'+ (S.stage>storyMax?'灯塔又亮起来了！要看看我们走过的路吗？':S.team.length<5?'队伍还有空位，带上其他旅伴再出发吧！':'队伍集结完毕，下一站是'+sectorTitle(S.stage)+'。')+'</p>'+act(S.stage>storyMax?'查看航图':S.team.length<5?'去编队':'继续出征',S.stage>storyMax?'主线航图':S.team.length<5?'编队':'出征'))
  return false
 }

@@ -1,0 +1,63 @@
+.poster.scenePic.v6Art{aspect-ratio:var(--portrait-ratio,2/3);background-position:center top;background-size:contain;image-rendering:auto}
+.folioView .artFull .poster.v6Art{width:min(100cqw,66.666cqh)}
+.obArt .poster.scenePic.v6Art{width:100%;height:auto}
+.lightImage .poster.v6Art{width:min(100cqw,66.66dvh)}
+.face.newFace,.tile.cameo,.obHeart .face{image-rendering:auto;background-image:var(--pic);background-position:var(--fx) var(--fy);background-size:var(--zoom) auto}
+.pool .banner.regular,.pool .banner.special,.pool .banner.bellspecial{background-image:var(--pic);background-position:50% 9%;background-size:cover}
+.pool .banner.regular img{display:none}
+.guide .face.newFace{width:35cqw;border-radius:50%;aspect-ratio:1}
+.crewBadge{display:flex;align-items:center;justify-content:center;gap:2cqw}
+.crewBadge .actor.harborUnit{width:12cqw}
+.obName .crewBadge .actor.harborUnit{width:10cqw}
+.obName .crewBadge>div{min-width:38cqw}
+.orbitView .obName strong{font-size:5cqw}
+.library .hc.SR{border-color:#c4a9fa}
+.library .hc.SR .face.newFace{background-size:var(--zoom) auto}
+.obMap .obHeart{overflow:hidden}
+.crewShelf{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;margin-top:3cqw}
+.crewShelf button{width:100%;background:#23385c;border:1px solid #e5cc9745;border-radius:2cqw;padding:1cqw;color:#fff1cc}
+.crewShelf .actor.harborUnit{width:100%;margin:auto}
+
+.library .newMail{background:linear-gradient(95deg,#302344 0%,#482542dd 57%,transparent 92%),url(crew35.webp) right 21%/42% auto no-repeat #302344}
+.crewShelf button{font-size:3.2cqw}
+.folioView .artText .edition{font-size:3.1cqw;padding:.7cqw 2.4cqw}
+.orbitView .obName .crewBadge .actor.harborUnit{display:block}
+
+
+/* The same transparent atlas is used in combat, patrols, the roster and results. */
+.actor.harborUnit{
+ display:block;aspect-ratio:1;background:transparent url(party21.webp) var(--px) var(--py)/600% 400% no-repeat;
+ image-rendering:auto;filter:drop-shadow(0 .5cqw .28cqw #070e24aa)
+}
+.warzone .actor.harborUnit,.obName .actor.harborUnit{
+ background-image:url(party21-small.webp);
+ background-image:image-set(url(party21-small.webp) 1x,url(party21.webp) 2x)
+}
+.warPage:not(.patrol) .fighter:not(.opponent,.compact){width:20.5cqw}
+.warPage:not(.patrol) .fighter.compact:not(.opponent){width:14.5cqw}
+.warzone .fighter:not(.opponent) .affects{bottom:-1%;font-size:2.55cqw;line-height:1.15;padding:.3cqw .7cqw}
+.warzone .fighter:not(.opponent):before{height:8%;left:16%;right:16%;bottom:1%}
+.warzone .fighter.fainted .harborUnit{filter:grayscale(1)}
+.warzone .fighter.iced .harborUnit{filter:drop-shadow(0 0 1.8cqw #6aefff) brightness(1.3) saturate(.5)}
+.navigator .actor.harborUnit{width:100%;aspect-ratio:1;position:relative;inset:auto;padding:0;border:0;border-radius:0;animation:none;filter:drop-shadow(0 .6cqw .6cqw #10132c99)}
+.crewShelf button{position:relative;isolation:isolate;overflow:hidden;padding:1.1cqw .4cqw 1.6cqw;background:radial-gradient(ellipse at 50% 52%,#385579,#1c2b49 72%);border:1px solid #718cb565;color:#ffedc8;font-size:3.2cqw;text-shadow:0 .3cqw .7cqw #080c21}
+.crewShelf button:before{content:'';position:absolute;left:16%;right:16%;bottom:19%;height:5%;border-radius:50%;z-index:-1;background:#09152595;box-shadow:0 0 2cqw #0c1e39}
+.crewShelf button .harborUnit{width:96%;margin:0 auto .65cqw}
+@media(max-aspect-ratio:10/19){.warPage:not(.patrol) .fighter:not(.opponent,.compact){width:21.4cqw}}
+@media(min-aspect-ratio:3/5){.warPage:not(.patrol) .fighter:not(.opponent,.compact){width:19.6cqw}}
+
+/* Avoid fractional scale filtering on the tiny combat figures. */
+.warPage .fighter:not(.fainted,.iced) .actor.harborUnit{
+  animation:crewStep 1.3s var(--lag) steps(2,end) infinite alternate;
+  filter:none
+}
+@keyframes crewStep{from{top:0}to{top:-2px}}
+.warPage:not(.patrol) .fighter.compact:not(.opponent) .unitCard{padding:.25cqw .65cqw}
+.warPage:not(.patrol) .fighter.compact:not(.opponent) .unitCard small{font-size:2.55cqw;line-height:1.1}
+.warPage:not(.patrol) .fighter.compact:not(.opponent) .hpLine{height:1cqw;margin-top:.2cqw}
+.warPage:not(.patrol) .fighter.compact:not(.opponent) .armorLine{height:.45cqw}
+.warPage:not(.patrol) .fighter.compact:not(.opponent) .affects{left:0;bottom:1%;translate:0;font-size:2.2cqw}
+@media(prefers-reduced-motion:reduce){.warPage .fighter .actor.harborUnit{animation:none!important}}
+@media(max-resolution:1.35dppx){
+ .warzone .fighter:not(.compact) .harborUnit{image-rendering:pixelated}
+}

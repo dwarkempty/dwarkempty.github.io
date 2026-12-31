@@ -96,7 +96,7 @@ const atlas=[
  ],
  [
   "路上的旅伴",
-  "夏音璃是和你一起出发的妹妹。「领航员」与「守夜人」记录她在不同阶段的模样。编队可以同时选用这两种形态。"
+  "夏音璃是和你一起出发的妹妹。「领航员」与「守钟人」记录她在不同阶段的模样。编队可以同时选用这两种形态。"
  ]
 ]
 const mates=[
@@ -109,7 +109,7 @@ const mates=[
  "巡灯弓手。她记得每一盏熄灭的灯，也记得最后一次替它添油的人。",
  "书库骑士。最后一个离开甲板的人，总是他。",
  "金发精灵伊莉丝把一小段黄昏藏在弓臂的蓝宝石里。她回眸时，弓上的白羽会先抖一下。",
- "银发红眸的守夜人。她把金色雪花绣在红裙上，每绣完一朵，就有一艘船循着铜钟声回港。"
+ "银发红眸的守钟人。她把金色雪花绣在红裙上，每绣完一朵，就有一艘船循着铜钟声回港。"
 ]
 const chapterOf=n=>Math.min(2,Math.floor((n-1)/6))
 const stageCode=n=>(chapterOf(n)+1)+' - '+((n-1)%6+1)
@@ -122,7 +122,7 @@ function chronicle(tab=0){
  let n=i*6+k+1;return `<button ${n>S.stage?'disabled':''} data-go=航${n}><span>${stageCode(n)}　${site}</span><b>${n<S.stage?'重战 ›':n===S.stage?'出征 ›':'未抵达'}</b></button>`
  }).join('')}</article>`).join('')
  if(tab===1)body+=atlas.map(([title,t])=>`<article class=chlog><strong>✦　${title}</strong><p>${t}</p></article>`).join('')
- if(tab===2)body+=mates.map((t,i)=>`<article class="chlog author">${face(i>=9?i+8:i)}<div><strong>${names[i>=9?i+8:i]}</strong><p>${t}</p></div></article>`).join('')
+ if(tab===2)body+=showIds.map(j=>`<article class="chlog author">${face(j)}<div><strong>${names[j]}</strong><p>${tales[j]}</p></div></article>`).join('')
  render('近岸航图',body,'关','journal')
 }
 function chapterScene(n){
@@ -131,9 +131,9 @@ function chapterScene(n){
  let [site]=ledger[n-1],done=n<S.stage
  let squad=enemyFleet('story',n)
  render(stageCode(n)+'　'+site,`<div class="logcover light${chapterOf(n)}"><small>第${'一二三'[chapterOf(n)]}区 · ${chapters[chapterOf(n)][0]}</small><h2>${site}</h2><b>${n%6?'航路遭遇':'首领战'} · ${squad.length} 名敌人</b></div>
- <div class=lineTitle>敌方阵容　<small>建议战力 ${fmt(threat('story',n))}</small></div>
+ <div class=lineTitle>敌方阵容　<small>${n%6?'普通关卡':'首领关卡'}</small></div>
  ${foeStrip('story',squad,n)}
- <div class=lineTitle>我方 · ${forms[S.form].name}　${fmt(power())}${back('编队','调整编队')}</div>
+ <div class=lineTitle>我方 · ${forms[S.form].name}${back('编队','调整编队')}</div>
  <div class=friends>${S.team.map(j=>face(j)).join('')}</div>
  ${act(done?'重演战斗 · 无奖励':'开始挑战','征'+n)}
  ${done?'':passageLink('story')}

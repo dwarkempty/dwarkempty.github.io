@@ -1,0 +1,245 @@
+/* The upgrade screen stays mounted during spending and inventory transfers. */
+.orbitView{--rim:#a9d9ff38;background:#0a1228;font-weight:510;color:#eef4ff}
+.orbitView .obBar{height:12.4cqw;letter-spacing:.04em;font-weight:650;background:linear-gradient(180deg,#081128bd,transparent);text-shadow:0 1px 5px #08132e;z-index:2}
+.orbitView .obBar span{font-size:3.5cqw;letter-spacing:.06em}
+.obBar i{font-style:normal;color:var(--accent);font-size:2.8cqw}
+.orbitView .uiGlyph{width:4.7cqw;height:4.7cqw}
+.orbitView .obBar .openView{border-radius:6cqw;width:auto;padding:0 2.7cqw;gap:1cqw;height:8.1cqw;font:600 3.25cqw system-ui;border:1px solid #ffe8b269;color:#ffecbe;background:linear-gradient(115deg,#423245c7,#0c193ccc);backdrop-filter:blur(5px)}
+.orbitView .obBar .openView .uiGlyph{width:4.1cqw;height:4.1cqw}
+.obStage .artHotspot{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:zoom-in}
+.orbitView .obName{flex:none;gap:2cqw;margin:0}
+.orbitView .obName button{background:#07152a78;width:9.3cqw;height:9.3cqw;backdrop-filter:blur(5px)}
+.obName .crewBadge small{font-size:3.15cqw;color:var(--accent)}
+.obName .crewBadge b{color:#ffe5a4;font-style:italic}
+.obName .crewBadge em{font-style:normal;color:#ffecc0;font-weight:700;font-variant-numeric:tabular-nums}
+.ob0 .obName{padding-bottom:2.1cqw;height:17cqw}
+.ob0 .obArt .poster{mask-image:linear-gradient(black 53%,transparent 93%)}
+.ob0 .obArt:after{background:linear-gradient(#07102f65,transparent 16%,transparent 41%,#0c1934bf 61%,#09132b 76%)}
+.ob0 .obStage:after{content:'';position:absolute;bottom:2%;right:5%;width:6.4cqw;height:6.4cqw;border-bottom:1px solid #ffeac26e;border-right:1px solid #ffeac26e;pointer-events:none}
+.orbitView .obSheet{background:radial-gradient(ellipse 77% 94% at 89% -20%,#4c759549,transparent),linear-gradient(132deg,#1c3151fa,#111e3b 70%);border-top-color:#efce905e;padding-inline:4.6cqw;scrollbar-width:thin;overscroll-behavior:contain;scroll-padding:2cqw}
+.orbitView:not(.ob4) .obSheet:before{color:var(--gold);text-shadow:0 0 10px #ffc765}
+.obStats{gap:1cqw 3.4cqw}
+.obStats div{background:linear-gradient(90deg,#b5d3eb0d,transparent);padding:.55cqw 1.2cqw;border-bottom-color:#c4dbff17}
+.obStats b{font-variant-numeric:tabular-nums}
+.orbitView .obHead strong{color:#fff0d1;font-family:serif}
+.orbitView .obRow button,.orbitView .obGrid button,.orbitView .obList{border-radius:2cqw}
+.orbitView .obRow .obGold{position:relative;overflow:hidden;background:linear-gradient(120deg,#fff0c6,#fad68e 70%,#ffca7b);border:1px solid #fff0c1;box-shadow:inset 0 -2px 0 #b777423a,0 .6cqw 2.5cqw #ffc46c17;color:#382338}
+.obGold:enabled:after,.lightBtn:enabled:after{content:'';position:absolute;pointer-events:none;inset:0;transform:translateX(-110%);background:linear-gradient(115deg,transparent 32%,#fff9 50%,transparent 64%);animation:flareGlide 6s 1.5s ease-in-out infinite}
+.lightBtn{position:relative;overflow:hidden}
+@keyframes flareGlide{0%{transform:translateX(-110%)}23%,100%{transform:translateX(110%)}}
+.orbitView .obNav{background:linear-gradient(#10213b,#0b152b);height:15.7cqw;box-shadow:0 -.8cqw 4cqw #040d201f;z-index:2}
+.orbitView .obNav button{position:relative;font-weight:650}
+.obNav button.on svg{filter:drop-shadow(0 0 5px #ffc140a8);animation:uiCard .26s}
+.obNav button.on:after{content:'';position:absolute;top:0;height:.9cqw;left:23%;right:23%;background:#fff3c5;border-radius:3px;box-shadow:0 0 7px #ffcd7f}
+.orbitView .extraLine{display:flex;align-items:center;justify-content:end;margin-top:1.3cqw}
+.orbitView .extraLine button{font-size:3.05cqw;gap:1.2cqw;color:#f4d29a;padding:.8cqw 0}
+.orbitView .extraLine .uiGlyph{width:3.9cqw;height:3.9cqw}
+.obMap .obLines path{stroke:#f2deac;stroke-opacity:.7;stroke-dasharray:600;animation:traceRoute 1s ease-out}
+@keyframes traceRoute{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.obMap button>span,.obHeart{position:relative}
+.obMap .obHeart{position:absolute}
+.obMap button.focus>span:before{content:'';position:absolute;inset:-1.85cqw;outline:1px dashed #ffe4a3;outline-offset:.5cqw;border-radius:50%;animation:spin 14s linear infinite}
+.obMap button.lit>span{box-shadow:0 0 0 1px #ffe2a58c,0 0 5cqw #ffc4795e}
+.obMap button small{padding:.35cqw 1.6cqw;font-weight:600}
+.obMap .obLines{overflow:visible}
+.obWeapon .weaponDisc{position:absolute;inset:20%;display:grid;place-items:center}
+.obWeapon .weaponDisc svg{width:90%;height:90%;animation:suspended 4s infinite ease-in-out}
+@keyframes suspended{0%,100%{translate:0 -1cqw}50%{translate:0 1cqw}}
+.weaponHalo{position:absolute;inset:7%;border:1px solid #dfbe788c;border-radius:50%;outline:1px dashed #dfbe7877;outline-offset:2.5cqw;animation:spin 38s linear infinite}
+.weaponHalo:before,.weaponHalo:after{content:'✦';position:absolute;color:#ffe5ac;top:47%;font-size:4cqw;line-height:1;left:-2cqw;text-shadow:0 0 8px #ffce71}
+.weaponHalo:after{left:auto;right:-2cqw}
+.orbitView .obWeapon small{bottom:9%;background:#1b2840bd;border-radius:3cqw;padding:.5cqw 2cqw}
+.ob4 .obArt:after{backdrop-filter:blur(15px);background:linear-gradient(#0a142cee,#1528459c 24%,#111d34 61%)}
+.ob4 .obStage{container-type:normal;display:block;place-items:stretch;flex:none;padding:1.5cqw 4cqw 0}
+.ob4 .obName{height:13cqw}
+.ob4 .markSlots{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:1.75cqw;margin:1cqw 0 2cqw}
+.ob4 .markSlot{position:relative;display:flex;flex-direction:column;height:21cqw;gap:1cqw;padding:.9cqw 0 0;border:1px solid var(--rim);border-radius:2.6cqw;color:#d1dff3;background:radial-gradient(ellipse at 50% 20%,#355276af,transparent 86%),#12213ad6}
+.markSlot .treasureIcon{width:12.3cqw;transition:transform .2s}
+.ob4 .markSlot.active{background:radial-gradient(ellipse at 50% 15%,#e6bc7361,transparent),#302946eb;border-color:var(--gold);box-shadow:inset 0 0 0 .5cqw #132348,0 0 3cqw #ffcc7333}
+.markSlot.active .treasureIcon{transform:translateY(-.75cqw) scale(1.1);filter:drop-shadow(0 0 5px #ffd87c6b)}
+.ob4 .markSlot span{font-size:3.1cqw;font-weight:650;line-height:1.22}
+.ob4 .markSlot b{font-size:2.85cqw;color:var(--set)}
+.waiting{position:absolute;right:.6cqw;top:.6cqw;width:1.75cqw;height:1.75cqw;background:#fc9877;border-radius:50%;box-shadow:0 0 0 1px #17203b,0 0 1.2cqw #ff906e}
+.markSummary,.markLabel,.markWallet,.setStrip,.pickValue,.goalPick,.markTabs{display:flex;align-items:center;justify-content:space-between}
+.ob4 .markSummary{width:100%;height:7.8cqw;font-size:3.6cqw}
+.ob4 .markSummary strong{font:700 4.45cqw serif;color:#ffe6b1}
+.ob4 .markSummary b{color:var(--jade)}
+.markTabs{width:100%;margin-top:1.8cqw;gap:.2cqw}
+.ob4 .markTabs button{position:relative;color:#c2d5ec;font-size:3.4cqw;line-height:10cqw;flex:1;border-bottom:2px solid transparent}
+.ob4 .markTabs button:nth-child(3){flex:1.42}
+.ob4 .markTabs button.active{font-weight:700;color:var(--pale);background:linear-gradient(transparent,#f9cc7724);border-color:var(--gold)}
+.ob4 .obSheet{min-height:0;max-height:none;flex:1;display:flex;flex-direction:column;padding:0;overflow:hidden;border-top:1px solid #9acafd3b;box-shadow:none}
+.ob4 .obSheet:before{display:none}
+.markScroll{min-height:0;overflow-y:auto;flex:1;overscroll-behavior:contain;overflow-anchor:none;padding:2.8cqw 4.3cqw 1.8cqw;scrollbar-width:thin}
+.markWallet{padding:1.2cqw 4cqw .55cqw;gap:1.7cqw;flex:none;border-top:1px solid var(--rule);background:#0c192b99}
+.markWallet span{color:#e5edff;display:flex;align-items:center;gap:1.1cqw;font-variant-numeric:tabular-nums;font-size:3.05cqw}
+.markWallet .treasureIcon{width:5.3cqw}
+.ob4 .markWallet button{color:var(--pale);background:#ffdf9212;font-size:3.25cqw;border:1px solid #ffda8f55;border-radius:5cqw;padding:.7cqw 2.1cqw}
+.markNotice{text-align:center;color:var(--jade);background:#0c192b99;font-size:3.05cqw;padding:.4cqw 0 1.4cqw;line-height:1.5;min-height:6.5cqw}
+.ob4 .markLabel,.offerSheet .markLabel{font-size:3.6cqw;font-weight:700;margin:1cqw 0 1.7cqw;line-height:1.35}
+.ob4 .markLabel small{color:#b9cee6;font-size:3cqw}
+.setCards,.mainPick,.lockedRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}
+.ob4 .setCards button{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:.9cqw;padding:2.6cqw 3cqw;border-radius:2.6cqw;background:linear-gradient(135deg,#3853757a,#13213c);border:1px solid #8eaedb59}
+.ob4 .setCards button span{display:flex;align-items:center;justify-content:space-between;color:var(--pale)}
+.ob4 .setCards em{font:500 3.2cqw system-ui;color:#d9ecff}
+.ob4 .setCards small{font:550 3.2cqw/1.5 system-ui}
+.ob4 .setCards b{display:block;font-size:3cqw;border-top:1px solid var(--rule);padding-top:1.6cqw;margin-top:1cqw}
+.ob4 .setCards button.selected,.ob4 .mainPick button.selected{border-color:#f6cf87;background:#e9a84c1c;color:var(--pale);opacity:1}
+.ob4 .met{color:var(--jade)}
+.ob4 .mainPick{grid-template-columns:repeat(3,1fr);margin:0 0 3.2cqw;gap:1.3cqw}
+.ob4 .mainPick button{border-radius:1.8cqw;border:1px solid #97b8ef44;line-height:9cqw;font-size:3.15cqw;background:#acd5ff09}
+.ob4 .reviewPending{color:var(--gold);line-height:9cqw}
+.setStrip{padding:2.6cqw 2.2cqw;border-radius:2cqw;background:#060f255e;color:var(--muted);font-size:3cqw;margin:0 0 3cqw}
+.setStrip b{font-size:3.2cqw}
+.lockedRows{margin:2cqw 0}
+.lockedRows span{color:#96abc6;padding:2cqw 2.5cqw;border-radius:1.6cqw;border:1px dashed #7696c340;font-size:3.1cqw}
+.ob4 .growMark{margin-top:3.2cqw}
+.orbitView .growMark button{flex-direction:row;gap:1.6cqw;min-height:11cqw}
+
+
+.subStats{display:grid;gap:1.1cqw}
+.ob4 .subStats>div,.ob4 .subStats>button,.pickValue,.offerList button{display:flex;align-items:center;justify-content:flex-start;gap:2.3cqw;width:100%;text-align:left;min-height:8.95cqw;padding:1cqw 2.2cqw;border:1px solid #91b1db30;background:#a4d4ff09;border-radius:2cqw;color:#e6f2ff}
+.subStats>button>i,.subStats>div>i{border-radius:50%;width:4.8cqw;line-height:4.8cqw;background:#06163470;text-align:center;color:#acbdd4;font-style:normal;font-size:3cqw}
+.ob4 .subStats button.chosen,.offerList button.active{border-color:#ffdc8bb8;background:linear-gradient(117deg,#97704e73,#78604c33);opacity:1}
+.subStats>button.chosen>i{background:#f8d289;color:#352330}
+.ob4 .subStats button:disabled{opacity:.7}
+.subStats strong,.pickValue strong,.offerList strong,.ob4 .subStats strong,.ob4 .pickValue strong{font:600 3.45cqw/1.2 system-ui}
+.subStats b,.pickValue b,.offerList b{color:var(--pale);font-size:3.6cqw}
+.tierPips{display:inline-flex;align-items:center;gap:1.7cqw;white-space:nowrap;color:var(--level);margin-left:auto;font-size:3.05cqw}
+.tierPips i{width:20cqw;height:1.8cqw;background:linear-gradient(90deg,var(--level) var(--pc),#7084a65c var(--pc));mask:repeating-linear-gradient(90deg,#000 0 10%,transparent 10% 12.5%);transform:skewX(-16deg)}
+.offerList{display:grid;gap:1.4cqw;overflow:auto;padding:1.4cqw 0}
+.offerList button{min-height:11.4cqw}
+.ob4 .goalPick{margin:2.2cqw 0;font-size:3.15cqw;gap:2cqw}
+.goalPick select{min-width:0;flex:1;appearance:none;color:#f2f7ff;font:600 3.3cqw system-ui;padding:1.7cqw 5cqw 1.7cqw 2.5cqw;border-radius:2cqw;border:1px solid #93b3df42;background:linear-gradient(45deg,transparent 50%,#ffdfa4 50%) right 3.5cqw center/1cqw 1cqw no-repeat,linear-gradient(135deg,#ffdfa4 50%,transparent 50%) right 2.5cqw center/1cqw 1cqw no-repeat,#0e1c34}
+.goalPick option{background:#13203b;color:white}
+.goalPick select:disabled{opacity:.5}
+.ob4 .candidate{background:#0b1c38c9;padding:1.9cqw 2.4cqw;border:1px solid #95bcfe3d;border-radius:2.5cqw}
+.ob4 .candidate.matched{border-color:#87ebcd94;box-shadow:inset 0 0 6cqw #81fddb0b}
+.candidate .markLabel{margin:0;color:#acceff;font-size:3.15cqw;min-height:5cqw}
+.candidate.matched .markLabel{color:var(--jade)}
+.candidate .pickValue{background:none;border:0;padding:0;min-height:6.7cqw}
+.candidate .optionCount{font-size:3.2cqw;color:#ffdc94}
+.ob4 .rollActions{position:sticky;bottom:-2cqw;margin-top:1.6cqw;z-index:2;background:linear-gradient(#132342ee,#111f3c);backdrop-filter:blur(10px);padding:1.3cqw 0 1.5cqw;border-top:1px solid var(--rule)}
+.rollActions .obRow{margin:0 0 1.6cqw;gap:1.4cqw}
+.rollActions .obRow:last-child{margin:0}
+.ob4 .rollActions .obRow button{font-size:3.4cqw;padding:.9cqw .6cqw}
+.rollActions .obRow button small{font-size:2.7cqw}
+.ob4 .rollActions .obRow button:disabled{opacity:.51}
+.studioEmpty{display:grid;gap:1.5cqw;justify-items:center;padding:5cqw 0}
+.studioEmpty .treasureIcon{width:20cqw}
+.studioEmpty .obRow{min-width:56cqw}
+.ob4 .moveList{display:grid;gap:1.7cqw}
+.ob4 .swapRow{display:grid;grid-template-columns:12.5cqw minmax(0,1fr) 16cqw;align-items:center;gap:2.1cqw;border-radius:2.4cqw;padding:2.15cqw;background:#96b8ed0e;border:1px solid #aac3ff30}
+.swapRow .face{width:100%;border-radius:2cqw}
+.swapRow div{min-width:0;line-height:1.6}
+.ob4 .swapRow strong{font-size:3.45cqw}
+.swapRow div>span{color:var(--gold);font-size:2.9cqw}
+.ob4 .swapRow small{font-size:2.85cqw;overflow-wrap:anywhere}
+.ob4 .swapRow button{display:flex;gap:.4cqw;align-items:center;min-height:10.5cqw;color:#ffe3ac;border:1px solid #ffe3ac70;background:#e9b85814;font-size:3.05cqw;border-radius:2cqw}
+.ob4 .swapRow button svg{width:3.6cqw}
+@media(max-height:750px),(min-aspect-ratio:11/20){
+ .ob4 header.obBar,.ob4 .obName{height:10.7cqw}
+ .ob4 .obStage{padding-top:.2cqw}
+ .ob4 .markSlot{height:16.6cqw;gap:.2cqw}
+ .ob4 .markSlot .treasureIcon{width:10.4cqw}
+ .ob4 .markSummary{width:100%;height:5.8cqw}
+ .ob4 .markTabs{margin-top:1cqw}
+ .ob4 .markTabs button{line-height:8.4cqw}
+ .ob4 .obNav{height:13cqw}
+ .ob4 .markScroll{padding-top:1.5cqw}
+ .ob4 .subStats button,.ob4 .subStats>div{min-height:7.55cqw;padding-block:.65cqw}
+ .ob4 .markLabel{margin:.55cqw 0 .9cqw}
+ .ob4 .candidate{padding:1.3cqw 2cqw}
+ .ob4 .goalPick{margin:1.4cqw 0}
+ .ob4 .rollActions{margin-top:.8cqw;padding-top:.8cqw}
+ .ob4 .rollActions .obRow button{min-height:8.7cqw;padding:.55cqw .35cqw}
+ .ob4 .markWallet{padding-top:.6cqw}
+ .ob4 .markNotice{min-height:5cqw;padding:.25cqw 0 .8cqw}
+}
+
+
+.ob4 .rollActions{bottom:0;padding:.8cqw 0 1cqw;margin-top:1cqw;border:0;background:linear-gradient(#192b49,#111e39)}
+.ob4 .rollActions .goalPick{margin:.65cqw 0 1.45cqw}
+.ob4 .rollActions .candidate{margin-bottom:1.35cqw;padding:1.2cqw 2.35cqw}
+.ob4 .rollActions .candidate .markLabel{margin:0;min-height:4.8cqw}
+.ob4 .rollActions .pickValue{min-height:5.6cqw}
+.ob4 .rollActions .optionCount{min-height:5.1cqw}
+.ob4 .markScroll:has(.rollActions){padding-bottom:0}
+.ob4 .swapRow{min-height:22cqw}
+.ob4 .swapRow div small:last-child:nth-of-type(2){font-size:2.7cqw;line-height:1.4}
+.ob4 .swapRow .face{image-rendering:auto}
+.orbitView[data-mode="1"] .markScroll:has(.rollActions){display:flex;flex-direction:column;overflow:hidden;justify-content:space-between}
+.rollBody{flex:auto;min-height:0;overflow:auto;scrollbar-width:thin}
+.rollActions{flex:none}
+.ob4 .subStats button:disabled{opacity:.82}
+.ob4 .tierPips i{display:block;width:18cqw;height:1.55cqw}
+.ob4 .markTabs button{white-space:nowrap}
+@media(max-height:750px),(min-aspect-ratio:11/20){
+ .ob4[data-mode="1"] .obName{height:8.8cqw}
+ .ob4[data-mode="1"] .obName strong{font-size:4.15cqw}
+ .ob4[data-mode="1"] .crewBadge>div{display:flex;align-items:center;gap:1.7cqw}
+ .ob4[data-mode="1"] .crewBadge small{font-size:0}
+ .ob4[data-mode="1"] .crewBadge em{font-size:3.3cqw}
+ .orbitView.ob4[data-mode="1"] .obName .crewBadge .actor.harborUnit{width:8cqw}
+ .ob4[data-mode="1"] .obName button{width:8cqw;height:8cqw}
+ .ob4[data-mode="1"] .markSlot{height:15cqw}
+ .ob4[data-mode="1"] .markSlot .treasureIcon{width:9.7cqw}
+ .ob4[data-mode="1"] .markSummary{height:5.2cqw}
+ .ob4[data-mode="1"] .markSlots{margin-block:1.6cqw 1cqw}
+ .ob4 .rollBody>.markLabel{font-size:3.15cqw;margin:.1cqw 0 1cqw}
+ .ob4 .rollBody>.subStats{gap:.8cqw}
+ .ob4 .rollBody .subStats>button{min-height:7cqw;padding:.55cqw 2.1cqw}
+ .ob4 .rollActions{padding:0;margin:.4cqw 0}
+ .ob4 .rollActions .candidate{display:flex;flex-direction:row-reverse;align-items:center;padding:.85cqw 1.9cqw;margin-bottom:1cqw}
+ .ob4 .rollActions .candidate .markLabel>span{display:none}
+ .ob4 .rollActions .candidate .markLabel small{display:none}
+ .ob4 .rollActions .optionCount{white-space:nowrap}
+ .ob4 .pickValue{min-height:7.1cqw;margin-right:1.2cqw}
+ .ob4 .pickValue .tierPips i{width:12cqw}
+ .ob4 .rollActions .goalPick{margin:.8cqw 0 1cqw}
+ .ob4 .rollActions .obRow{margin:0 0 1cqw}
+}
+
+
+.obStats>div{position:relative}
+.statGain{position:absolute;pointer-events:none;right:1cqw;top:-1cqw;z-index:3;color:#84ffe1;text-shadow:0 1px 3px #0b142b,0 0 3px #083530;font:700 3.6cqw system-ui;animation:riseStat .94s ease-out forwards}
+@keyframes riseStat{from{opacity:0;transform:translateY(1.5cqw) scale(.75)}20%{opacity:1}to{opacity:0;transform:translateY(-4cqw)}}
+.obName,.ob0 .artHotspot{touch-action:pan-y}
+.orbitView .selectCopy{width:100%;min-height:10cqw;gap:1.7cqw;background:linear-gradient(120deg,#f0bc6021,transparent);margin-top:2cqw;padding:1.7cqw 2.6cqw;border:1px solid #ffcf8540;border-radius:1.8cqw;color:#ffdea2;font-weight:600}
+.selectCopy svg{margin-left:auto}
+.chooseLayer .face{width:17cqw}
+.chooseLayer .hostFoot{margin-top:4cqw}
+
+
+/* These three stages must keep the same hit targets while the description scrolls. */
+.orbitView:is(.ob1,.ob2,.ob3) .obStage{
+ flex:0 0 min(91cqw,calc(100dvh - 108cqw));
+ min-height:0; contain:size layout;
+}
+.orbitView:is(.ob1,.ob2,.ob3) .obSheet{
+ flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overflow-anchor:none;
+ padding-bottom:max(4cqw,env(safe-area-inset-bottom));
+}
+.ob3 .obWeapon .weaponDisc svg{animation:none}
+.orbitView:is(.ob1,.ob2) .obMap button{width:min(16cqw,17cqh)}
+.orbitView:is(.ob1,.ob2) .obMap button>span{box-sizing:border-box}
+.orbitView:is(.ob1,.ob2) .obMap button.focus>span{border-width:1px}
+
+
+.pool21 .summonTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25cqw;margin:2.2cqw 0}
+.pool21 .summonTabs button{padding:1.3cqw .4cqw;color:#c2d4f5;background:#162744;border:1px solid #5076a6a8;border-radius:2cqw;font:700 3.6cqw system-ui;min-height:12.5cqw}
+.pool21 .summonTabs button small{display:block;font:500 2.8cqw system-ui;color:inherit;opacity:.8}
+.pool21 .summonTabs button.selected{background:linear-gradient(120deg,#ffedc6,#ffcd83);color:#462f32;border-color:#ffedbb;box-shadow:0 0 3cqw #ecbf7030}
+.pool21 .banner.callHero{height:min(66cqw,35dvh);margin:1.5cqw 0;background-position:50% 8%;border:1px solid #ffdc92aa;border-radius:3cqw 6cqw 3cqw 3cqw;animation:uiFade .3s}
+.pool21 .callHero .bcopy{width:100%;padding:13cqw 3cqw 2.5cqw;background:linear-gradient(transparent,#0b1432e6);left:0;bottom:0}
+.pool21 .callHero .bcopy small{color:#ffd481}
+.callRow,.urLine{display:flex;align-items:center;justify-content:space-between;gap:1cqw;margin:2cqw 0}
+.callRow .ghost{margin:0}
+.urLine button{flex:1;min-width:0}
+.urLine button .face{border-radius:2cqw;box-shadow:0 0 0 1px #ffd88e8a}
+.urLine button small{color:#f4e9d4;font:600 2.9cqw system-ui;margin-top:1cqw;white-space:nowrap}
+.callProgress{margin:3cqw 0 1cqw}
+.callProgress b{color:#ffe39d}
+.pool21 .draws{margin:2cqw 0}
+.pool21 .previewLamp{margin:2.4cqw 0}
+

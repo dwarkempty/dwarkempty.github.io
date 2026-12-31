@@ -8,7 +8,7 @@ function chargeAura(w,me,u,e){
  if(w.reduced||!e.special)return
  const m=me.querySelector('.motion')
  const seal=sigilNode(m,'chargeSeal el'+u.e)
- const prime=!u.side&&quality[u.j]==='UR+'
+ const prime=!u.side&&quality[u.j]==='UR'
  if(prime||u.chief)seal.classList.add('crowned')
  warMotion(w,seal,[{transform:'rotate(-45deg) scale(.23)',opacity:0},{transform:'rotate(0) scale(1.05)',opacity:.94,offset:.43},{transform:'rotate(36deg) scale(1.22)',opacity:0}],0,.66)
  const area=sigilNode(m,'castFloor')

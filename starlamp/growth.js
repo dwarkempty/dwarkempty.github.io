@@ -10,7 +10,11 @@ const passive=['星河指引','赤羽剑意','碧叶祝福','雪境追踪','日�
 const growthType=[1,0,2,0,2,1,0,2,0]
 const roles=['攻击','防御','生命']
 const XIA=17
-const featured=[0,8,XIA]
+const featured=[0,34,XIA,35]
+const standardUR=[0,1,7,8,32,33]
+const poolOrder=[0,2,1,3]
+const limitedPool=j=>featured.slice(1).includes(j)?featured.indexOf(j):0
+const canInvite=j=>crewHas(j)&&j>=18&&!limitedPool(j)
 passive[XIA]='霜夜守望'
 growthType[XIA]=2
 function upgradeSave(s){
@@ -18,7 +22,7 @@ function upgradeSave(s){
  if(!s.heroes[XIA]){
   while(s.heroes.length<XIA)s.heroes.push(null)
   s.heroes[XIA]={own:false,stars:5,copies:0,level:1}
-  s.pity[2]=0;s.luck[2]=0;s.bells=30;s.banner=2
+  s.pity[2]=0;s.luck[2]=0;s.bells=30;s.banner=s.total?2:0
   s.navXia=false
  }
 }
@@ -26,46 +30,20 @@ function initLegacy(s){
  if(s.heroes)return
  s.heroes=quality.slice(0,9).map((q,j)=>({own:j<s.count,stars:startStar(j),copies:j===0?1:0,level:1}))
  s.sand=[4,0,0,0];s.tickets=30;s.pity=[0,0];s.luck=[0,0];s.hits=Array(8).fill(0)
- s.shards=0;s.total=0;s.banner=1
+ s.shards=0;s.total=0;s.banner=0
 }
 const heroBase=j=>j>=18?newcomers[j-18][4]:j===XIA?2860:[1680,1610,1470,1605,1740,1930,2010,2220,2820][j]
-const growthScale=(j,star,level)=>(1+.16*(star-startStar(j))+.015*(level-1))*1.23**(tier(star))
-function stats(j,star=S.heroes[j].stars,level=S.heroes[j].level,relic){
- let base=heroBase(j)
- let scale=growthScale(j,star,level)
- let pct=5*(1+tier(star)),k=growthType[j]
- let values=[.36,.22,3].map((x,i)=>Math.floor(base*x*scale*(i===k?1+pct/100:1)))
- let [a,d,h]=values
- let extra=S.heroes[j].path?pathStats(j,star,values,relic):{}
- return {values,pct,power:Math.round(a*1.25+d+h*.11),cap:10*star,...extra}
-}
-function fee(j,s=S.heroes[j].stars){
- let f=tier(s+1),cross=s%5===0
- return {copies:cross?Math.max(1,f-1):0,dust:s===4?2:4+2*Math.max(f-1,0)+(cross?0:(s%5-1)),gold:200*(f+1)+s*40}
-}
-function grow(j){
- let h=S.heroes[j];if(!h?.own||h.stars>=25)return false
- let {copies,dust,gold}=fee(j),e=element[j]
- if(S.sand[e]<dust||S.gold<gold||h.copies<copies)return false
- h.copies-=copies;S.sand[e]-=dust;S.gold-=gold;h.stars++;return true
+function stats(j){
+ const h=S.heroes[j],base=heroBase(j),level=h.level,k=growthType[j],pct=12
+ const values=[4,2.65,104].map((x,i)=>Math.floor(base*x*(1+.035*(level-1))*(i===k?1+pct/100:1)))
+ const [atk,def,hp]=values
+ return orbitStats(j,{values,pct,cap:100,guard:0,follow:0,leech:0,mods:{},power:Math.round(atk*1.25+def+hp*.11)})
 }
 function pull(s,banner,random=Math.random){
- let r=random(),pick=a=>a[Math.floor(random()*a.length)]
- let j=banner&&s.pity[banner]>=29?featured[banner]:!banner&&s.pity[0]>=29?pick([0,1,5,7]):
- banner&&r<.01?featured[banner]:r<.05?pick([0,1,5,7]):r<.2||s.luck[banner]>=9?pick([2,3,4,6]):r<.5?pick([13,14,15,16]):pick([9,10,11,12])
- s.total++
- s.luck[banner]=s.heroes[j]?0:s.luck[banner]+1
- s.pity[banner]=(banner?j===featured[banner]:quality[j]==='UR')?0:s.pity[banner]+1
- let fresh=false,qty=0
- if(s.heroes[j]){
-  let h=s.heroes[j];fresh=!h.own;if(fresh)h.own=true;else h.copies++
- }else{
-  s.hits[j-9]++;qty=j<13?1:3;s.sand[element[j]]+=qty;s.shards+=qty
- }
- return {j,fresh,qty}
+ return crewPull(s,banner,random)
 }
 function multi(n){
- if(n!==1&&n!==10)return
+ if(!poolOrder.includes(S.banner)||n!==1&&n!==10)return
  let free=bellSpend(n),charge=Math.max(n-free-S.tickets,0)*300
  if(S.gem<charge)return
  S.gem-=charge;S.tickets=Math.max(S.tickets-(n-free),0);S.bells-=free
@@ -75,10 +53,10 @@ function multi(n){
 function bellSpend(n){return S.banner===2?Math.min(S.bells,n):0}
 function echoBonus(s){
  if(!s.team.includes(XIA))return 0
- let rank=tier(s.heroes[XIA].stars)
+ let rank=s.heroes[XIA].orbit?.rank||0
  return 5+rank*2+(s.team.includes(0)?3:0)
 }
 function power(team=S.team){
- let sum=team.reduce((a,n)=>a+stats(n).power,0)+S.atk
+ let sum=team.reduce((a,n)=>a+stats(n).power,0)
  return sum+Math.floor(sum*echoBonus({team,heroes:S.heroes})/100)+(S.beacon?lightPower(S.beacon.lights,team):0)
 }

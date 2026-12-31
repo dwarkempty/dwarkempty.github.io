@@ -1,52 +1,17 @@
 // 灯火归航 · limited encounter, profile and harbor companion
-let bellBack='池2',bellPart=0
-const bellText=[
- ['暮星港 · 防波堤','天色暗下来，白石堤上的灯一盏接一盏亮了。'],
- ['夏音璃——守夜人','「找到你了。」夏音璃把食指轻轻抵在唇边。红缎带在风里一扬，铜钟响了。'],
- ['夏音璃——守夜人','「你听，第三声。最后一艘船回港了，我也等到你了。」']
-]
+// The summoning director owns all entrance sequences.
 function chime(){if(!S.quietBell)harborSound.cue('bell')}
 const bellStrip=()=>`<div class=bellstrip><span>专属灯券 <b>× ${S.bells}</b></span><button data-go=试映>登场预览 ▷</button></div>`
 function bellTrait(own){
- let buff=5+tier(S.heroes[XIA].stars)*2
- return `<div class=belltrait><strong>✧ 灯火共鸣</strong>　上阵时全队战力 +${buff}%<small>每跨一阶再加 2 个百分点。守夜人是夏音璃的 SP 形态。与 UR 领航员同时编入队伍时额外 +3%。</small><div class=bellopts>${back('重温','▷ 登场演出')}${own?back('陪伴',S.navXia?'换回原领航员':'让守夜人引路'):''}</div></div>`
-}
-function bellScene(){
- let c=document.querySelector('#cover')
- let [name,line]=bellText[bellPart]
- c.hidden=false
- c.innerHTML=`<section role=dialog aria-label="灯火归航" class="bellScene step${bellPart}">
- ${poster(XIA)}
- <div class=glowbell></div>
- <div class=dial aria-hidden=true>${repeat(12,j=>'<span style="--turn:'+30*j+'deg">✦</span>')}</div>
- <div class=motes aria-hidden=true>${repeat(28,j=>'<b style="left:'+((j*49)%97)+'%;top:'+(20+j*23%76)+'%;animation-delay:-'+j*.29+'s">✧</b>')}</div>
- <div class=sceneTop><button data-go=铃声>${S.quietBell?'开启钟声':'关闭钟声'}</button><button data-go=略过>跳过 〉</button></div>
- <div class=lines><div>${bellPart===2?tagQ(XIA)+' 灯火归航 · ':''}${name}</div>
- ${bellPart===2?stars(5):''}<p>${line}</p>
- <button class=sceneNext data-go=敲钟>${bellPart===0?'点亮提灯':bellPart===1?'接过星灯':bellBack==='续灯'?'继续揭晓':bellBack==='结果'?'查看唤星结果':bellBack==='养成'?'返回旅伴档案':'返回唤星塔'}　✦</button></div></section>`
-}
-function meetBell(back){
- bellBack=back;bellPart=0;bellScene()
+ let buff=5+orb(XIA).rank*2
+ return `<div class=belltrait><strong>✧ 灯火共鸣</strong>　上阵时全队攻防生命 +${buff}%<small>星轨每升一阶再加 2 个百分点。守钟人是夏音璃的 SP 形态。与 UR 领航员同时编入队伍时额外 +3%。</small><div class=bellopts>${back('重温','▷ 登场演出')}${own?back('陪伴',S.navXia?'换回原领航员':'让守钟人引路'):''}</div></div>`
 }
 function bellUI(n){
- if(n==='试映'||n==='重温')return meetBell(n==='试映'?'池2':'养成')
- if(n==='铃声'){
-  S.quietBell=!S.quietBell;savePort()
-  document.querySelector('.sceneTop button').textContent=S.quietBell?'开启钟声':'关闭钟声'
-  if(!S.quietBell)chime()
-  return
- }
- if(n==='略过')return go(bellBack)
- if(n==='敲钟'){
-  if(bellPart===2)return go(bellBack)
-  if(!bellPart)chime()
-  bellPart++;return bellScene()
- }
  if(n==='陪伴'&&S.heroes[XIA].own){
-  S.navXia=!S.navXia;draw();msg(S.navXia?'守夜人来到了主城':'领航员已回到主城');return
+  S.navXia=!S.navXia;S.lookout=S.navXia?17:0;draw();msg(S.navXia?'守钟人来到了主城':'领航员已回到主城');return
  }
  if(n==='引路'&&S.navXia){
-  return show('夏音璃——守夜人','<div class=guide><img src="bell-guide.webp?v=av6" alt="夏音璃"></div><p>'+(S.team.includes(XIA)?S.team.includes(0)?'看，地图上这两点灯火，刚好把回家的路连起来了。':'起雾的时候，跟着钟声走。我会在岸边等你。':'今天也带我一起出海吧？钟上的缎带我系好啦。')+'</p>'+act('查看守夜人','档17')+act('调整编队','编队'))
+  return show('夏音璃——守钟人','<div class=guide>' + face(17) + '</div><p>'+(S.team.includes(XIA)?S.team.includes(0)?'看，地图上这两点灯火，刚好把回家的路连起来了。':'起雾的时候，跟着钟声走。我会在岸边等你。':'今天也带我一起出海吧？钟上的缎带我系好啦。')+'</p>'+act('查看守钟人','档17')+act('调整编队','编队'))
  }
  return false
 }

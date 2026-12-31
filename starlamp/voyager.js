@@ -1,29 +1,11 @@
 const seaSprite=i=>`<span aria-hidden=true class="actor beast" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%"></span>`
-const originalArt=j=>`--pic:url(duo${Math.floor(heroIcon(j)/2)}.webp);--side:${heroIcon(j)%2?100:0}%;--fx:${[18,87,23,82,22,83,20,83,19,81,24,88,22,82,17,81,16,83,15,85,16,86,11,86,17,87,20,85][heroIcon(j)]}%;--fy:${[19,17,18,9,10,17,15,9,19,17,8,12,12,12,6,36,10,8,8,9,4,12,3,15,20,18,6,15][heroIcon(j)]}%`
-const sceneTitles=['星图穹顶','枫火剑庭','百草温室','霜林雪岭','拂晓城垒','月蚀幻镜','花火灯市','冰湖深处','时砂回廊','暮雪钟楼','纸翼天际','水母幽庭','深蓝沉船','绯雪古塔','万卷图室','夜幕剧场','白羽圣堂','迎风扬帆','风暴管风琴','流金花夜','弦月海鳐','地心熔炉','黑潮之眼','金隼决斗场','铃兰春庭','极光鲸歌','星环花园','蚀日火山']
-const artEdition=()=>typeof S!=='undefined'&&S.oldArt
-// Face center as a percentage of the full image, followed by the crop zoom.
-const urFocus={8:[41.5,16,3.45],17:[43,14.7,3.1],33:[49.5,16.9,2.94],34:[41.6,19.5,2.65],35:[48,19.3,2.53]}
-function flashArt(j){
- if(artEdition())return originalArt(j)
- if(urFocus[j]){
-  const [cx,cy,zoom]=urFocus[j],vertical=zoom*16/11
-  return `--pic:url(ur${j}.webp?v=av6);--side:50%;--fx:${(cx*zoom-50)/(zoom-1)}%;--fy:${(cy*vertical-50)/(vertical-1)}%;--zoom:${zoom*100}%`
- }
- const i=heroIcon(j),[x,y]=faceFocus[i]||[i%2?75:25,16]
- return `--pic:url(folio${Math.floor(i/2)}.webp);--side:${i%2?100:0}%;--fx:${(x*5-50)/4}%;--fy:${(y*5-50)/4}%;--zoom:500%`
-}
-const faceFocus=[[26,22],[76,24],[27,18],[74,13],[27,18],[75,25],[25,22],[75,16],[26,21],[75,18],[32,21],[74,17],[27,17],[76,34],[27,15],[78,22],[28,24],[74,23],[26,18],[77,22],[23,25],[75,21],[25,19],[81,24],[25,23],[75,23],[26,20],[75,17]]
-function changeArt(){
- S.oldArt=!S.oldArt
- draw()
-}
-const newFace=j=>`<span aria-hidden=true class="face newFace" style="${flashArt(j)}"></span>`
-const poster=j=>`<span class="poster ${artEdition()?'archivePic':urFocus[j]?'scenePic v6Art':'scenePic'}" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}"></span>`
+const artEdition=()=>false,urFocus={},flashArt=j=>crewArt(j)
+const newFace=j=>`<span aria-hidden=true class="face newFace" style="${isHymn(j)?hymnFace():flashArt(j)}"></span>`
+const poster=j=>`<span class="poster scenePic v6Art" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}"></span>`
 const showIds=[0,1,2,3,4,5,6,7,8,17]
 let imagePos=0,albumTo='名册',pictureTo='画廊',hideText=false
 function album(){
- render('旅伴画廊',`<div class=folioNav><button data-go=换画册>${artEdition()?'旧版 · 切换新绘':'全身新绘 · 切换旧版'}</button><button data-go=灯塔画>特别篇 · 海岬巡灯员</button></div><div class=folio>${showIds.map((j,i)=>`<button data-go=画卷${i} class="${band(j)}">${poster(j)}<span>${tagQ(j)}　${names[j]}<small>${jobs[j]} · ${houses[element[j]]}</small></span></button>`).join('')}</div>`,albumTo,'gallery')
+ render('旅伴画廊',`<div class=folio>${showIds.map((j,i)=>`<button data-go=画卷${i} class="${band(j)}">${poster(j)}<span>${tagQ(j)}　${names[j]}<small>${jobs[j]} · ${houses[element[j]]}</small></span></button>`).join('')}</div>`,albumTo,'gallery')
 }
 function displayPicture(){
  let j=showIds[imagePos]
@@ -32,8 +14,8 @@ function displayPicture(){
  cover.innerHTML=`<section role=dialog aria-label="旅伴立绘" class="illustration folioView ${hideText?'plain':''}" style="${flashArt(j)}">
  <button class=artFull data-go=收起字 aria-label="切换立绘说明">${poster(j)}</button>
  <button class=artClose data-go="${pictureTo}" aria-label=关闭>×</button>
- <div class=artText><button class=edition data-go=换画>${artEdition()?'看新绘':'看旧版'}</button><small>${String(imagePos+1).padStart(2,'0')} / ${showIds.length}　·　${artEdition()?jobs[j]:sceneTitles[imagePos]}</small>
- <h2>${names[j]} ${tagQ(j)}</h2><p>「${tales[j]}」</p>
+ <div class=artText><button class=edition data-go=换画>${S.showSource?'看高清':'看原画'}</button><small>${String(imagePos+1).padStart(2,'0')} / ${showIds.length}　·　${jobs[j]}</small>
+ <h2>${names[j]} ${tagQ(j)} ${j===XIA?back('衣装','时装'):''}</h2><p>「${tales[j]}」</p>
  <div class=row>${back('上幅','‹ 上一位')}${back('画档','旅伴档案')}${back('下幅','下一位 ›')}</div></div></section>`
 }
 // 画廊支持单指横滑。点击图片可临时将说明隐藏。
@@ -58,7 +40,7 @@ const seaNav=['远航','星兽','图鉴','灯阵','海图']
 let monsterTab=0,petTab=0
 function seaPage(index,body){
  const o=S.ocean
- page('群星远航',`<div class=seaTop><span>✦ 战力 ${fmt(power())}</span><b>◈ 月珠 ${fmt(S.pearl)}</b></div>
+ page('群星远航',`<div class=seaTop><span>${forms[S.form].name} · ${S.team.length} 人</span><b>◈ 月珠 ${fmt(S.pearl)}</b></div>
  <div class="tabs seaTabs">${channels.map((c,i)=>`<button data-go=${c} class="${i===index?'selected':''}">${seaNav[i]}</button>`).join('')}</div>${body}`,'关','starpage voyagePage')
 }
 function seaReport(n){
@@ -81,14 +63,14 @@ function seaView(){
  <div class=lineTitle>${step===10?'领主封锁':'选择航线'}${back('航说','规则')}</div>
  <div class=routePick>${[0,1].map(k=>`<button data-go=择路${k} class="${r===k?'on':''}">${k?'险滩 · 月珠 +2':'顺流 · 稳步前行'}<small>${omens[forecast(n,k)]}</small></button>`).join('')}</div>
  <div class=foes>${fleet.map(u=>`<button data-go=兽览${u.img-16}>${seaSprite(u.img-16)}<small style="color:${tints[u.e]}">${u.name}</small></button>`).join('')}</div>
- <div class=row><small>建议战力 ${fmt(Math.round(seaLimit(n)*(r?1.09:1)))}</small><small>首胜　月珠 ×${gift.pearl}　${back('航奖','详情')}</small></div>
- ${power()<seaLimit(n)*(r?1.09:1)?'<div class=atSea>'+back('随船淬炼','随船淬炼 · 补足战力')+back('巡游宝箱','巡游补给')+'</div>':''}
+ <div class=row><small>${r?'险航':'常规航线'}</small><small>首胜　月珠 ×${gift.pearl}　${back('航奖','详情')}</small></div>
+
  ${act('扬帆出战','征海')}${passageLink('sea')}
  <div class=seaTools>${back('远航阵','编队 '+S.team.length+'/5') }${back('星兽',o.pet<0?'携带星兽':mascots[o.pet][0])}${back('航藏','遗物 '+o.bag.length+'/5')}</div>
  <div class=seaTools>${back('旅伴','养成旅伴')}${back('船坞','船坞'+(hullFree()?' · '+hullFree()+' 点':''))}${back('星灯台','星灯台')}</div>`)
 }
 function seaHelp(){
- show('航行规则',`<p>12 片海域，每片 10 战。依次航行晴海、暮潮和蚀夜。每战恢复全员生命，败退不扣资源，首胜推进进度。</p><p>两条航线的守军和天气不同。险滩敌人攻防生命额外提高 9%，首胜多获 2 月珠。点击敌人可查看技能。</p><p>每片海域第 1、3、5、7、9 战后各选一件遗物，第 10 战击败领主后清空。本航程遗物直接作用于队战属性，未计入面板战力。</p><p>暮潮敌人额外穿透 14%，蚀夜再获得 10% 吸血。阵型、星器、星兽均可使用。灯阵与图鉴也能获取月珠。</p>${act('返回远航','远航')}`)
+ show('航行规则',`<p>12 片海域，每片 10 战。依次航行晴海、暮潮和蚀夜。每战恢复全员生命，败退不扣资源，首胜推进进度。</p><p>两条航线的守军和天气不同。险滩敌人攻防生命额外提高 9%，首胜多获 2 月珠。点击敌人可查看技能。</p><p>每片海域第 1、3、5、7、9 战后各选一件遗物，第 10 战击败领主后清空。本航程遗物直接作用于队战属性，进入战斗后生效。</p><p>暮潮敌人额外穿透 14%，蚀夜再获得 10% 吸血。阵型、星器、星兽均可使用。灯阵与图鉴也能获取月珠。</p>${act('返回远航','远航')}`)
 }
 function seaMap(){
  const o=S.ocean
@@ -129,11 +111,11 @@ function puzzleHome(){
  ${done?'<center class=boost>✦ 已点亮 · 奖励已领取</center>'+act(o.won.length===120?'全部完成 · 回到远航':'下一道谜题',o.won.length===120?'远航':'下一谜'):`<div class=row>已走 ${b.count} 步 ${back('提示灯','提示一步') }${back('再排灯','重新开始')}</div>${drops({pearl:4,gold:8000,crystal:2})}`}
  </article><div class=shortcuts>${k?back('谜题'+(k-1),'上一关'):''}${back('星兽','培养星兽') }${k<119?back('谜题'+(k+1),'下一关'):''}</div>`)
 }
-function saveOcean(){savePort()}
+function saveOcean(){localStorage.setItem(key,JSON.stringify(S))}
 function voyagerUI(n){
  const o=S.ocean
- if(n==='换画册'){changeArt();return album()}
- if(n==='换画'){changeArt();return displayPicture()}
+ if(n==='换画册'){return album()}
+ if(n==='换画'){S.showSource=!S.showSource;localStorage.setItem(key,JSON.stringify(S));return displayPicture()}
  if(n==='灯塔画'){
   const cover=document.querySelector('#cover')
   cover.hidden=false
@@ -150,7 +132,7 @@ function voyagerUI(n){
   if(n==='画档')return detail(showIds[imagePos],'画廊')
   if(n==='赏图'||n.startsWith('画卷')){
    if(document.querySelector('.invite'))albumTo='星潮'
-   imagePos=n==='赏图'?heroIcon(current):+n.slice(2)
+   imagePos=n==='赏图'?showIds.indexOf(current):+n.slice(2)
    pictureTo=n==='赏图'?'养成':'画廊';hideText=false
   }else if(n==='收起字')hideText=!hideText
   else imagePos=(imagePos+(n==='上幅'?showIds.length-1:1))%showIds.length
@@ -214,14 +196,6 @@ function dockControls(n){
   if(n.startsWith('配船')?!fitHull(i):!improveHull(i))return msg('请先卸下一件组件')
   saveOcean();shipyard();document.querySelector('.page').scrollTop=top;return
  }
- if(n==='随船淬炼'){
-  const q=sailQuote()
-  return show('随船淬炼',`<p>按本关建议战力和现有余额，最多淬炼至建议值附近。沿用锻火坊价格，每 800 金币永久增加 200 点全队淬炼战力。</p><p>持有 ${fmt(S.gold)} 金币<br>淬炼 ${q.count} 次 · 消耗 ${fmt(q.cost)} 金币<br>全队淬炼 +${fmt(q.count*200)}</p>${q.count?act('确认淬炼','确认随船'):act('领取金币','巡游宝箱')}${back('远航','返回远航')}`)
- }
- if(n==='确认随船'){
-  const prev=power()
-  if(!sailForge())return seaView()
-  draw();seaView();return msg('队伍战力 +'+fmt(power()-prev))
- }
  return false
 }
+

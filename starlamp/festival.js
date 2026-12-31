@@ -32,36 +32,5 @@ function initFestival(s){
   relics[k]=[relic,'主动伤害、治疗和护盾量提高 20%',j===34?'冰封基础概率提高至 52%，治疗全队':j===35?'追加第二次 124% 穿盾打击':g===0?'追加 90% 攻击，追踪最虚弱敌人':g===1?'全队额外获得施法者生命 7% 的盾':'全队额外回复 65% 攻击']
   s.heroes[j]??={own:false,stars:startStar(j),level:1,copies:0}
  })
- initForge(s)
-}
-function festivalCast(j,u,team,foes,a,b,{hit,heal,shield,note}){
- const front=rowTargets(foes),rear=rowTargets(foes,false),first=front[0],scale=a?1.2:1
- const weakest=()=>foes.filter(alive).sort(weak)[0]
- function strike(t,r,fx='',chance=0,d=0){if(t&&alive(u))hit(t,r*scale,u.def*d*scale,fx,chance)}
- function protect(ts,f){if(alive(u))ts.filter(alive).forEach(t=>shield(u,t,u.hp*f*scale))}
- function mend(n,f,clean=''){if(alive(u))team.filter(alive).sort(weak).slice(0,n).forEach(t=>{if(clean)t[clean]=0;heal(u,t,u.atk*f*scale)})}
- function speedUp(){if(alive(u))team.filter(alive).forEach(t=>{t.haste=2;note(t,'加速','barrier')})}
- switch(j){
-  case 18:strike(rear[0],145,'burn');break
-  case 19:mend(2,1.5,'burn');break
-  case 20:strike(first,130,'',0,.85);protect([u],.12);break
-  case 21:rear.slice(0,2).forEach(t=>strike(t,110,'freeze',35));break
-  case 22:protect(team,.08);speedUp();break
-  case 23:strike(weakest(),165,'drain',25);break
-  case 24:protect(rowTargets(team),.16);strike(first,90);break
-  case 25:for(let k=0;k<2;k++)strike(rear[0],88,'pierce');break
-  case 26:front.forEach(t=>strike(t,96,'freeze',40));break
-  case 27:{let w=weakest();foes.forEach(t=>strike(t,62,t===w?'burn':''));break}
-  case 28:mend(5,.95,'freeze');break
-  case 29:front.forEach(t=>strike(t,110,'burn',2,.65));break
-  case 30:foes.forEach(t=>strike(t,75));protect(rowTargets(team),.14);break
-  case 31:for(let k=0;k<3;k++)strike(weakest(),74);break
-  case 32:mend(3,1.5,'burn');speedUp();break
-  case 33:front.forEach(t=>strike(t,108,'',0,.75));protect(team,.13);break
-  case 34:foes.forEach(t=>strike(t,68,'freeze',b?52:38));speedUp();mend(b?5:2,.9);break
-  case 35:foes.forEach(t=>strike(t,84,'burn'));strike(weakest(),124,'pierce');if(b)strike(weakest(),124,'pierce');break
- }
- if(!b||j>=34||!alive(u))return
- if(growthType[j]===0){let t=weakest();if(t)hit(t,90)}
- else team.filter(alive).forEach(t=>growthType[j]===1?shield(u,t,u.hp*.07):heal(u,t,u.atk*.65))
+ initSupplies(s)
 }

@@ -14,7 +14,6 @@ const featured=[0,34,XIA,35]
 const standardUR=[0,1,7,8,32,33]
 const poolOrder=[0,2,1,3]
 const limitedPool=j=>featured.slice(1).includes(j)?featured.indexOf(j):0
-const canInvite=j=>crewHas(j)&&j>=18&&!limitedPool(j)
 passive[XIA]='霜夜守望'
 growthType[XIA]=2
 function upgradeSave(s){
@@ -22,14 +21,14 @@ function upgradeSave(s){
  if(!s.heroes[XIA]){
   while(s.heroes.length<XIA)s.heroes.push(null)
   s.heroes[XIA]={own:false,stars:5,copies:0,level:1}
-  s.pity[2]=0;s.luck[2]=0;s.bells=30;s.banner=s.total?2:0
+  s.pity[2]=0;s.luck[2]=0;s.bells=0;s.banner=s.total?2:0
   s.navXia=false
  }
 }
 function initLegacy(s){
  if(s.heroes)return
- s.heroes=quality.slice(0,9).map((q,j)=>({own:j<s.count,stars:startStar(j),copies:j===0?1:0,level:1}))
- s.sand=[4,0,0,0];s.tickets=30;s.pity=[0,0];s.luck=[0,0];s.hits=Array(8).fill(0)
+ s.heroes=quality.slice(0,9).map((q,j)=>({own:j<s.count,stars:startStar(j),copies:j===0&&s.count?1:0,level:1}))
+ s.sand=[4,0,0,0];s.tickets=0;s.pity=[0,0];s.luck=[0,0];s.hits=Array(8).fill(0)
  s.shards=0;s.total=0;s.banner=0
 }
 const heroBase=j=>j>=18?newcomers[j-18][4]:j===XIA?2860:[1680,1610,1470,1605,1740,1930,2010,2220,2820][j]
@@ -51,12 +50,7 @@ function multi(n){
 }
 
 function bellSpend(n){return S.banner===2?Math.min(S.bells,n):0}
-function echoBonus(s){
- if(!s.team.includes(XIA))return 0
- let rank=s.heroes[XIA].orbit?.rank||0
- return 5+rank*2+(s.team.includes(0)?3:0)
-}
 function power(team=S.team){
  let sum=team.reduce((a,n)=>a+stats(n).power,0)
- return sum+Math.floor(sum*echoBonus({team,heroes:S.heroes})/100)+(S.beacon?lightPower(S.beacon.lights,team):0)
+ return sum+(S.beacon?lightPower(S.beacon.lights,team):0)
 }

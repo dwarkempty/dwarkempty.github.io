@@ -3,8 +3,6 @@ const orbitSlots=['花','羽','砂','杯','冠'],orbitSets=['逐日','归潮','�
 const orbitKeys=['生命','攻击','防御','生命%','攻击%','防御%','速度','暴击率','暴击伤害','效果命中','效果抵抗','穿透','属性增伤','治疗加成','护盾加成']
 const orbitMain=[[0],[1],[3,4,5,6,9,10],[3,4,5,12],[3,4,5,7,8,13,14]]
 const orbitMax=[125000,6500,4100,40,40,50,30,32,80,42,42,32,38,45,45]
-const orbitTrack=['启程','引潮','向风','越浪','望星','归港']
-const orbitEffects=['战技伤害、治疗与护盾的倍率系数增加 0.30','受到的伤害降低 8%。专属被动初始已激活','普攻和战技等级上限提升至 12','追击率提高 20%','终结技与通用被动等级上限提升至 12','释放终结技后，全队下一回合速度提高 20']
 function initOrbit(s){
  if(s.orbitVersion)return
  s.heroes.forEach((h,j)=>{
@@ -20,7 +18,9 @@ function initOrbit(s){
 }
 const orb=j=>S.heroes[j].orbit
 const orbCap=j=>20*(1+orb(j).gate)
-const orbSkillCap=(j,i)=>orb(j).rank>=(i<2?3:5)?12:10
+const orbSkillCap=(j,i)=>i===4?0:orb(j).rank >= (i<2?3:6)?12:10
+// Keep past training intact. Only the unlocked portion takes effect.
+const effectiveSkill=(j,i)=>Math.min(orb(j).skills[i]||0,orbSkillCap(j,i))
 function orbBonus(j){
  let o=orb(j),w=orb(o.owner).weapon,own=o.owner===j
  let b=Array(15).fill(0),counts=[0,0,0,0]
@@ -31,10 +31,15 @@ function orbBonus(j){
  }
  counts.forEach((n,i)=>{if(n>=2)b[[4,3,6,5][i]]+=[10,12,8,14][i]
   if(n>=4)b[[7,13,10,14][i]]+=[12,18,20,18][i]})
- b[4]+=4*w.refine
+ if(classicStar())b[4]+=4*w.refine
  b[[4,5,3][growthType[o.owner]]]+=Math.ceil(w.lv*.35)
- b[[4,5,3][growthType[j]]]+=3*(o.skills[3]-1)
- if(o.rank>=2&&crewTalents[j]){let [k,n]=crewTalents[j];b[k]+=n}
+ b[[4,5,3][growthType[j]]]+=3*(effectiveSkill(j,3)-1)
+ const r=o.rank
+ if(r>=1){
+  const gift={17:[3,12],35:[8,20],8:[8,10],1:[4,10],0:[6,8],33:[14,12],7:[3,12],32:[13,10],6:[7,6],25:[15,8],21:[8,12],5:[9,8],27:[7,6],29:[5,10],24:[14,8],22:[6,8],18:[6,6],23:[4,6],26:[5,8],2:[13,8]}[j]
+  if(gift&&gift[0]<15)b[gift[0]]+=gift[1]
+ }
+ if(j===33&&r>=5)b[14]+=15
  return {b,counts,w,own}
 }
 function orbitStats(j,a,level){
@@ -47,11 +52,11 @@ function orbitStats(j,a,level){
  ;['speed','crit','critDmg','control','resist','pierce'].forEach((key,i)=>mods[key]=(mods[key]||0)+b[6+i])
  let rating=values.reduce((sum,v,i)=>sum+(v-a.values[i])*[1.25,1,.11][i],a.power)
  return {...a,values,mods,cap:100,guard:a.guard,follow:a.follow,
- power:Math.round(rating*(1+(o.rank*3+o.skills.slice(0,3).reduce((n,v)=>n+v-1,0)+b.slice(6).reduce((n,v)=>n+v,0)*.32)/100))}
+ power:Math.round(rating*(1+([0,1,2].reduce((n,i)=>n+effectiveSkill(j,i)-1,0)+b.slice(6).reduce((n,v)=>n+v,0)*.32)/100))}
 }
 function orbitFactor(j,i){
  let o=orb(j),w=orb(o.owner).weapon
- return 1+skillGain(i)*(o.skills[i]-1)+(i===1?((o.rank>=1 ? .30 : 0)+(j===o.owner ? .08*w.refine : 0)):0)
+ return 1+skillGain(i)*(effectiveSkill(j,i)-1)+(classicStar()&&i===1&&j===o.owner?.08*w.refine:0)
 }
 function orbitRoll(m,random=Math.random,replace=-1){
  let pool=Array.from({length:12},(_,i)=>i).filter(i=>m.main!==i&&!m.sub.some(([k],slot)=>slot!==replace&&k===i))
@@ -157,8 +162,8 @@ function orbitMap(j){
  const pts=tab===2?[[16,59],[23,20],[56,9],[83,32],[79,73],[43,84]]:[[21,67],[50,43],[50,10],[79,67],[50,86]]
  let path=tab===2?'16,59 23,20 56,9 83,32 79,73 43,84 16,59':'21,67 50,43 50,10 79,67 50,86 21,67 50,10 M50,43 79,67 M50,43 50,86'
  return `<div class=obMap>${tab===2?'<div class=obHeart>'+face(j)+'</div>':''}<svg class=obLines viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${path}" fill="none" stroke="#efd9a2" stroke-opacity=".62" stroke-width=".4"/></svg>${pts.map(([x,y],i)=>{
- let title=tab===2?orbitTrack[i]:tab===1?orbitTypes[i]:orbitSlots[i]
- let grade=tab===2?(i<o.rank?'已点亮':(i+1)+' 阶'):tab===1?(i===4?'常驻':'Lv.'+o.skills[i]):(o.marks[i]?'+'+o.marks[i].lv:'未装')
+ let title=tab===2?travellerData[j].tracks[i][0]:tab===1?orbitTypes[i]:orbitSlots[i]
+ let grade=tab===2?(i<o.rank?'已点亮':(i+1)+' 阶'):tab===1?(i===4?'常驻':'Lv.'+effectiveSkill(j,i)):(o.marks[i]?'+'+o.marks[i].lv:'未装')
  let icon=tab===2?orbitGlyph([1,3,0,6,2,4][i]):orbitGlyph(tab===1?i:[5,6,7,8,2][i])
  return `<button aria-label="${title} ${grade}" data-go="orb:pick:${i}" style="left:${x}%;top:${y}%" class="${idx===i?'focus ':''}${tab===2&&i>=o.rank?'dim':tab===2?'lit':''}"><span>${icon}</span><small>${title} · ${grade}</small></button>`
  }).join('')}</div>`
@@ -168,23 +173,23 @@ function orbitInfo(j){
  let rows=Object.entries({hp:'生命',atk:'攻击',def:'防御',speed:'速度',crit:'暴击率',critDmg:'暴击伤害',...attrs})
  return `<div class=obHead><strong>Lv. ${level} <small>/ ${cap}</small></strong><b>${'✦ '.repeat(o.gate)}${'✧ '.repeat(4-o.gate)}</b>${orbitBtn('more',orbitMore?'收起 ↑':'详情 ↓')}</div>
  <div class=obStats>${rows.slice(0,orbitMore?rows.length:6).map(([k,t])=>`<div data-attr="${k}">${t}<b>${fmt(v[k])}${['atk','def','hp','speed'].includes(k)?'':'%'}</b></div>`).join('')}</div>
- ${orbitMore?`<p>${tales[j]}</p><p>战术 · ${stanceNotes[h.style]}</p><div class=obRow>${stances.map((s,i)=>orbitBtn('stance:'+i,s,i===h.style?'on':'')).join('')}</div><p>星痕 · 属性增伤 / 治疗 / 护盾　${orbBonus(j).b.slice(12).join('% / ')}%</p><div class=surgeActions><button data-go="研4">星镜试炼</button><button data-go="编队">编队</button><button data-go="验算">伤害试算</button><button data-go="ui:assign">设为看板</button></div>`:''}
+ ${orbitMore?`<p>${tales[j]}</p><p>战术 · ${stanceNotes[h.style]}</p><div class=obRow>${stances.map((s,i)=>orbitBtn('stance:'+i,s,i===h.style?'on':'')).join('')}</div><p>装备与星轨 · 属性增伤 / 治疗 / 护盾　${orbBonus(j).b.slice(12).join('% / ')}%</p><div class=surgeActions><button data-go="研4">星镜试炼</button><button data-go="编队">编队</button><button data-go="验算">伤害试算</button><button data-go="ui:assign">设为看板</button></div>`:''}
  <div class=obRow>${level===100?'已达最高等级':level===cap?orbitPay('gate','突破至 '+(cap+20)+' 级'):orbitPay('lv','升级')+orbitPay('batch','升至 Lv.'+Math.min(cap,level+10),0,0,'obGhost')}</div>
  <small>${level===cap&&cap<100?'进阶石 '+S.stone+' · 星镜试炼可得':'金币 '+fmt(S.gold)+'　　突破上限与星轨独立'}</small>`
 }
 function orbitSkill(j,i){
- let o=orb(j),k=kits[heroIcon(j)],sk=signature(j),lv=o.skills[i],g=growthType[j]
- let name=['普通攻击',k[0],sk.name,passive[j],k[3]][i]
+ let o=orb(j),k=kits[heroIcon(j)],sk=signature(j),lv=effectiveSkill(j,i),g=growthType[j]
+ let name=travellerData[j].skills[[0,1,2,4,3][i]][0]
  let desc=activeDescription(j,i)
  
  return `<div class=obHead><strong>${name}</strong><b>${lv?'Lv. '+lv+' / '+orbSkillCap(j,i):'已激活'}</b></div><small>${orbitTypes[i]}　${['技能冷却时','第 1 回合起 · 冷却 '+crewBook[j][7]+' 回合','第 2 回合起 · 冷却 '+crewBook[j][8]+' 回合','常驻','初始完整'][i]}</small>
- <p class=skillInfo>${desc.replace(/(\d+(?:\.\d+)?%)/g,'<mark>$1</mark>')}</p>${i===2&&j===17?'<small>有人冰封或生命低于一半时自动释放。</small>':''}${i===1&&o.rank>=4?'<small>四轨 · '+crewTalentText(j,3)+'</small>':''}${i<3?`<div class=skillRatio>当前系数 <span>× ${orbitFactor(j,i).toFixed(3).replace(/0$/,'')}${lv<orbSkillCap(j,i)?'　→　× '+(orbitFactor(j,i)+skillGain(i)).toFixed(3).replace(/0$/,''):''}</span></div>`:''}
- ${i===4?'':lv<orbSkillCap(j,i)?`<div class=obRow>${orbitPay('skill','升级 · '+(i===3?roles[g]+' +3%':'系数 +'+skillGain(i)),i)}<button data-go=材料>兑换星砂</button></div><small>持有 ${fmt(S.gold)} 金币　${S.sand[element[j]]} 星砂</small>`:'已达当前上限'}`
+ <p class=skillInfo>${terms(desc).replace(/(\d+(?:\.\d+)?%)/g,'<mark>$1</mark>')}</p>${i<3?'<small>零轨基础说明 · 已点亮的强化请查看星轨页。</small>':''}${i<3?`<div class=skillRatio>当前系数 <span>× ${orbitFactor(j,i).toFixed(3).replace(/0$/,'')}${lv<orbSkillCap(j,i)?'　→　× '+(orbitFactor(j,i)+skillGain(i)).toFixed(3).replace(/0$/,''):''}</span></div>`:''}
+ ${i===4?'':lv<orbSkillCap(j,i)?`<div class=obRow>${orbitPay('skill','升级 · '+(i===3?roles[g]+' +3%':'系数 +'+skillGain(i)),i)}<button data-go=材料>兑换星砂</button></div><small>持有 ${fmt(S.gold)} 金币　${S.sand[element[j]]} 星砂</small>`:(orbSkillCap(j,i)===10?(i<2?'已达 10 级上限，点亮三轨可升至 12 级。':'已达 10 级上限，点亮六轨可升至 12 级。'):'已达 12 级上限')}`
 }
 function orbitTrackPage(j,i){
  let o=orb(j)
- return `<div class=obHead><strong>${['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ'][i]}　${orbitTrack[i]}</strong><b>星轨　${o.rank} / 6</b></div><p>${crewTalentText(j,i)}</p>
- <div class=obRow>${i===o.rank?orbitPay('rank','点亮星轨')+'<button data-go=材料>兑换本体</button>':i<o.rank?'✦ 已点亮':orbitBtn('pick:'+o.rank,'先点亮「'+orbitTrack[o.rank]+'」')}</div><small>持有同名本体 ${S.heroes[j].copies}　·　重复招募或星尘兑换</small>${S.port.choice&&o.rank<6?uiCmd('choose',treasureIcon(15)+'打开自选箱 ×'+S.port.choice+uiIcon('next'),'selectCopy'):''}`
+ return `<div class=obHead><strong>${['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ'][i]}　${travellerData[j].tracks[i][0]}</strong><b>${i<o.rank?"已点亮":"未点亮"}　${o.rank} / 6</b></div><p>${crewTalentText(j,i,false)}</p>
+ <div class=obRow>${i===o.rank?orbitPay('rank','点亮星轨')+'<button data-go=材料>兑换本体</button>':i<o.rank?'✦ 已点亮':orbitBtn('pick:'+o.rank,'先点亮「'+travellerData[j].tracks[o.rank][0]+'」')}</div><small>持有同名本体 ${S.heroes[j].copies}　·　重复招募或星尘兑换</small>${S.port.choice&&o.rank<6?uiCmd('choose',treasureIcon(15)+'打开自选箱 ×'+S.port.choice+uiIcon('next'),'selectCopy'):''}`
 }
 
 function orbitExchange(j,i,weapon){
@@ -193,9 +198,9 @@ function orbitExchange(j,i,weapon){
 }
 function orbitWeapon(j){
  let o=orb(j),id=o.owner,{w,own}=orbBonus(j)
- return `<div class=obHead><strong>${relics[heroIcon(id)][0]}</strong><b>Lv. ${w.lv} / 100</b></div>
- <small>${houses[element[j]]}　·　精炼 ${w.refine} / 5　·　原主 ${shortHero(id)}</small>
- <p>基础攻防生命 +${(w.lv*.4).toFixed(1)}%　${roles[growthType[id]]} +${Math.ceil(w.lv*.35)}%<br>通用 · 攻击 +${4*w.refine}%　${own?'专属':'专属未激活'} · 战技系数 +${(.08*w.refine).toFixed(2)}</p><small>${own?relics[heroIcon(id)].slice(1) .join('，'):'原主装备时激活专属战技效果'}</small>
+ return `<div class=obHead><strong>星器属性</strong><b>Lv. ${w.lv} / 100</b></div>
+ <small>强化与精炼进度随星器转移。点击虚线词条查看解释。</small>
+ <p>基础攻防生命 +${(w.lv*.4).toFixed(1)}%　${roles[growthType[id]]} +${Math.ceil(w.lv*.35)}%</p>${starCard(j)}
  <div class=obRow>${orbitPay('weapon','强化至 '+Math.min(100,w.lv+5))}${orbitPay('refine','精炼',0,0,'obGhost')}${orbitBtn('more',orbitMore?'收起':'交换')}</div>
  <small>持有 ${fmt(S.gold)} 金币　${S.crystal} 潮晶　<button data-go=潮汐航路>前往获取 ›</button></small>${orbitMore?orbitExchange(j,0,true):''}`
 }

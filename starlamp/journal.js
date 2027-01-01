@@ -113,7 +113,7 @@ const mates=[
 ]
 const chapterOf=n=>Math.min(2,Math.floor((n-1)/6))
 const stageCode=n=>(chapterOf(n)+1)+' - '+((n-1)%6+1)
-const storyLoot=n=>n>18?coastLoot(n):n%6?{gold:1200*n,stone:3,shards:6}:{gold:5000*n,stone:20,shards:48,tickets:10}
+const storyLoot=n=>n>18?coastLoot(n):n%6?{gold:1200*n,stone:3,shards:6}:{gold:5000*n,stone:20,shards:48,tickets:2}
 function chronicle(tab=0){
  let body=`<div class=logcover><small>暮星港　·　战斗</small><h2>近岸航图</h2><b>已归航　${Math.min(S.stage-1,18)} / 18</b></div>
  <div class=tabs>${['航程','世界设定','旅伴手记'].map((s,i)=>`<button class="${i===tab?'selected':''}" data-go=卷${i}>${s}</button>`).join('')}</div>`

@@ -49,7 +49,16 @@ function launchCrew(s){
  s.heroes.forEach((h,j)=>{if(h&&!crewHas(j))h.own=false})
  const clean=xs=>[...new Set(xs.map(j=>({20:26,3:21,4:24}[j]??j)).filter(j=>crewHas(j)&&s.heroes[j].own))].slice(0,5)
  s.team=clean(s.team)
- if(!s.team.length){s.heroes[0].own=true;s.team=[0]}
+ if(!s.team.length){
+  const roster=crewIds.filter(j=>s.heroes[j]?.own)
+  if(roster.length)s.team=roster.slice(0,5)
+  else{
+   s.firstWish=true;s.banner=0
+   lastLoot=Array.from({length:10},()=>crewPull(s,0))
+   s.team=[...new Set(lastLoot.map(x=>x.j))].slice(0,5)
+   s.count=s.team.length
+  }
+ }
  for(const row of Object.values(s.fleetBook||{}))if(row?.team){row.team=clean(row.team);if(!row.team.length)row.team=[...s.team]}
  const used=new Set()
  for(const j of crewIds){
@@ -67,20 +76,23 @@ function crewArt(j){
  const pic=S.showSource?`url(source${j}.png)`:`url(crew${j}.webp)`
  return `--pic:${pic};--side:50%;--fx:${(x*z-50)/(z-1)}%;--fy:${Math.max(0,(y*v-50)/(v-1))}%;--zoom:${z*100}%`
 }
+// pity counts prior non-UR draws in this banner.
+function nextUR(pity){return pity>=79?100:2+3*Math.max(0,pity-63)}
 function crewPull(s,banner,random=Math.random){
  if(!poolOrder.includes(banner))return null
  const pick=ids=>ids[Math.floor(random()*ids.length)]
  s.guaranteed??=featured.map(()=>false)
  const hard=s.pity[banner]>=79
  const roll=random()
- const ur=hard||roll<.02
+ const chance=nextUR(s.pity[banner])
+ const ur=hard||roll<chance/100
  let j,secured=false
  if(ur){
   secured=!!banner&&s.guaranteed[banner]
   const limited=!!banner&&(secured||random()<.75)
   j=limited?featured[banner]:pick(standardUR)
   s.guaranteed[banner]=!!banner&&!limited
- }else j=pick(crewByGrade(roll<.10||s.luck[banner]>=9?'SSR':'SR'))
+ }else j=pick(crewByGrade(roll<(chance+8)/100||s.luck[banner]>=9?'SSR':'SR'))
  const h=s.heroes[j],fresh=!h.own
  if(fresh)h.own=true;else h.copies++
  s.total++;s.luck[banner]=quality[j]==='SR'?s.luck[banner]+1:0
@@ -89,60 +101,13 @@ function crewPull(s,banner,random=Math.random){
  return {j,fresh,qty:0,hard,secured}
 }
 function crewMatch(from,to){
+ if(from.neutral||to.neutral)return 1
  if(!from.side&&quality[from.j]==='SR')return 1
  return (from.e+1)%4===to.e?1.3:(to.e+1)%4===from.e ? .7 : 1
 }
-function crewUlt(u,allies,round){
- if(u.side||round<u.nextUlt)return false
- if(u.j===6)return (u.lamps||0)>=3
- if(u.j===17)return allies.some(t=>t.freeze||t.life<t.hp*.5)
- return true
-}
-
-// Per-character second track. The fourth track grants a party effect on casting.
-const crewTalents={
- 0:[6,15,'星盘校准','speed'],1:[7,12,'赤翎出鞘','attack'],2:[13,20,'萤灯不灭','heal'],
- 5:[9,18,'镜中月','control'],6:[8,24,'百灯齐明','attack'],7:[5,20,'雪纹壁垒','shield'],
- 8:[8,28,'昨日回声','attack'],17:[14,20,'第三声钟','shield'],18:[6,18,'加急投递','control'],
- 21:[7,14,'白霜标线','attack'],22:[14,16,'测绘风向','speed'],23:[6,16,'旋绫邀舞','attack'],
- 24:[3,18,'金盾宣誓','shield'],25:[11,14,'收紧缆绳','attack'],26:[9,18,'雨幕和声','shield'],
- 27:[4,16,'金焰弧光','attack'],29:[5,22,'炉火锻心','shield'],32:[13,18,'花铃合奏','heal'],
- 33:[5,20,'鲸庭潮汐','shield'],34:[9,16,'星环许愿','heal'],35:[12,16,'黑日临界','attack']
-}
-function crewTalentText(j,i){
- const [k,n,title,kind]=crewTalents[j]
- if(i===1)return title+' · '+orbitKeys[k].replace('%','')+' +'+n+(k===6?'':'%')
- if(i===3)return '战技后，'+({speed:'全队下一回合速度提高 20，不重复叠加',attack:'攻击最高的其他队友下一次主动攻击增伤 30%，不可叠加',heal:'为生命比例最低的队友额外恢复施法者攻击的 160%',shield:'为生命比例最低的队友额外提供施法者最大生命 10% 的护盾',control:'使速度最快的敌人本轮和下一轮受到的直接攻击伤害提高 15%'})[kind]
- return orbitEffects[i]
-}
-function castResonance(u,allies,foes,round,{note,heal,shield}){
- if(!alive(u))return
- const low=allies.filter(alive).sort(weak)[0]
- if(u.j===26&&low){
-  shield(u,low,u.hp*.16);note(low,'琴弦守护','barrier')
- }
- if(u.j===23){
-  const pair=allies.filter(v=>alive(v)&&v!==u).sort((a,b)=>b.atk-a.atk).slice(0,2)
-  for(const v of pair){v.dance=true;note(v,'邀舞 · 暴击','advantage')}
- }
- if(u.j===18){
-  const target=foes.filter(alive).sort((a,b)=>b.def-a.def)[0]
-  if(target){target.letter=round+1;note(target,'急件 · 破防','advantage')}
- }
- if(orb(u.j).rank<4)return
- const kind=crewTalents[u.j][3]
- if(kind==='speed')for(const t of allies.filter(alive)){t.haste=2;note(t,'顺风','barrier')}
- if(kind==='heal'&&low)heal(u,low,u.atk*1.60)
- if(kind==='shield'&&low)shield(u,low,u.hp*.1)
- if(kind==='attack'){
-  let t=allies.filter(v=>alive(v)&&v!==u).sort((a,b)=>b.atk-a.atk)[0]
-  if(t){t.resonance=true;note(t,'协力 · 增伤','advantage')}
- }
- if(kind==='control'){
-  let t=foes.filter(alive).sort((a,b)=>b.speed-a.speed)[0]
-  if(t){if(!(t.exposed>=round))t.exposure=.15;t.exposed=round+1;note(t,'易伤','advantage')}
- }
-}
-function crewSkillText(j){
- return ({26:'为生命比例最低者提供自身最大生命 16% 的护盾。',23:'攻击最高的两位其他队友下次主动攻击暴击率提高 25%，不可叠加。',18:'防御最高的敌人本轮和下一轮被攻击时防御降低 20%。'})[j]||''
+// Each rank has one name and one effect. The four equipment stats are not orbit nodes.
+function crewTalentText(j,i,withName=true){
+ const [title,desc]=travellerData[j].tracks[i]
+ const limit=i===2?'普攻与战技等级上限由 10 级提高至 12 级。':i===5?'终结技与通用被动等级上限由 10 级提高至 12 级。':''
+ return (withName?'【'+title+'】':'')+terms(desc)+(limit?'<br><small>'+limit+'</small>':'')
 }

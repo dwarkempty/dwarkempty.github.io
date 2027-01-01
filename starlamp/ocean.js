@@ -180,7 +180,7 @@ function useFinds(team){
 }
 function seaGift(n,r=S.ocean.route){
  let boss=n%10===0,f=1+Math.floor((n-1)/120)
- return {seal:1,stone:1,pearl:(boss?10:2)+(r?2:0),gold:(boss?30000:6000)*(f===3?7:f),shards:(boss?30:6)*f,...(boss?{crystal:16,stone:20}:{})}
+ return {stone:1,pearl:(boss?10:2)+(r?2:0),gold:(boss?30000:6000)*(f===3?7:f),shards:(boss?30:6)*f,...(boss?{crystal:16,stone:20}:{})}
 }
 function settleSea(n,roster){
  const o=S.ocean

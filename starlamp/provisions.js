@@ -7,7 +7,7 @@ const provisionPacks={
  11:[48,'星轨自选礼',{gem:480,choice:3,shards:72}],
  12:[68,'旅伴养成箱',{gem:680,stone:65,crystal:80,shards:360,gold:650000,choice:1}],
  13:[12,'灯火邀约礼',{gem:120,bells:30,tickets:10}],
- 14:[18,'星潮来信礼',{gem:180,seal:48,tickets:20}],
+ 14:[18,'星光补给礼',{gem:180,seal:48,tickets:20}],
  15:[30,'百连唤星礼',{gem:300,tickets:100,bells:30}],
  16:[12,'星痕强化箱',{gem:120,shards:160,stone:30,crystal:40,gold:80000}],
  17:[18,'群星远航箱',{gem:180,pearl:120,seal:36,crystal:25}],

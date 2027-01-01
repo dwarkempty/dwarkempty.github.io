@@ -112,7 +112,7 @@ function routeGrowth(op,i,k){
  else ok=orbitAct(j,op,i,k)
  if(!ok)return msg('材料不足或条件未满足')
  if(op==='rank')orbitPick=orb(j).rank-1
- let text={craft:'星痕已装备',enhance:'强化成功',set:'已转换为'+orbitSets[k]+'套装',tune:'主属性已更换',use:'已采用候选词条',keep:'已保留原词条',max:'强化至 +25',move:'已与'+shortHero(k)+'交换',swap:'已与'+shortHero(k)+'交换',rank:'点亮「'+orbitTrack[orbitPick]+'」',gate:'突破成功',skill:'技能提升',weapon:'星器强化',refine:'精炼成功',lv:'等级提升',batch:'等级提升'}[op]||'已保存'
+ let text={craft:'星痕已装备',enhance:'强化成功',set:'已转换为'+orbitSets[k]+'套装',tune:'主属性已更换',use:'已采用候选词条',keep:'已保留原词条',max:'强化至 +25',move:'已与'+shortHero(k)+'交换',swap:'已与'+shortHero(k)+'交换',rank:'点亮「'+travellerData[j].tracks[orbitPick]?.[0]+'」',gate:'突破成功',skill:'技能提升',weapon:'星器强化',refine:'精炼成功',lv:'等级提升',batch:'等级提升'}[op]||'已保存'
  if(['use','keep','move','craft','tune','set','enhance','max'].includes(op)){
   let index=studio.index
   resetStudio(studio.mode);studio.index=index;markSelection()

@@ -28,7 +28,7 @@ function trialPage(j,h,p,a){
  <div class=talley>追击 ${a.follow}%　减伤 ${a.guard}%　吸血 ${a.leech}%</div>
  ${done?'<center>试炼全通 · 可重复练习</center>':'<small>首胜奖励</small>'+drops(trialGift(n))}
  ${act(done?'练习最终关':'开始试炼','镜战')}${done?'':passageLink('trial')}</article>
- <p>10 回合内击破星核。旅伴先攻，普攻 185%，追击 125%。试炼终结技为 ${signature(j).ratio}% 攻击，单独计算技能系数。防御越高，受到的伤害越低。仅使用个人属性，不计队伍共鸣和灯塔研修。</p>
+ <p>10 回合内击破星核。旅伴先攻，普攻 185%，追击 125%。试炼终结技为 ${signature(j).ratio}% 攻击，单独计算技能系数。防御越高，受到的伤害越低。仅使用个人属性，不计队友增益和灯塔研修。</p>
  `
 }
 function startMatch(){

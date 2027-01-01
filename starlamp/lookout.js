@@ -158,7 +158,7 @@ function crewLibrary(){
  const owned=showIds.filter(j=>S.heroes[j].own).length
  render('旅伴名册',`<div class=libraryActions>
  <button data-go=像素集>${pixelUnit(0)}<span>像素小队</span></button>
- <button data-go=星潮>${treasureIcon(13)}<span>星潮来信</span></button>
+ <button data-go=唤星塔>${treasureIcon(8)}<span>唤星塔</span></button>
  <button data-go=画廊>${treasureIcon(9)}<span>旅伴画廊</span></button></div>
  <button data-go="衣装" class=closetShortcut><b>☾</b>　时装 · 月下圣咏　<span>守钟人　›</span></button><div class=bookTools><strong>已结识 <b>${owned}</b><small> / ${showIds.length}</small></strong>
  ${back('材料','星尘兑换')}${back('试炼入口','星镜试炼')}${back('编队','编队')}</div>

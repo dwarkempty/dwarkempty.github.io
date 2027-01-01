@@ -1,0 +1,32 @@
+.skillTerm, .fieldSheet .skillTerm,.review04 .skillTerm,.skillInfo .skillTerm{color:#84e8fc;border-bottom:1px dashed currentColor;cursor:help;font-weight:600;white-space:nowrap}
+.skillTerm:hover,.skillTerm:focus-visible{color:#ffe39b;background:#435374;outline:none}
+.termBubble{box-sizing:border-box;position:fixed;z-index:2147483646;width:min(302px,90vw);background:linear-gradient(140deg,#28375a,#101934);border:1px solid #a3dbeeaa;color:#eef5ff;border-radius:12px;box-shadow:0 6px 22px #0009;padding:11px 14px;text-align:left;pointer-events:none;font:14px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:normal}
+.termBubble strong{display:block;color:#ffdc94;font-size:16px;margin-bottom:3px}
+.review04 .skillKind{font-size:.86em;color:#98d6ff;margin-right:.65em}
+.fieldSheet .effectGroup{padding:8px 10px;margin:6px 0;background:#101832;border-radius:9px;border-left:3px solid var(--tone)}
+.fieldSheet .effectGroup .effectTitle{display:block;text-align:left;color:var(--tone);font-weight:bold;font-size:.95em;margin-bottom:2px}
+.effectGroup div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;line-height:1.4}
+.effectGroup div+div{border-top:1px solid #a6bad11c}
+.effectGroup span:first-child{color:var(--tone);white-space:nowrap}
+.effectGroup div>small{text-align:right;color:#e1e9ff}
+.fieldSheet .inspectValues{margin-top:9px}
+.inspectValues em{font-size:.84em;font-style:normal}
+.fieldSheet .recordRow{display:grid;grid-template-columns:1fr 1fr 1fr;row-gap:7px}
+.fieldSheet .fieldFoot{bottom:0;top:auto}
+.fieldSheet article p{overflow-wrap:anywhere}
+.fieldSheet .fieldHero small{display:block}
+.fieldSheet .fieldHero .actor{flex-shrink:0}
+.fieldSheet .fieldHero>div{min-width:0}
+.fieldSheet .fieldHero{font-variant-numeric:tabular-nums}
+.starCard{margin:10px 0;padding:12px;border:1px solid #ab9b726e;border-radius:12px;background:linear-gradient(135deg,#243454,#111832);font-size:clamp(13px,3.3cqw,16px);color:#f4f6ff;line-height:1.65;text-align:left}
+.starCard .starHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.starCard .starHeading strong{color:#ffe2a2;font-size:1.14em}
+.starCard small,.starCard .starHeading small{display:block;color:#b4c8e8;line-height:1.6;font-size:.92em}
+.starLine{margin:7px 0;padding-top:7px;border-top:1px solid #afc2ec32}
+.starLine b{color:#fcd48a}.starLine.off{opacity:.65}
+.starLive{margin-top:6px;color:#86e9cd}
+
+.starReport{padding:8px 10px;text-align:left;color:#ffdc9a;cursor:pointer;background:#151e39aa;border-radius:9px;margin-top:6px}
+.starReport summary span{float:right;color:#89efd4}
+.starNumbers{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:5px;color:#b5ceff}
+.starNumbers strong{float:right;color:#fff5ce}

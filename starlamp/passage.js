@@ -33,18 +33,27 @@ function fieldSheet(roster,states,id,onClose,label='返回备战'){
   if(index<0)return sheet.close()
   const u=roster[index],s=states?.[index]||{life:u.hp}
   const [skill,description]=fieldSkill(u)
-  const effects=[s.status,u.breakwater?'破浪 · 首次到半血时止损、解冻，加 18% 生命盾，下次攻击增伤 45%':'',s.shield?'护盾 '+fmt(s.shield):'',s.burn?'灼烧 '+s.burn+' 次':'',s.freeze?'冰封 1 次':'',s.haste?'加速 +20':''].filter(Boolean)
+  const group=(title,color,rows)=>rows?.length?'<section class=effectGroup style="--tone:'+color+'"><strong class="effectTitle">'+title+' · '+rows.length+'</strong>'+rows.map(([name,info])=>'<div><span>'+terms(name)+'</span><small>'+info+'</small></div>').join('')+'</section>':''
+  const effects=group('增益','#8af2cc',s.buffs)+group('减益','#ff9d9a',s.debuffs)+group('技能资源','#ffd892',s.resources)
+  const stat=(k,title)=>{
+   const value=s.values?.[k]??u[k]??0,d=s.delta?.[k],unit=['atk','def','speed'].includes(k)?'':'%'
+   return '<div>'+title+'<b>'+fmt(value)+unit+(d?'<em style="color:'+(d>0?'#86f5c3':'#ff9f9a')+'"> '+(d>0?'↑':'↓')+'</em>':'')+'</b></div>'
+  }
+  const ready=n=>!n?'':n>s.round?' · 第'+n+'轮冷却结束':' · 冷却就绪'
   const tags=[['damage','伤害'],['taken','承伤'],['heals','治疗'],['blocked','吸收'],['kills','击倒']]
-  sheet.innerHTML=`<div class=fieldCap><span>${states?'战斗暂停':'敌阵侦察'}　·　${u.side?'敌方':'我方'}${u.front?'前排':'后排'}</span><button aria-label="关闭详情" data-exit>×</button></div>
+  sheet.innerHTML=`<div class=fieldCap><span>${states?'第 '+(s.round||1)+' 轮 · 已暂停':'敌阵侦察'}　·　${u.side?'敌方':'我方'}${u.front?'前排':'后排'}</span><button aria-label="关闭详情" data-exit>×</button></div>
    <div class=fieldHero style="--a:${tints[u.e]}">${sprite(u.img)}<div><strong>${u.name}</strong>
-   <small>${houses[u.e]}系　·　${u.chief?'首领':u.side?'雾潮':jobs[u.j]}${s.life?'':'　已倒下'}</small>
-   <div class=fieldHP><i style="width:${100*s.life/u.hp}%"></i></div>生命　${fmt(s.life)} / ${fmt(u.hp)}</div></div>
-   <div class=statusRow>${effects.join('　')||'无附加状态'}</div>
-   <div class=inspectValues>${Object.entries({atk:'攻击',def:'防御',...attrs}).map(([k,title])=>`<div>${title}<b>${fmt(u[k]+(k==='speed'&&s.haste?20:0))}${['atk','def','speed'].includes(k)?'':'%'}</b></div>`).join('')}</div>
+   <small>${u.neutral?"中立":houses[u.e]+"系"}　·　${u.chief?'首领':u.side?'雾潮':jobs[u.j]}${s.life?'':'　已倒下'}</small>
+   <div class=fieldHP><i style="width:${100*s.life/u.hp}%"></i></div>生命　${fmt(s.life)+' / '+fmt(u.hp)}</div></div>
+   ${states?effects||'<div class=statusRow>'+(s.life?'暂无增益或减益':'已倒下')+'</div>':u.breakwater?'<div class=statusRow>破浪 · 首次降至半血时解冻并获得护盾，下次攻击增伤45%</div>':''}
+   <div class=inspectValues>${Object.entries({atk:'攻击',def:'防御',...attrs}).map(([k,title])=>stat(k,title)).join('')}</div>
+   ${states?'<small>↑ ↓ 表示属性已受增减影响。条件加成另列。</small>':''}
    ${states?`<div class=recordRow>${tags.map(([key,name])=>`<span>${name}<b>${fmt(s[key]||0)}</b></span>`).join('')}</div>`:''}
-   <article><b>${skill}</b>　<small>${u.side?'第 1、4、7… 回合':'战技 · 冷却 '+crewBook[u.j][7]+' 回合'}</small><p>${description}</p>
-   ${!u.side&&u.ult?`<b>${signature(u.j).name}</b>　<small>终结技 · 冷却 ${crewBook[u.j][8]} 回合</small><p>${boostedSkill(u.j,2)}</p>`:''}
-   ${!u.side&&u.awake?`<b>${kits[heroIcon(u.j)][3]}</b>　<small>觉醒</small><p>${kits[heroIcon(u.j)][4]}</p>`:''}</article>
+   ${!u.side&&u.gear?starCard(u.j,u.gear,s.starLog):''}
+   <article>${u.side?'':'<small>基础技能 · 当前 '+u.rank+' 轨'+(u.rank?' · 强化效果见下方':'')+'</small><br>'}
+   <b>${skill}</b>　<small>${u.side?('第 1、4、7… 轮'):'战技 · 冷却 '+crewBook[u.j][7]+' 轮'+ready(s.nextSkill)}</small><p>${terms(description)}</p>
+   ${!u.side?[2,0,4,3].map(slot=>'<b>'+travellerData[u.j].skills[[0,1,2,4,3][slot]][0]+'</b>　<small>'+(['普攻','','终结技 · 冷却 '+crewBook[u.j][8]+' 轮'+ready(s.nextUlt),'通用被动','专属被动'][slot])+'</small><p>'+terms(boostedSkill(u.j,slot))+'</p>').join(''):''}
+   ${!u.side&&u.rank?travellerData[u.j].tracks.slice(0,u.rank).map(([title],i)=>'<b>星轨 '+(i+1)+' · '+title+'</b><p>'+crewTalentText(u.j,i,false)+'</p>').join(''):''}</article>
    <div class=fieldFoot><button data-step="-1" aria-label="上一位">‹</button><button data-exit>${label}</button><button data-step="1" aria-label="下一位">›</button></div>`
   sheet.onclick=e=>{
    const b=e.target.closest('button')

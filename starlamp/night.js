@@ -133,7 +133,7 @@ function initNight(s){
   prizes[k]=['星',goodsNames[i]]
  }
 }
-const nightLoot=n=>({gold:4500+600*n,seal:n%12?1:6,['nx'+((n-1)%12)]:5,['nx'+(n%12===0?35:n%3===0?30+n%5:12+(n*5)%18)]:1})
+const nightLoot=n=>({gold:4500+600*n,shards:n%12?1:6,['nx'+((n-1)%12)]:5,['nx'+(n%12===0?35:n%3===0?30+n%5:12+(n*5)%18)]:1})
 function nightWon(n){
  if(n!==S.night.at+1||n>96)return
  S.night.at=n
@@ -259,7 +259,7 @@ function huntFleet(n,h=huntToday()){
    speed:shoal[id].speed+Math.floor(Math.sqrt(h.rank)*3),crit:12,anti:6,critDmg:150,dodge:5,hit:104,pierce:8,control:7,resist:chief?40:8,guard:0,follow:0,leech:0},id)
  }),'hunt',h.rank)
 }
-const huntLoot=(n,h=huntToday())=>({gold:3200+800*n+200*h.rank,['nx'+((h.seed+n*5)%12)]:2+n,['nx'+[24,27,32][n-1]]:1,...(n===3?{tickets:3}:{})})
+const huntLoot=(n,h=huntToday())=>({gold:3200+800*n+200*h.rank,['nx'+((h.seed+n*5)%12)]:2+n,['nx'+[24,27,32][n-1]]:1,...(n===3?{tickets:1}:{})})
 function huntReward(n,roster){
  const h=S.night.hunt
  if(!h||n!==h.at+1||n>3||roster.find(u=>u.side)?.contract!==h.date)return

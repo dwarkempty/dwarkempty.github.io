@@ -18,7 +18,7 @@ const poolLine=j=>quality[j]!=='UR'?quality[j]:limitedPool(j)?'限定 UR':'常�
 function guaranteeBar(b=S.banner){
  const progress=S.pity[b],locked=b&&S.guaranteed[b],left=80-progress
  return `<section class="pityTrack ${locked?'assured':''}">
- <div><span>UR 保底 <b>${progress}</b> / 80</span><strong>${left===1?'下一抽必出 UR':'至多 '+left+' 抽'}</strong></div>
+ <div><span>UR <b>${progress}</b> / 80 · 下抽 ${nextUR(progress)}%</span><strong>${left===1?'下一抽必出 UR':'至多 '+left+' 抽'}</strong></div>
  <div class=pityRail><i style="width:${progress*100/80}%"></i></div>
  <div class=pityRule><span>${locked?'✦ 下次 UR 必得'+shortHero(featured[b]):b?'限定占 UR 的 75%':'六位常驻 UR 等概率'}</span><small>${S.luck[b]===9?'下一抽至少 SSR':'SSR 及以上 ≤ '+(10-S.luck[b])+' 抽'}</small></div>
  </section>`
@@ -35,13 +35,14 @@ function summon(){
  ${buttons()}
  <div class=callRow><b>常驻 UR</b>${back('概率','概率与保底')}</div>
  <div class=urLine>${standardUR.map(j=>`<button aria-label="${names[j]}" data-go=预${j}>${face(j)}<small>${shortHero(j)}</small></button>`).join('')}</div>
- <div class=shortcuts>${back('材料','星砂兑换')}${back('云集市','兑换星晶')}${back('星灯宝库','免费礼包')}</div>`,'关','pool pool21')
+ <div class=shortcuts>${back('材料','星砂兑换')}${back('星灯宝库','免费礼包')}</div>`,'关','pool pool21')
 }
 function odds(){
  const b=S.banner,locked=b&&S.guaranteed[b]
  const row=(grade,ids,prob)=>`<article><b>${grade}　${prob}%</b><p>${ids.map(j=>names[j]).join('、')}</p></article>`
  render('唤星说明',`<h3>${bannerText[b]} · 基础概率</h3>
- <p>SR 90%　SSR 8%　UR 2%。下列为未触发保底时的单抽概率，保底会影响长期出率。</p>
+ <p>本池下一抽为第 ${S.pity[b]+1} 抽，UR 概率 <b>${nextUR(S.pity[b])}%</b>。</p>
+ <p>前 64 抽基础概率为 SR 90%、SSR 8%、UR 2%。第 65 抽起，UR 概率每抽提高 3 个百分点。第 65 抽 5%，第 66 抽 8%，第 79 抽 47%，第 80 抽必出。增加的概率从 SR 中扣除，抽到 UR 后重置。下列为基础概率。</p>
  ${b?row('当期限定 UR',[featured[b]],1.5):''}${row('常驻 UR',standardUR,b?0.5:2)}
  ${row('SSR',crewByGrade('SSR'),8)}${row('SR',crewByGrade('SR'),90)}
  <p>每档内等概率。四个卡池各自累计，单抽与十连共用本池进度。切换卡池、退出游戏均保留进度。</p>

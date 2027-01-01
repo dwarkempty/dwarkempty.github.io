@@ -55,7 +55,7 @@ function lightPower(lights=S.beacon.lights,team=S.team){
   const weights=[atk*1.25,def,hp*.11]
   total+=a.power*weights.reduce((v,w,i)=>v+w*lights[i],0)/weights.reduce((x,y)=>x+y)
  }
- return Math.floor(total*(1+echoBonus({team,heroes:S.heroes})/100)/100)
+ return Math.floor(total/100)
 }
 function quote(start,end,light=false){
  let gold=0,crystal=0
@@ -83,10 +83,10 @@ function beaconPage(tab,body){
  </div><div class=tabs>${stations.map((s,i)=>`<button data-go="${s}" class="${i===tab?'selected':''}">${s}</button>`).join('')}</div>${body}`,beaconBack,'beacon')
 }
 function powerPage(){
- const party=crew().sort((a,b)=>b.speed-a.speed)
+ const party=entryStats(crew()).sort((a,b)=>b.speed-a.speed)
  beaconPage(0,`<div class=lineTitle>出手顺序 ${back('编队','调整编队')}</div>
  ${party.map(({j,front,speed,atk,def,hp})=>`<button class=crewPower data-go=星器选${j}>${face(j)}<span>${shortHero(j)} · ${front?'前排':'后排'}<small class=partyNumbers><span>攻 <b>${battleNumber(atk)}</b></span><span>防 <b>${battleNumber(def)}</b></span><span>生命 <b>${battleNumber(hp)}</b></span></small></span><strong>速 ${speed}</strong> ›</button>`).join('')}
- <p>点击旅伴调整星器。这里已计入阵型、灯火共鸣与灯塔，不含关卡临时加成。</p>
+ <p>点击旅伴调整星器。这里已计入阵型、灯塔和开场常驻攻速加成，不含关卡临时加成。</p>
  ${flex(back('星痕工坊','星痕工坊')+back('潮汐航路','挑战潮汐航路'))}`)
 }
 const costText=b=>`${fmt(b.gold)} 金币 · ${b.crystal} 潮晶`

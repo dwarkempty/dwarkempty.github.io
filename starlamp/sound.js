@@ -17,37 +17,78 @@ const harborSound=(()=>{
    button.setAttribute('aria-pressed',String(reduced()))
   }
  }
- let ac,master,bus,noise,current='',last=0
+ let ac,master,bus,music,noise,current='',last=0
  const tracks={},samples={},titles={maptheme:'半张地图 · 麦浪',ferry:'双汊河口 · 小暑号',quiet:'静夜 · 暂歇',port:'港灯初上',sea:'风过群岛',fight:'破雾交锋',night:'萤火夜航'}
  const level=(g,v,t=.04)=>{g.gain.setTargetAtTime(v,ac.currentTime,t)}
  function mix(){
   if(!ac)return
   level(master,prefs.mute?0:.8)
   level(bus,prefs.effects/100)
-  for(const [id,a] of Object.entries(tracks))level(a.volume,id===current?prefs.music/100:0,.15)
+  level(music,prefs.music/100)
+ }
+ // One active music source. Debounce menu changes before fading the old
+ // track all the way to zero, then pause it before starting its successor.
+ let playing='',switchTimer,revision=0
+ function trackFor(id){
+  if(!tracks[id]){
+   const el=new Audio('audio/'+id+'.mp3'),volume=ac.createGain()
+   el.loop=true
+   volume.gain.value=0
+   ac.createMediaElementSource(el).connect(volume).connect(music)
+   tracks[id]={el,volume}
+  }
+  return tracks[id]
+ }
+ function fade(track,value,seconds){
+  const gain=track.volume.gain,now=ac.currentTime
+  const before=gain.value
+  gain.cancelScheduledValues(now)
+  gain.setValueAtTime(before,now)
+  gain.linearRampToValueAtTime(value,now+seconds)
+ }
+ function startTrack(id,token){
+  if(token!==revision||document.hidden||id==='quiet')return
+  const track=trackFor(id)
+  playing=id
+  track.el.play().then(()=>{
+   if(token===revision&&playing===id)fade(track,1,.42)
+  }).catch(()=>{}) // A new player gesture can resume a blocked element.
+ }
+ function switchTrack(token){
+  if(token!==revision||document.hidden)return
+  if(playing===current){
+   if(tracks[playing]?.el.paused)startTrack(current,token)
+   else if(playing)fade(tracks[playing],1,.2)
+   return
+  }
+  if(!playing)return startTrack(current,token)
+  const old=tracks[playing]
+  fade(old,0,.32)
+  switchTimer=setTimeout(()=>{
+   if(token!==revision)return
+   old.el.pause()
+   fade(old,0,0)
+   playing=''
+   startTrack(current,token)
+  },350)
  }
  function sync(){
   if(!ac)return
   const c=document.querySelector('#cover')
-  const id=document.documentElement.classList.contains('reading')?(document.documentElement.dataset.bgm||'sea'):!c||c.hidden?'port':c.querySelector('.warPage:not(.patrol),.playingWar')?'fight':c.querySelector('.nightPage,.nightRun')?'night':c.querySelector('.seaRun,.voyage,.voyagePage,.seaField,.starlit,.bellScene,.pool,.gallery,.folioView,.journal:not(.resultsPage)')?'sea':'port'
+  let id='port'
+  if(document.documentElement.classList.contains('reading'))id=document.documentElement.dataset.bgm||'sea'
+  else if(c&&!c.hidden){
+   if(c.querySelector('.warPage:not(.patrol),.playingWar'))id='fight'
+   else if(c.querySelector('.nightPage,.nightRun'))id='night'
+   else if(c.querySelector('.seaRun,.voyage,.voyagePage,.seaField,.starlit,.bellScene,.pool,.gallery,.folioView,.journal:not(.resultsPage)'))id='sea'
+  }
   if(current===id)return
   current=id
-  if(id==='quiet'){
-   mix()
-   setTimeout(()=>{if(current==='quiet')Object.values(tracks).forEach(t=>t.el.pause())},850)
-   return
-  }
-  let a=tracks[id]
-  if(!a){
-   const el=new Audio('audio/'+id+'.mp3'),volume=ac.createGain()
-   el.loop=true
-   volume.gain.value=0
-   ac.createMediaElementSource(el).connect(volume).connect(master)
-   a=tracks[id]={el,volume}
-  }
-  a.el.play().catch(()=>{})
-  mix()
-  for(const [k,t] of Object.entries(tracks))if(k!==id)setTimeout(()=>{if(k!==current)t.el.pause()},850)
+  const token=++revision
+  clearTimeout(switchTimer)
+  if(id!=='quiet')trackFor(id)
+  if(!playing||playing===id) switchTrack(token)
+  else switchTimer=setTimeout(()=>switchTrack(token),140)
  }
  function unlock(){
   if(!window.AudioContext)return
@@ -56,7 +97,8 @@ const harborSound=(()=>{
    const asyncSink=window.isSecureContext&&'setSinkId' in AudioContext.prototype
    ac=asyncSink?new AudioContext({sinkId:{type:'none'},sampleRate:48000}):new AudioContext()
    if(asyncSink)ac.setSinkId('').catch(()=>{msg('未能连接默认声音设备')})
-   master=ac.createGain();bus=ac.createGain()
+   master=ac.createGain();bus=ac.createGain();music=ac.createGain()
+   music.gain.value=0;music.connect(master)
    bus.connect(master);master.connect(ac.createDynamicsCompressor()).connect(ac.destination)
    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
    let data=noise.getChannelData(0)
@@ -65,7 +107,7 @@ const harborSound=(()=>{
    mix();sync()
   }
   if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})
-  if(tracks[current]?.el.paused)tracks[current].el.play().catch(()=>{})
+  if(playing===current&&tracks[playing]?.el.paused&&!document.hidden)startTrack(current,revision)
  }
  function cue(type,pan=0){
   if(!ac||prefs.mute||!prefs.effects||document.hidden)return
@@ -215,8 +257,12 @@ const harborSound=(()=>{
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.soundPanel'))e.stopImmediatePropagation()},true)
   document.addEventListener('visibilitychange',()=>{
    if(!ac)return
-   if(document.hidden)ac.suspend().catch(()=>{})
-   else ac.resume().catch(()=>{})
+   if(document.hidden){
+    ++revision;clearTimeout(switchTimer)
+    if(playing){tracks[playing].el.pause();fade(tracks[playing],0,0);playing=''}
+    ac.suspend().catch(()=>{})
+   }
+   else {ac.resume().catch(()=>{});switchTrack(revision)}
   })
  }
  return {init,sync,settings,cue,reduced,environmental,clearRoom,button:()=>'<button class=soundKey aria-label="声音设置" data-go=声音设置>'+(prefs.mute?'静音':'♫')+'</button>'}

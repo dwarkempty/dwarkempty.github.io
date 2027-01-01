@@ -1,8 +1,8 @@
 // 船上补给与委托。库存沿用 grant / pay 的整数账本，开启前预览全部产出。
 const provisions=[
- {gold:12000},{seal:6},{stone:8,shards:4},{crystal:10,seal:2},{shards:12,pearl:4},{tickets:3,gem:160},
- {stone:9,shards:6,crystal:4},{pearl:12,crystal:10,seal:3},{shards:24,stone:12,tickets:2},
- {gold:40000,crystal:8,shards:12},{gem:500,tickets:8,seal:10},{choice:1,gem:800,tickets:10,shards:30}
+ {gold:12000},{shards:6},{stone:8,shards:4},{crystal:10,shards:2},{shards:12,pearl:4},{gem:160},
+ {stone:9,shards:6,crystal:4},{pearl:12,crystal:10,shards:3},{shards:24,stone:12},
+ {gold:40000,crystal:8,shards:12},{gem:500,shards:10},{choice:1,gem:800,shards:30}
 ]
 const freshRank=i=>[1,1,1,1,1,2,2,2,0,1,2,0,2,2,2,2,2,2,1,1,1,1,1,1,0,1,1,2,2,3,1,2,2,3,3,4][i]
 const rawCost=i=>({['nx'+(i-12)]:2,['nx'+((i+5)%12)]:1})

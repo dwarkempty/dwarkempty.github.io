@@ -34,8 +34,8 @@ function detail(j,from){
  if(h.own)return academy(0)
  const source=pool?poolNames[pool]+'限定池':'常驻池及各限定池'
  const body=`<div class="heroBanner ${band(j)}"><button class=fullpic data-go=赏图 aria-label=查看完整立绘>${face(j)}<span>查看立绘</span></button><div>${tagQ(j)}<h2>${names[j]}</h2><p style="color:${tints[e]}">${houses[e]} · ${jobs[j]} · ${poolLine(j)}</p></div></div>
- ${j===XIA?closetButton()+bellTrait(false):''}<article>「${tales[j]}」<p>${kits[heroIcon(j)][0]} · ${kits[heroIcon(j)][2]}</p>招募来源　${source}</article>
- ${act('前往'+poolNames[pool]+'池','池'+pool)}${canInvite(j)?act('星潮来信 · '+invitePrice(j)+' 潮印','来信'+j):''}`
+ ${j===XIA?closetButton()+bellTrait(false):''}<article>「${tales[j]}」<p>${kits[heroIcon(j)][0]} · ${terms(kits[heroIcon(j)][2])}</p>招募来源　${source}</article>
+ ${act('前往'+poolNames[pool]+'池','池'+pool)}`
  return render('旅伴档案',body,sourceView)
 }
 let matReturn='背包',matIndex=0
@@ -46,6 +46,7 @@ function materials(){
 }
 const copyCost=()=>({SR:4,SSR:6,UR:12,'UR+':24}[quality[matIndex]])
 function exchange(card){
+ if(!S.heroes[matIndex]?.own)return
  let fee=card?copyCost():1
  if(S.shards<fee)return msg('星尘不足，唤星可获得')
  S.shards-=fee
@@ -65,7 +66,7 @@ function results(instant=false){
 }
 function roll(n){
  let loot=multi(n)
- if(!loot)return msg('星晶不足，请前往云集市')
+ if(!loot)return msg('星晶不足，可通过星穹塔或星灯宝库获取')
  lastLoot=loot;draw()
  lanternShow.start(loot)
 }
@@ -82,9 +83,9 @@ function starUI(n){
  if(n==='材料'){
   let inside=document.querySelector('.dossier,.orbitView')
   matReturn=document.querySelector('.orbitView')?'orb:resume':inside?'养成':document.querySelector('.pool')?'唤星塔':document.querySelector('.inventoryPage')?'背包':'名册'
-  matIndex=inside?current:0;return materials()
+  matIndex=inside&&S.heroes[current]?.own?current:S.team[0];return materials()
  }
- if(n[0]==='选'){matIndex=+n.slice(1);return materials()}
+ if(n[0]==='选'&&S.heroes[+n.slice(1)]?.own){matIndex=+n.slice(1);return materials()}
  if(n==='兑砂'||n==='兑卡')return exchange(n==='兑卡')
  if(n==='限定'||/^池[0-3]$/.test(n)){S.banner=n==='限定'?2:+n[1];localStorage.setItem(key,JSON.stringify(S));return summon()}
  if(n==='唤星塔')return summon()

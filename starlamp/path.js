@@ -7,7 +7,7 @@ function initPath(s){
 const pathOf=j=>S.heroes[j].path
 const trainCap=j=>orbCap(j)
 function signature(j){
- const lv=orb(j).skills[2],i=heroIcon(j)
+ const lv=effectiveSkill(j,2),i=heroIcon(j)
  // The solo arena uses a normalized finisher even for support heroes.
  const ratio=surgeBook[j][8]
  return {name:sigNames[i],lv,ratio,hits:1,heal:0,armor:0,drain:0,flat:0,text:surgeBook[j][4]}

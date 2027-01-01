@@ -22,7 +22,7 @@ const chapterTitle=n=>n<=18?chapters[chapterOf(n)][0]:sectorTitle(n)
 const coastPower=n=>battleBudget('story',n)
 const coastLoot=n=>{
  const z=coastId(n),p=coastStep(n),boss=p%10===0
- return {gold:Math.round(16500*1.18**z)*(boss?4:1),stone:boss?15:3,shards:boss?24:5,['nx'+((n-19)%12)]:boss?6:2,...(boss?{tickets:10,['nx'+(p===20?35:31)]:1}:{})}
+ return {gold:Math.round(16500*1.18**z)*(boss?4:1),stone:boss?15:3,shards:boss?24:5,['nx'+((n-19)%12)]:boss?6:2,...(boss?{tickets:2,['nx'+(p===20?35:31)]:1}:{})}
 }
 function coastFleet(n){
  const z=coastId(n),step=coastStep(n),[,pool,lord,,key,gain]=coasts[z],q=coastPower(n)/5
@@ -114,7 +114,7 @@ function yieldPage(tab){
   const m=minutesAt(Date.now()),next=S.night.visits%12
   html+=`<article><div class=row><b>现在领取　·　${m} 分钟</b>${back('获页2','刷新')}</div>
   ${m?drops(voyage(m)):'<p>等待巡游船靠岸</p>'}
-  <p>每分钟 ${fmt(goldRate())} 金币和 1 张唤星券，最多积累 12 小时。</p>${act('前往巡游','巡游宝箱')}</article>
+  <p>每分钟 ${fmt(goldRate())} 金币，最多积累 12 小时。</p>${act('前往巡游','巡游宝箱')}</article>
   <article><b>轮换材料　·　本次及后两次</b><div class=haulNext>${[0,1,2].map(k=>`<span>${goodsPic((next+k)%12)}${goodsNames[(next+k)%12]}</span>`).join('')}</div>
   <p>每满 5 分钟多 2 份，单次最多 24 份。领取材料后或使用快速作战时轮换。</p></article>
   <article><b>两小时收益预览</b>${drops(voyage(120))}</article>`

@@ -5,7 +5,7 @@ function openFleet(){
 }
 function fleetView(){
  const d=fleetDraft,{team,form,slot,house,active}=d,f=forms[form]
- const at=team[slot],echo=echoBonus({team,heroes:S.heroes})
+ const at=team[slot]
  const delta=n=>n>0?'+'+n.toLocaleString():n.toLocaleString()
  const btn=(key,label,sel=false)=>`<button data-go="列${key}" class="${sel?'chosen':''}" aria-pressed="${sel}">${label}</button>`
  const line=(start,end,title)=>`<div class=fline><span>${title}</span>${Array.from({length:end-start},(_,k)=>{
@@ -13,13 +13,13 @@ function fleetView(){
   return btn('位'+i,j==null?'<em>＋</em>空位':face(j)+'<b>'+shortHero(j)+'</b><i>'+(i+1)+'</i>',i===slot)
  }).join('')}</div>`
  const list=sorted(true).filter(j=>house<0||element[j]===house)
- const order=crew(0,team,form).sort((a,b)=>b.speed-a.speed)
+ const order=entryStats(crew(0,team,form)).sort((a,b)=>b.speed-a.speed)
  const c=document.querySelector('#cover'),scroll=c.querySelector('.fpool')?.scrollTop||0
  c.hidden=false
  c.innerHTML=`<section class=fleet role=dialog aria-label=队伍编成>
  <div class=fhead>${btn('退','‹ 放弃返回')}<strong>星海列阵</strong>${btn('明','队伍属性')}</div>
  <div class=fbooks>${['一','二','三'].map((x,i)=>btn('案'+i,'方案'+x+(!d.book[i]&&i!==S.fleetSlot&&i!==0?' ＋':''),active===i)).join('')}</div>
- <div class=fscore>${team.length} / 5 <small>已上阵</small><span>灯火 +${echo}% ${echo!==echoBonus(S)?'('+delta(echo-echoBonus(S))+'%)':''}</span></div>
+ <div class=fscore>${team.length} / 5 <small>已上阵</small><span>${f.name}</span></div>
  <div class=fsea>
  <div class=fforms>${forms.map((x,i)=>btn('阵'+i,'<span>'+x.name+'</span><small>'+'◆'.repeat(x.front)+' · '+'◇'.repeat(5-x.front)+'</small>',i===form)).join('')}</div>
  <div class=fnote>${f.note}</div>
@@ -41,9 +41,9 @@ function fleetAction(n){
  switch(n[1]){
  case '退':fleetDraft=null;go(formationTo==='出征'?'关':formationTo);return true
  case '明':
-  show('试排 · 队伍属性',`<p>下方为包含阵型、灯火共鸣和灯塔研修的实战属性。</p>
-  ${crew(0,t,d.form).map(u=>`<p>${u.front?'前':'后'} · ${u.name}<br>攻击 ${u.atk}　防御 ${u.def}　生命 ${u.hp}　速度 ${u.speed}</p>`).join('')}
-  <p>守钟人上阵触发灯火，与领航员同行额外 +3%。以上属性未计远航环境。</p>${act('返回试排','列回')}`)
+  show('试排 · 队伍属性',`<p>下方为包含阵型、灯塔与开场常驻攻击和速度加成的实战属性。</p>
+  ${entryStats(crew(0,t,d.form)).map(u=>`<p>${u.front?'前':'后'} · ${u.name}<br>攻击 ${u.atk}　防御 ${u.def}　生命 ${u.hp}　速度 ${u.speed}</p>`).join('')}
+  <p>属性未计远航环境和战中临时效果。</p>${act('返回试排','列回')}`)
   document.querySelector('.box button').dataset.go='列回';return true
  case '案':{
   if(i===d.active)return true

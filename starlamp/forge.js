@@ -1,15 +1,9 @@
 // Inventory and invitations. Legacy equipment crafting is retired.
 const stockKeys=['seal']
-function initSupplies(s){prizes.seal=['星','潮印'];s.seal??=90}
-const freight=m=>({seal:m,shards:Math.floor(m/2)})
+function initSupplies(s){prizes.seal=['星','潮印'];s.seal??=0}
+const freight=m=>({shards:Math.floor(m/2)})
 const itemsPic=n=>tile(n,'cargo')
 const skillTile=j=>crewHas(j)?`<span class="tile cameo" style="${flashArt(j)}"></span>`:tile(heroIcon(j))
-const invitePrice=j=>({UR:24,SSR:12,SR:6})[quality[j]]
-function invite(j){
- let h=S.heroes[j]
- if(!canInvite(j)||!h||h.own||S.seal<invitePrice(j))return false
- S.seal-=invitePrice(j);h.own=true;return true
-}
 function pay(cost){
  if(Object.entries(cost).some(([k,n])=>!(n>0&&S[k]>=n)))return false
  for(let k in cost)S[k]-=cost[k]
@@ -17,11 +11,11 @@ function pay(cost){
 }
 function cargoValue(id){return id==='choice'?S.port.choice:id.startsWith('sand')?S.sand[+id[4]]:S[id]}
 const goodsList=[
- ['seal',14,'巡游每 5 分钟 1 枚，远航首胜 1 枚','定向邀请 11 位常驻旅伴','星潮'],
+ ['seal',14,'历史库存、星灯宝库','每枚可兑换 1 份星尘','潮印兑换'],
  ['gold',7,'巡游、冒险与试炼','强化星痕与升级','星痕工坊'],
- ['gem',11,'初遇礼与云集市','兑换进阶石或唤星','唤星塔'],
- ['tickets',15,'巡游、星穹塔扫荡','唤星塔结识旅伴','唤星塔'],
- ['bells',12,'灯火初遇赠礼','仅供守钟人限定池使用','池2'],
+ ['gem',11,'初遇礼、星穹塔与星灯宝库','兑换进阶石或唤星','唤星塔'],
+ ['tickets',15,'主线首通、星穹塔每十层首通、悬赏和星灯宝库','唤星塔结识旅伴','唤星塔'],
+ ['bells',12,'星灯宝库','仅供守钟人限定池使用','池2'],
  ['stone',9,'巡游每 10 分钟 1 颗、星镜与塔','在 20、40、60、80 级突破','旅伴'],
  ['shards',8,'唤星、远航与试炼','星痕调谐、兑换本体及星砂','材料'],
  ['crystal',10,'星灯台补给、潮汐航路','专属星器与灯塔研修','星灯台'],
@@ -30,7 +24,7 @@ const goodsList=[
  ...houses.map((h,i)=>['sand'+i,[11,8,10,9][i],'唤星、星尘兑换','同系技能升级','材料'])
 ]
 const itemName=k=>k==='bells'?'灯券':k.startsWith('sand')?houses[+k[4]]+'星砂':prizes[k][1]
-let joinFocus=33,bench=0,trialRatio=185
+let bench=0,trialRatio=185
 let bagTab=0,bagDesc=true,bagOnly=false,bagPick=null
 const cargoRanks=['普通','精良','稀有','史诗','传说']
 const cargoStyle={gold:[0,1],gem:[3,1],tickets:[2,1],bells:[4,1],seal:[3,1],stone:[1,2],shards:[1,2],crystal:[2,2],pearl:[3,2],choice:[4,4]}
@@ -53,16 +47,8 @@ function hold(pick){
  <span class=packIcon>${packArt(g.pic)}<b>${short(g.count)}</b></span><span>${g.name.replace(' · ','')}</span></button>`).join('')}</div>
  <div class="packInfo rare${chosen.rank}" aria-live=polite><div class=packTop>${packArt(chosen.pic)}<div><strong>${chosen.name}</strong><small>${cargoRanks[chosen.rank]}　× ${fmt(chosen.count)}</small></div>${back(chosen.dest,chosen.action||'前往 ›')}</div>
  <div><em>来源</em>${chosen.key>=200&&chosen.key<212?back('采集'+(chosen.key-200),'定向采集 › '):''}${chosen.src}</div><div><em>用途</em>${chosen.use}</div></div>`}
- <div class=packLinks>${back('星潮','星潮来信')}${back('星痕工坊','星痕工坊')}${back('星灯台','星灯台')}${back('材料','星砂工坊')}${back('巡游宝箱','巡游')}</div>`,'关','forge inventoryPage')
+ <div class=packLinks>${back('唤星塔','唤星塔')}${back('星痕工坊','星痕工坊')}${back('星灯台','星灯台')}${back('材料','星砂工坊')}${back('巡游宝箱','巡游')}</div>`,'关','forge inventoryPage')
  document.querySelector('.packGrid').scrollTop=y
-}
-
-function recruit(){
- let j=joinFocus,h=S.heroes[j],k=kits[heroIcon(j)]
- render('星潮来信',`<div class=row>潮印 × ${S.seal}　<small>巡游、远航首胜获得</small>${back('远航','远航')}</div>
- <article class=invite>${poster(j)}<div>${tagQ(j)}　${houses[element[j]]}<h3>${names[j]}</h3><small>${jobs[j]} · ${k[1]}</small><p>${k[0]}　${k[2]}</p>${h.own?act('查看养成','访'+j):act('邀请 · '+invitePrice(j)+' 潮印','定邀'+j)}</div></article>
- <div class=forgeNav>${back('画卷'+showIds.indexOf(j),'完整立绘')}${back('编队','前往编队')}${back('巡游宝箱','领取巡游')}</div>
- ${['UR','SSR','SR'].map(q=>`<div class=lineTitle>${q}　<small>${showIds.filter(i=>canInvite(i)&&quality[i]===q&&S.heroes[i].own).length} / ${showIds.filter(i=>canInvite(i)&&quality[i]===q).length} 已结识</small></div><div class=guests>${showIds.filter(i=>canInvite(i)&&quality[i]===q).map(i=>`<button data-go=来信${i} class="${j===i?'marked':''}">${face(i)}<span>${names[i]}</span><small>${S.heroes[i].own?'已结识':invitePrice(i)+' 潮印'}</small></button>`).join('')}</div>`).join('')}`,'旅伴','forge')
 }
 
 // 试算使用固定于角色成长进度的镜像靶，避免换装后靶值跟随波动。
@@ -102,13 +88,8 @@ function forgeUI(n){
  if(n==='藏有'){bagOnly=!bagOnly;return hold(bagPick)}
  if(n==='藏序'){bagDesc=!bagDesc;hold(bagPick);document.querySelector('.packItem[aria-pressed=true]')?.scrollIntoView({block:'nearest'});return}
  if(/^货\d+$/.test(n))return hold(+n.slice(1))
- if(n==='星潮'||n.startsWith('来信')){if(n!=='星潮'&&canInvite(+n.slice(2)))joinFocus=+n.slice(2);return recruit()}
- if(n.startsWith('定邀')){
-  let j=+n.slice(2)
-  if(!invite(j))return msg('潮印不足，可领取巡游或远航首胜')
-  draw();chime();recruit();return msg(names[j]+' 已加入旅伴名册')
- }
- if(/^访\d+$/.test(n))return detail(+n.slice(1),'星潮')
+ if(n==='潮印兑换')return show('潮印兑换',big('星')+'<p>持有 '+fmt(S.seal)+' 枚潮印。每枚可兑换 1 份星尘，用于已结识旅伴的养成。</p>'+(S.seal?act('全部兑换 · '+fmt(S.seal)+' 星尘','兑换潮印'):'暂无潮印')+back('背包','返回背包'))
+ if(n==='兑换潮印'&&S.seal>0){S.shards+=S.seal;S.seal=0;draw();hold();return msg('星尘已入账')}
  if(n==='验算'||n==='切克'||n.startsWith('倍率')){
   if(n==='切克')bench=1-bench
   if(n.startsWith('倍率'))trialRatio=+n.slice(2)

@@ -8,16 +8,17 @@ function tactics(j){
  const lines=[
   [i,k[0],'战技 · 冷却 '+crewBook[j][7]+' 回合',boostedSkill(j,1),true],
   [10+growthType[j],passive[j],'常驻 · 随技能提升',activeDescription(j,3),true],
-  [i,sk.name+' Lv.'+orb(j).skills[2],'终结技 · 冷却 '+crewBook[j][8]+' 回合',boostedSkill(j,2),true],
-  [13+i%3,k[3],'专属被动',k[4]+'。',true]
+  [i,sk.name+' Lv.'+effectiveSkill(j,2),'终结技 · 冷却 '+crewBook[j][8]+' 回合',boostedSkill(j,2),true],
+  [13+i%3,k[3],'专属被动',activeDescription(j,4),true],
+  [i,travellerData[j].skills[0][0],'普通攻击',boostedSkill(j,0),true]
  ]
  render('属性与技能',`<div class=rankhead>${sprite(j>=18?j+20:i)}<div><b>${names[j]} · ${k[1]}</b><small>${houses[element[j]]}系　${jobs[j]}　星轨 ${orb(j).rank}/6</small></div></div>
  <div class=attributes>${Object.entries({atk:'攻击',def:'防御',hp:'生命',...attrs}).map(([id,title])=>`<span>${title}<b>${fmt(v[id])}${['atk','def','hp','speed'].includes(id)?'':'%'}</b></span>`).join('')}</div>
  <div class=tabs>${stances.map((s,idx)=>`<button class="${h.style===idx?'selected':''}" data-go=战术${idx}>${s}</button>`).join('')}</div>
  <center class=boost>${stanceNotes[h.style]}　·　可免费切换</center>
  <div class=lineTitle>队伍技能 <small>全体队战生效</small></div>
- ${lines.map(([img,title,info,t,on],idx)=>`<article class="lesson ${on?'':'sealed'}">${idx===0||idx===2?skillTile(j):tile(img)}<div><strong>${title}</strong>　<small>${!on?idx===2?'10 级进阶解锁':'6 星解锁':info}</small><p>${t}</p></div></article>`).join('')}
- <p>数值为个人面板，出战另计阵型、灯塔与共鸣。技能轮空时普通攻击。星镜试炼沿用个人规则。</p>
+ ${lines.map(([img,title,info,t,on],idx)=>`<article class="lesson ${on?'':'sealed'}">${idx===0||idx===2?skillTile(j):tile(img)}<div><strong>${title}</strong>　<small>${!on?idx===2?'10 级进阶解锁':'6 星解锁':info}</small><p>${terms(t)}</p></div></article>`).join('')}
+ <p>数值为个人面板，出战另计阵型、灯塔与旅伴技能。技能轮空时普通攻击。星镜试炼沿用个人规则。</p>
  ${act('伤害公式与试算','验算')}${act('返回养成','养成')}`,'养成','academy tactics')
 }
 function formation(){
@@ -27,7 +28,7 @@ function formation(){
  <small>点上方头像移至首位。普通攻击优先前排，点下方卡片可上下阵。</small></div>`
 }
 function rules(n){
- render('战斗手册',`<article><strong>出手与胜负</strong><p>最多 5 位旅伴。每轮双方按速度从高到低行动，同速时我方优先、同队依序。15 回合内击倒全部敌人即获胜。超时视为撤退。</p><strong>主动与绝技</strong><p>战技首回合就绪，终结技第二回合就绪。技能分别计时，同时就绪优先终结技。其余时间普攻。专属被动初始解锁。</p><strong>阵型与加成</strong><p>普通攻击先打前排，再打后排，优先靠前的站位。灯塔研修和灯火共鸣提高全员攻、防、生命。减伤上限 65%，吸血上限 80%。暴击和暴伤无面板上限，暴击率先扣抗暴，再进行概率判定。</p>
+ render('战斗手册',`<article><strong>出手与胜负</strong><p>最多 5 位旅伴。每轮双方按速度从高到低行动，同速时我方优先、同队依序。15 回合内击倒全部敌人即获胜。超时视为撤退。</p><strong>主动与绝技</strong><p>战技首回合就绪，终结技第二回合就绪。技能分别计时，同时就绪优先终结技。其余时间普攻。专属被动初始解锁。</p><strong>阵型与加成</strong><p>普通攻击先打前排，再打后排，优先靠前的站位。灯塔研修提高全员攻、防、生命。减伤上限 65%，吸血上限 80%。暴击和暴伤无面板上限，暴击率先扣抗暴，再进行概率判定。</p>
  <strong>星辉 → 炎阳 → 森风 → 霜月 → 星辉</strong><p>顺向增伤 30%，逆向降低 30%，SR 攻击中立。命中扣除敌方闪避，暴击扣除抗暴。穿透降低防御影响。追击触发时追加 125% 攻击。控制命中和抵抗修正冰封概率。</p><strong>异常状态</strong><p>灼烧在目标接下来两次行动前（千灯装备自己的星器时为三次）造成旅伴 95% 或敌人 28% 攻击的伤害，刷新不叠加。冰封跳过一次行动，解冻后免疫冰封至下一轮结束。中后段破浪首领首次降至半血时获得 18% 生命盾并解冻，下次行动伤害提高 45%。护盾优先抵挡伤害。加速影响下一回合排序。</p></article>${act('返回备战',n?'航'+n:'星穹塔')}`,n?'航'+n:'星穹塔','academy')
 }
 function launch(mode,n,boost=0){
@@ -53,7 +54,7 @@ function playWar(){
  <div class=vitals></div><div class=notice>✦　战斗开始　✦</div><div class=actors></div></div>
  <div class=warControls>${harborSound.button()}${back('战停','暂停') }${back('战速','×'+S.pace+' 倍速')}${autoSwitch(w)}${back('战跳','跳至结算')}</div>
  <div class=warPulse></div><div class=warNotes></div>
- <div class=warTip>点选双方角色查看数值　·　查看期间暂停</div>`,w.mode==='hunt'?'悬赏':w.mode==='night'?'夜航':w.mode==='sea'?'远航':w.mode==='tide'?'潮汐航路':w.mode==='story'?'航'+w.n:'星穹塔','warPage')
+ <div class=warTip>点选旅伴或敌人查看属性与状态　·　自动暂停</div>`,w.mode==='hunt'?'悬赏':w.mode==='night'?'夜航':w.mode==='sea'?'远航':w.mode==='tide'?'潮汐航路':w.mode==='story'?'航'+w.n:'星穹塔','warPage')
  mountWar(w)
 }
 function patrolWave(root,wave=1){
@@ -256,6 +257,7 @@ function endWar(){
  resultWar()
 }
 function resultWar(){
+
  let w=previousWar,story=w.mode==='story',tide=w.mode==='tide',sea=w.mode==='sea',night=w.mode==='night',hunt=w.mode==='hunt',next=hunt?'悬赏':night?'夜航':sea?'远航':tide?'潮汐航路':story?'出征':'星穹塔'
  let party=w.roster.filter(u=>!u.side),record=Math.max(1,...party.map(u=>u.damage))
  let champ=party.find(u=>u.damage===record)
@@ -268,6 +270,7 @@ function resultWar(){
  <div class=tableWar><div><span>旅伴</span><span>伤害</span><span>承伤</span><span>治疗</span><span>吸收</span></div>
  ${party.map(u=>`<div style="--bar:${u.damage*100/record}%"><b>${shortHero(u.j)}</b><b>${short(u.damage)}</b><span>${short(u.taken)}</span><span>${short(u.heals)}</span><span>${short(u.blocked)}</span></div>`).join('')}</div>
  ${w.won?act(hunt?(w.n===3?'查看今日悬赏':'下一场悬赏'):night?(S.night.at===96?'群岛全通':'继续夜巡'):sea?(S.ocean.offers.length?'选择遗物':w.n%10?'继续远航':'返回航图'):tide?'返回潮汐航路':story?S.stage>storyMax?'外海通关 · 航图':w.n===S.stage-1?'下一关':'继续主线':'返回星穹塔',next):act('调整编队',hunt?'赏阵':night?'夜阵':sea?'远航阵':tide?'潮阵':story?'编队':'塔阵')}
+ ${starLedger(party)}
  ${flex(back('战回','回放')+back('战详','回合战报')+back(w.won?'旅伴':'重战',w.won?'养成':'再战一次'))}`,next,'journal resultsPage')
 }
 function warLog(){

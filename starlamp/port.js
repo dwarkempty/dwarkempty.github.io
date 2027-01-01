@@ -66,7 +66,7 @@ function pickCopy(j){
 }
 const floorCap=200
 const enemy=n=>battleBudget('tower',n)
-const floorLoot=n=>n%10?{gold:2000+100*n,gem:100,shards:3}:{gold:n*500+10000,tickets:10,gem:1000,shards:24}
+const floorLoot=n=>n%10?{gold:2000+100*n,gem:100,shards:3}:{gold:n*500+10000,tickets:2,gem:1000,shards:24}
 function climb(boost=0){
  let n=S.port.floor+1
  if(n>floorCap)return
@@ -74,7 +74,7 @@ function climb(boost=0){
 }
 function sweepLoot(){
  let f=S.port.floor
- return {stone:5+Math.ceil(f/4),gold:1000*f,shards:Math.ceil(f/2),tickets:Math.ceil(f/10)}
+ return {stone:5+Math.ceil(f/4),gold:1000*f,shards:Math.ceil(f/2)}
 }
 function sweep(){
  if(!S.port.floor||S.port.swept)return
@@ -82,7 +82,7 @@ function sweep(){
 }
 const goldRate=()=>800+100*(S.stage-1)+10*S.port.floor
 const minutesAt=now=>Math.min(720,Math.max(0,Math.floor((now-S.loot)/60000)+1))
-const voyage=m=>({...(S.night&&m>=5?{['nx'+(S.night.visits%12)]:Math.min(24,Math.floor(m/5)*2)}:{}),...(m>=5?freight(Math.floor(m/5)):{}),gold:goldRate()*m,tickets:m,...(S.stone!=null&&m>=10?{stone:Math.floor(m/10)}:{})})
+const voyage=m=>({...(S.night&&m>=5?{['nx'+(S.night.visits%12)]:Math.min(24,Math.floor(m/5)*2)}:{}),...(m>=5?freight(Math.floor(m/5)):{}),gold:goldRate()*m,...(S.stone!=null&&m>=10?{stone:Math.floor(m/10)}:{})})
 function collectVoyage(now=Date.now()){
  let m=minutesAt(now)
  if(!m)return
@@ -156,11 +156,11 @@ function harborClock(){
   document.querySelector('#elapsed').textContent=m?'已积累 '+Math.floor(m/60)+' 小时 '+m%60+' 分钟'+(m===720?' · 已满':''):Math.ceil((S.loot-now)/1000)+' 秒后靠岸'
   let btn=c.querySelector('[data-go="收"]')
   btn.disabled=!m
-  btn.textContent=m?'领取 '+fmt(m*goldRate())+' 金币 · '+m+' 券'+(m>=10?' · '+Math.floor(m/10)+' 石':''):'等待巡游船靠岸'
+  btn.textContent=m?'领取 '+fmt(m*goldRate())+' 金币'+(m>=10?' · '+Math.floor(m/10)+' 石':''):'等待巡游船靠岸'
  }
 }
 function voyages(){
- render('巡游宝箱',`<div class="patrol warPage"><div class="warzone seaField"></div><div class=warPulse></div><div class=warNotes hidden></div></div><div class=cruise>${art('箱')}<strong id=elapsed></strong></div><article><div class=row><b>巡游积累上限 12 小时</b>${back('巡获','掉落一览 ›')}</div><p>每分钟 ${fmt(goldRate())} 金币和 1 张唤星券<br>每满 10 分钟领 1 颗进阶石与 1 份星尘<br>每满 5 分钟领 1 潮印，另加 2 份轮换材料（上限 24 份）。每过一关 +100 金币，每登一层 +10 金币。</p>${act('领取','收')}</article>
+ render('巡游宝箱',`<div class="patrol warPage"><div class="warzone seaField"></div><div class=warPulse></div><div class=warNotes hidden></div></div><div class=cruise>${art('箱')}<strong id=elapsed></strong></div><article><div class=row><b>巡游积累上限 12 小时</b>${back('巡获','掉落一览 ›')}</div><p>每分钟 ${fmt(goldRate())} 金币<br>每满 10 分钟领 1 颗进阶石与 1 份星尘<br>每满 5 分钟领 2 份轮换材料（上限 24 份）。每过一关 +100 金币，每登一层 +10 金币。</p>${act('领取','收')}</article>
  <article><div class=row>快速作战 <small>今日剩余 ${fastLimit()-S.port.fast} / ${fastLimit()} 次</small></div>
  <p>立即获得 2 小时收益，不影响巡游进度。</p>${drops(voyage(120))}${S.port.fast<fastLimit()?act('免费快速作战','快战'):'<center>今日次数用完 · 零点刷新</center>'}</article><div class=shortcuts>${back('累充好礼','提升快战次数')}${back('星穹塔','挑战星穹塔')}</div>`,'关','voyage')
  patrolWave(document.querySelector('.patrol'))

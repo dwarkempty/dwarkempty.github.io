@@ -13,7 +13,8 @@ function cargoValue(id){return id==='choice'?S.port.choice:id.startsWith('sand')
 const goodsList=[
  ['seal',14,'历史库存、星灯宝库','每枚可兑换 1 份星尘','潮印兑换'],
  ['gold',7,'巡游、冒险与试炼','强化星痕与升级','星痕工坊'],
- ['gem',11,'初遇礼、星穹塔与星灯宝库','兑换进阶石或唤星','唤星塔'],
+ ['gem',11,'星灯宝库 · 模拟内购','按 1:1 兑换星芒','星芒兑换'],
+ ['glow',11,'任务、签到、星穹塔或星晶兑换','唤星一次消耗 160 星芒','唤星塔'],
  ['tickets',15,'主线首通、星穹塔每十层首通、悬赏和星灯宝库','唤星塔结识旅伴','唤星塔'],
  ['bells',12,'星灯宝库','仅供守钟人限定池使用','池2'],
  ['stone',9,'巡游每 10 分钟 1 颗、星镜与塔','在 20、40、60、80 级突破','旅伴'],
@@ -27,7 +28,7 @@ const itemName=k=>k==='bells'?'灯券':k.startsWith('sand')?houses[+k[4]]+'星�
 let bench=0,trialRatio=185
 let bagTab=0,bagDesc=true,bagOnly=false,bagPick=null
 const cargoRanks=['普通','精良','稀有','史诗','传说']
-const cargoStyle={gold:[0,1],gem:[3,1],tickets:[2,1],bells:[4,1],seal:[3,1],stone:[1,2],shards:[1,2],crystal:[2,2],pearl:[3,2],choice:[4,4]}
+const cargoStyle={gold:[0,1],gem:[3,1],glow:[4,1],tickets:[2,1],bells:[4,1],seal:[3,1],stone:[1,2],shards:[1,2],crystal:[2,2],pearl:[3,2],choice:[4,4]}
 function hold(pick){
  const goods=goodsList.map(([id,pic,src,use,dest],key)=>{
   const [rank,tab]=cargoStyle[id]||[2,3]
@@ -44,8 +45,8 @@ function hold(pick){
  render('旅行背包',`<div class=packTabs>${tabs.map((name,i)=>`<button data-go=藏页${i} aria-pressed="${bagTab===i}">${name}</button>`).join('')}</div>
  <div class=packTools><span>持有 ${list.filter(x=>x.count).length} 种</span><button data-go=藏有 aria-pressed="${bagOnly}">${bagOnly?'☑':'☐'} 仅持有</button><button data-go=藏序>品质 ${bagDesc?'↓ 高到低':'↑ 低到高'}</button></div>
  ${!chosen?`<div class="packGrid packEmpty"><p>暂时没有这类物品</p>${back('藏有','查看全部来源')}${back(bagTab===3?'材料':bagTab===4?'委托':'夜航',bagTab===3?'星砂工坊':bagTab===4?'港务委托':'夜巡群岛')}</div>`:`<div class=packGrid>${list.map(g=>`<button class="packItem rare${g.rank} ${g.count?'':'depleted'}" aria-label="${title(g)}" aria-pressed="${g===chosen}" data-go=货${g.key} style="--delay:-${g.key*.37}s">
- <span class=packIcon>${packArt(g.pic)}<b>${short(g.count)}</b></span><span>${g.name.replace(' · ','')}</span></button>`).join('')}</div>
- <div class="packInfo rare${chosen.rank}" aria-live=polite><div class=packTop>${packArt(chosen.pic)}<div><strong>${chosen.name}</strong><small>${cargoRanks[chosen.rank]}　× ${fmt(chosen.count)}</small></div>${back(chosen.dest,chosen.action||'前往 ›')}</div>
+ <span class=packIcon>${currency.icon(g.id)||packArt(g.pic)}<b>${short(g.count)}</b></span><span>${g.name.replace(' · ','')}</span></button>`).join('')}</div>
+ <div class="packInfo rare${chosen.rank}" aria-live=polite><div class=packTop>${currency.icon(chosen.id)||packArt(chosen.pic)}<div><strong>${chosen.name}</strong><small>${cargoRanks[chosen.rank]}　× ${fmt(chosen.count)}</small></div>${back(chosen.dest,chosen.action||'前往 ›')}</div>
  <div><em>来源</em>${chosen.key>=200&&chosen.key<212?back('采集'+(chosen.key-200),'定向采集 › '):''}${chosen.src}</div><div><em>用途</em>${chosen.use}</div></div>`}
  <div class=packLinks>${back('唤星塔','唤星塔')}${back('星痕工坊','星痕工坊')}${back('星灯台','星灯台')}${back('材料','星砂工坊')}${back('巡游宝箱','巡游')}</div>`,'关','forge inventoryPage')
  document.querySelector('.packGrid').scrollTop=y

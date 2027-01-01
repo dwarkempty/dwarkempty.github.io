@@ -102,6 +102,7 @@ function crewPull(s,banner,random=Math.random){
  return {j,fresh,qty:0,hard,secured}
 }
 function crewMatch(from,to){
+ if(to.damageRates||from.damageRates)return echoes.factor(from,to)
  if(from.neutral||to.neutral)return 1
  if(!from.side&&quality[from.j]==='SR')return 1
  return (from.e+1)%4===to.e?1.3:(to.e+1)%4===from.e ? .7 : 1

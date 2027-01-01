@@ -43,9 +43,9 @@ function pull(s,banner,random=Math.random){
 }
 function multi(n){
  if(!poolOrder.includes(S.banner)||n!==1&&n!==10)return
- let free=bellSpend(n),charge=Math.max(n-free-S.tickets,0)*300
- if(S.gem<charge)return
- S.gem-=charge;S.tickets=Math.max(S.tickets-(n-free),0);S.bells-=free
+ const {bells,tickets,amount}=currency.quote(n)
+ if(S.glow<amount)return
+ S.glow-=amount;S.tickets-=tickets;S.bells-=bells
  return Array.from({length:n},()=>pull(S,S.banner))
 }
 

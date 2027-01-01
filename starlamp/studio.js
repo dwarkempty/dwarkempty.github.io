@@ -273,7 +273,7 @@ function orbitMark(j,i){
  else if(studio.mode===2)content=studioChange(m,i,counts)
  else content=studioUpgrade(m,i,counts)
  return `<div class=markScroll data-part="slot-${i}-${studio.mode}">${content}</div>
- <div class=markWallet><span>${treasureIcon(5)}${fmt(S.gold)} 金币</span><span>${treasureIcon(7)}${fmt(S.shards)} 星尘</span>${uiCmd('shopQuick:mark','补给 +')}</div>
+ <div class=markWallet><span>${currency.icon('gold')}${currency.count('gold')} 金币</span><span>${currency.icon('shards')}${currency.count('shards')} 星尘</span>${uiCmd('shopQuick:mark','补给 +')}</div>
  <div class=markNotice role=status>${studio.notice||(studio.mode===1?'可连续调谐，候选会自动保存。':'强化与交换即时保存')}</div>`
 }
 

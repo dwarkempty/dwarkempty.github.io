@@ -77,10 +77,10 @@ function atelierUI(n){
   planEnd=0;return academy(atelierTab)
  }
  if(n==='镜战')return startMatch()
- if(n==='石源')return show('进阶石',`<center>${gearIcon(12)}持有 ${S.stone} 颗</center><p>每次结算巡游，每满 10 分钟附赠 1 颗。快速作战、星穹塔扫荡、个人试炼也可获得。</p>${act('兑换 10 颗 · 300 星晶','兑进阶石')}${flex(back('巡游宝箱','前往巡游')+back('研0','返回养成'))}`)
+ if(n==='石源')return show('进阶石',`<center>${gearIcon(12)}持有 ${S.stone} 颗</center><p>每次结算巡游，每满 10 分钟附赠 1 颗。快速作战、星穹塔扫荡、个人试炼也可获得。</p>${act('兑换 10 颗 · 300 星芒','兑进阶石')}${flex(back('巡游宝箱','前往巡游')+back('研0','返回养成'))}`)
  if(n==='兑进阶石'){
-  if(S.gem<300)return msg('星晶不足')
-  S.gem-=300;S.stone+=10;draw();academy(0);return msg('进阶石 +10')
+  if(S.glow<300)return msg('星芒不足')
+  S.glow-=300;S.stone+=10;draw();academy(0);return msg('进阶石 +10')
  }
  return false
 }

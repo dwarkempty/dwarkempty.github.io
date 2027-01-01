@@ -42,6 +42,8 @@ function heroSheet(j){
 }
 const threat=(mode,n)=>battleBudget(mode,n)
 function enemyFleet(mode,n){
+ if(mode==='divine')return echoes.fleet(n)
+ if(mode==='supply')return portEvents.fleet(n)
  if(mode==='hunt')return huntFleet(n)
  if(mode==='night')return nightFleet(n)
  if(mode==='story'&&n>18&&typeof coastFleet==='function')return coastFleet(n)
@@ -89,6 +91,7 @@ function finishCombat(iterator){
 function combat(...args){return finishCombat(combatSteps(...args))}
 function settleWar(mode,n,won,roster=[]){
  if(!won)return
+ if(mode==='supply')return portEvents.award(n)
  if(mode==='hunt')return huntReward(n,roster)
  if(mode==='night')return nightWon(n)
  if(mode==='sea')return settleSea(n,roster)

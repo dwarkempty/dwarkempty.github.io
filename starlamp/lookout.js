@@ -66,9 +66,9 @@ function saveTown(){
  const town=game.querySelector('#townLevel')
  if(town)town.textContent='Lv. '+(12+S.stage)
  const chips=game.querySelectorAll(':scope>header .chip')
- ;[S.gold,S.gem].forEach((v,i)=>{
+ ;['gold','gem','glow'].forEach((v,i)=>{
   let last=chips[i]?.lastChild
-  if(last?.nodeType===3)last.nodeValue=short(v)
+  if(last?.nodeType===3)last.nodeValue=currency.count(v)
  })
  game.querySelector('.buyEntry')?.classList.toggle('dot',!S.port.value||!!giftReady())
 }
@@ -158,7 +158,7 @@ function crewLibrary(){
  const owned=showIds.filter(j=>S.heroes[j].own).length
  render('旅伴名册',`<div class=libraryActions>
  <button data-go=像素集>${pixelUnit(0)}<span>像素小队</span></button>
- <button data-go=唤星塔>${treasureIcon(8)}<span>唤星塔</span></button>
+ <button data-go=唤星塔>${currency.icon('tickets')}<span>唤星塔</span></button>
  <button data-go=画廊>${treasureIcon(9)}<span>旅伴画廊</span></button></div>
  <button data-go="衣装34" class="closetShortcut holidayShortcut"><b>☀</b>　时装 · 天使休假日　<span>希罗　›</span></button>
  <button data-go="衣装" class=closetShortcut><b>☾</b>　时装 · 月下圣咏　<span>守钟人　›</span></button><div class=bookTools><strong>已结识 <b>${owned}</b><small> / ${showIds.length}</small></strong>

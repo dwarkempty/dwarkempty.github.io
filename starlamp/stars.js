@@ -15,7 +15,7 @@ function card(j,cmd,banner='',d=0){
 function render(title,body,to='关',cls=''){
  page(title,body,to,'starpage '+cls)
  let view=document.querySelector('.starpage')
- view.querySelector('.wallet').insertAdjacentHTML('beforeend','<span>✦ 唤星券 '+S.tickets+'</span>')
+ view.querySelector('.wallet').innerHTML=currency.bar()
 }
 function sorted(team){
  return showIds.filter(j=>team?S.heroes[j].own:filter===0||filter===1&&S.team.includes(j)||filter===2&&!S.heroes[j].own)
@@ -54,8 +54,8 @@ function exchange(card){
  draw();materials();msg(card?names[matIndex]+'本体 +1':houses[element[matIndex]]+'星砂 +1')
 }
 function cost(n){
- let free=bellSpend(n);n-=free;let used=Math.min(S.tickets,n)
- return [free?free+" 灯券":"",used?used+' 券':'',n>used?(n-used)*300+' 星晶':''].filter(Boolean).join(' + ')
+ const {bells,tickets,amount}=currency.quote(n)
+ return [bells?bells+' 灯券':'',tickets?tickets+' 唤星券':'',amount?amount+' 星芒':''].filter(Boolean).join(' + ')
 }
 function buttons(){
  return '<div class=draws>'+[1,10].map((n,i)=>`<button class=action data-go=抽${n}>${i?'十连唤星':'唤星一次'}<small>${cost(n)}</small></button>`).join('')+'</div>'
@@ -66,7 +66,7 @@ function results(instant=false){
 }
 function roll(n){
  let loot=multi(n)
- if(!loot)return msg('星晶不足，可通过星穹塔或星灯宝库获取')
+ if(!loot)return currency.open(Math.max(0,currency.quote(n).amount-S.glow))
  lastLoot=loot;draw()
  lanternShow.start(loot)
 }

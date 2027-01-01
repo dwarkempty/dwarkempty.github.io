@@ -33,7 +33,7 @@ let category=0
 const back=(n,label)=>'<button class=ghost data-go="'+n+'">'+label+'</button>'
 function page(title,body,returnTo='关',type=''){
  let c=document.querySelector('#cover');c.hidden=false
- c.innerHTML=`<section class="page ${type}" role=dialog aria-label="${title}"><div class=top><button data-go="${returnTo}" aria-label=返回>‹</button><strong>${title}</strong><button data-go=主城 aria-label=回到主城>⌂</button></div><div class=wallet>${icon('币')} ${S.gold.toLocaleString()}　 ${icon('晶')} ${S.gem}</div>${body}</section>`;paint()
+ c.innerHTML=`<section class="page ${type}" role=dialog aria-label="${title}"><div class=top><button data-go="${returnTo}" aria-label=返回>‹</button><strong>${title}</strong><button data-go=主城 aria-label=回到主城>⌂</button></div><div class=wallet>${currency.bar()}</div>${body}</section>`;paint()
 }
 function lineup(){
  return '<div class=party>'+repeat(5,i=>S.team[i]==null?'<span class=empty>+</span>':'<button data-go="队'+S.team[i]+'" aria-label="撤下'+names[S.team[i]]+'">'+face(S.team[i])+'</button>')+'</div>'

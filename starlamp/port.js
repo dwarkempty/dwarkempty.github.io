@@ -10,7 +10,7 @@ const packs=[
 const vipSteps=[1,6,30,98,328,648,1280,2000,3280,6480]
 const prizes={stone:['晶','进阶石'],gem:['晶','星晶'],gold:['币','金币'],tickets:['卷','唤星券'],shards:['星','星尘'],choice:['礼','自选箱']}
 const vipGift=i=>({tickets:i*5,shards:i*12,gold:i*20000})
-const dailyGift={gem:888,tickets:10,shards:24}
+const dailyGift={glow:888,tickets:10,shards:24}
 const dayKey=()=>new Date().toDateString()
 function portInit(now=Date.now()){
  if(!S.port){
@@ -66,11 +66,14 @@ function pickCopy(j){
 }
 const floorCap=200
 const enemy=n=>battleBudget('tower',n)
-const floorLoot=n=>n%10?{gold:2000+100*n,gem:100,shards:3}:{gold:n*500+10000,tickets:2,gem:1000,shards:24}
+const floorLoot=n=>n%10?{gold:2000+100*n,glow:100,shards:3}:{gold:n*500+10000,tickets:2,glow:1000,shards:24}
 function climb(boost=0){
  let n=S.port.floor+1
  if(n>floorCap)return
- return settleWar('tower',n,combat('tower',n,boost,Math.random,false).won)
+ const fight=combat('tower',n,boost,Math.random,false)
+ const reward=settleWar('tower',n,fight.won)
+ if(reward){logKills(fight.roster);portEvents.victory(fight.roster)}
+ return reward
 }
 function sweepLoot(){
  let f=S.port.floor
@@ -87,6 +90,7 @@ function collectVoyage(now=Date.now()){
  let m=minutesAt(now)
  if(!m)return
  S.loot=m===720?now+60000:S.loot+m*60000
+ portEvents.bump('patrol')
  const loot=grant(voyage(m))
  if(S.night&&m>=5)S.night.visits++
  return loot
@@ -108,7 +112,7 @@ const fmt=x=>x.toLocaleString('en-US')
 const short=x=>x>=1e8?(x/1e8).toFixed(2)+'亿':x>=1e5?+(x/1e4).toFixed(2)+'万':fmt(x)
 const desc=items=>Object.entries(items).map(([k,v])=>prizes[k][1]+' ×'+fmt(v)).join('　')
 function drops(items){
- return '<div class=drops>'+Object.entries(items).map(([k,v],i)=>`<div class="drop ${k}" style="--delay:${70*i}ms">${k.startsWith('nx')?goodsPic(+k.slice(2)):k==="stone"?gearIcon(12):typeof stockKeys!=="undefined"&&stockKeys.includes(k)?itemsPic(4+stockKeys.indexOf(k)):icon(prizes[k][0])}<b>+${fmt(v)}</b><small>${prizes[k][1]}</small></div>`).join('')+'</div>'
+ return '<div class=drops>'+Object.entries(items).map(([k,v],i)=>`<div class="drop ${k}" style="--delay:${70*i}ms">${currency.icon(k)||(k.startsWith('nx')?goodsPic(+k.slice(2)):k==="stone"?gearIcon(12):typeof stockKeys!=="undefined"&&stockKeys.includes(k)?itemsPic(4+stockKeys.indexOf(k)):icon(prizes[k][0]))}<b>+${fmt(v)}</b><small>${prizes[k][1]}</small></div>`).join('')+'</div>'
 }
 function celebrate(title,sub,items,to,more=''){
  const label=({'星灯宝库':'返回宝库','星穹塔':'返回星穹塔','巡游宝箱':'返回巡游','终身卡':'查看终身卡','累充好礼':'查看累充进度'})[to]||'收下奖励'
@@ -144,6 +148,7 @@ function purchase(i){
  celebrate('模拟购买成功',sub,r.loot,i===6?'终身卡':'星灯宝库','<center class=fine>本次实际扣款 ¥0</center><div class=shortcuts>'+next+(i===6?'':back('购'+i,'免费再买一次'))+'</div>')
 }
 function harborClock(){
+ portEvents.tick()
  let c=document.querySelector('#cover'),chest=document.querySelector('.chest')
  if(resetDaily()){
   localStorage.setItem(key,JSON.stringify(S))
@@ -199,7 +204,7 @@ function autoTower(){
  let panel=document.querySelector('.running')
  panel.innerHTML=`<div class=cleared>✦ 第 ${n} 层突破 ✦</div><strong>${n-runTower.start} 连胜</strong>${drops(runTower.items)}`
  let wallet=document.querySelector('.streak .wallet')
- wallet.innerHTML=icon('币')+' '+fmt(S.gold)+'　'+icon('晶')+' '+fmt(S.gem)+'<span>✦ 唤星券 '+S.tickets+'</span>'
+ wallet.innerHTML=currency.bar()
  paint()
  runTower.timer=setTimeout(autoTower,n%10?475:850)
 }

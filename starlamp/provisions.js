@@ -34,6 +34,7 @@ function quotePack(i,count=1){
  return {loot,first,bonus,value:price*count,name,count}
 }
 function packItem(k){
+ if(currency.icon(k))return currency.icon(k)
  if(k.startsWith('nx'))return goodsPic(+k.slice(2))
  const iconId={gem:11,gold:5,shards:7,stone:6,seal:13,tickets:8,bells:8,choice:15,pearl:10,crystal:10,sand0:12,sand1:12,sand2:12,sand3:12}[k]
  return treasureIcon(iconId??15)
@@ -49,7 +50,7 @@ function provisionCatalog(){
   if(i===18||i===20)desc='<span>12 种'+(i===18?'材料 各 36':'药剂及点心 各 8')+'</span>'
   if(i===12)desc='<span>进阶石、潮晶、星尘</span><span>金币、本体自选箱</span>'
   return `<button class="giftBox grade${i%3}" data-go="ui:shopOffer:${i}" aria-label="${name} · 查看内容">
-  ${newOne?'<em>星晶双倍</em>':''}<div class=packOrb>${treasureIcon(packBadge[i])}</div><strong>${name}</strong>
+  ${newOne?'<em>星晶双倍</em>':''}<div class=packOrb>${i<6?currency.icon('gem'):treasureIcon(packBadge[i])}</div><strong>${name}</strong>
   <div class=packItems><span>星晶 ×${fmt(goods.gem*(newOne?2:1))}</span>${desc}</div>
   <div class=offerCost>模拟 ¥${price}<b>领取 ›</b></div></button>`
  }).join('')}</div></div>`

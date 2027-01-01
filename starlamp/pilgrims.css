@@ -1,0 +1,41 @@
+/* 九只朝圣之手 */
+.actor.handArt51,.warPage .actor.handArt51,.fieldSheet .actor.handArt51{display:block;aspect-ratio:1;background:transparent url(sun-hands.webp) var(--handX) var(--handY)/300% 300% no-repeat;image-rendering:auto;filter:drop-shadow(0 .4cqw 1cqw #100519a6)}
+#game .warPage .divineField .fighter.opponent.chief{width:29cqw}
+#game .warPage .divineField .fighter.sunGuard{width:16.5cqw}
+#game .divineField .sunGuard .unitCard{min-width:14cqw;max-width:18cqw}
+#game .divineField .sunGuard .unitCard small{font-size:2.8cqw}
+#game .divineField .chief .unitCard{min-width:27cqw}
+#game .warPage .divineField .opponent .affects{font-size:2.45cqw;letter-spacing:0;bottom:-.7cqw}
+#game .warPage .divineField .echoForecast{left:auto;right:1.3%;width:30%;bottom:20%;padding:1.4cqw .3cqw;font-size:2.65cqw;line-height:1.35}
+.divineField .echoForecast small{font-size:2.5cqw;color:#ffe3ab}
+.solarRead{display:none}
+.divineField .solarRead{display:flex;align-items:center;justify-content:space-between;position:absolute;gap:1.5cqw;right:2%;bottom:1%;width:52%;padding:1.4cqw 1.8cqw;background:#170f1cec;border:1px solid #ffcf806e;border-radius:1.9cqw;color:#ffdda0;font:600 2.8cqw/1.4 system-ui;font-variant-numeric:tabular-nums}
+.solarRead i{flex:1;height:1.4cqw;border-radius:5px;overflow:hidden;background:#584031}
+.solarRead i b{display:block;height:100%;background:linear-gradient(90deg,#ffdd93,#ff8043);transition:width .2s ease}
+.solarRead.threat{border-color:#ff996e;color:#ffc08d;background:#3c141cec}
+.solarRead.threat i{display:none}
+.echoPage .stageCard:has(.handArt51){grid-template-columns:1.3fr 1fr}
+.echoPage .echoUnits:has(.handArt51){grid-template-columns:repeat(4,minmax(0,1fr));gap:.3cqw}
+.echoPage .echoUnits:has(.handArt51) small{font-size:2.7cqw}
+.handIndex{display:grid;gap:1.2cqw;margin:3cqw 0}
+.handIndex>div{padding:1.5cqw;display:flex;align-items:center;gap:2.2cqw;border-radius:2cqw;background:#111323;border:1px solid #fdf3d420}
+.handIndex .actor{width:14cqw;flex:none}
+.handIndex b{color:#ffda93}
+.handIndex small{display:block;line-height:1.5;color:#d6d6eb}
+.sunCut .cutType{z-index:4}
+.sunCut .cutType strong{font-size:6.1cqw}
+.sunCut .cutType span{display:block;padding:0 5cqw}
+.handsArc{position:absolute;top:39%;left:50%;width:75cqw;height:75cqw;translate:-50% -50%;pointer-events:none}
+.handsArc>span{position:absolute;inset:0;transform:rotate(var(--deg));opacity:var(--lit)}
+.handsArc .handArt51{width:19cqw;position:absolute;top:86%;left:40.5%}
+.sunCut.phase0{background:linear-gradient(#1b0f14ad,#6022098a,#0e0911e8),url(coast5.webp) center/cover}
+.sunCut.phase1{background:radial-gradient(circle at 50% 41%,#6935b9aa,transparent 44%),linear-gradient(#1e0a27aa,#422c73aa,#0b0c1efa),url(coast6.webp) center/cover}
+.sunCut.phase2{background:radial-gradient(circle at 50% 41%,#80271b79,#100a13 58%,#010108)}
+.sunCut.sunset{background:linear-gradient(#070619c9,#160e23bb 66%,#2c1938ce),url(town.webp) center/cover}
+.sunCut.dark51{background:radial-gradient(#ffd871 1px,transparent 1.4px) 0 0/9cqw 13cqw,radial-gradient(#edfaff 1px,transparent 1.5px) 3cqw 5cqw/15cqw 22cqw,radial-gradient(ellipse at 50% 48%,#263858,#0a1020 57%,#080613)}
+.sunCut.dark51 .sunDisc:after{position:absolute;inset:8%;content:'';border-radius:50%;background:radial-gradient(circle at 60% 40%,#101124,#06030a);box-shadow:0 0 1cqw 1cqw #fff2d5,0 0 5cqw 3cqw #e88424}
+.sunCut.fall51{background:radial-gradient(ellipse at 50% 45%,#fef6ca 0,#c15513 16%,#250d15 57%,#080515 80%)}
+.sunDrop{position:absolute;top:57%;left:49%;width:2.3cqw;aspect-ratio:1;rotate:45deg;background:#fff7c1;border-radius:0 50% 50% 50%;box-shadow:0 0 2cqw 1cqw #ffd155,0 0 5cqw 2cqw #f09328}
+#game .echoPage .echoStart{z-index:1}
+@media(min-aspect-ratio:54/100){#game .echoPage .echoHero{height:39cqw}#game .echoPage .echoWords{top:1.5cqw}#game .echoPage .echoWords strong{font-size:6.8cqw}}
+

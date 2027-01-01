@@ -4,6 +4,8 @@ const moveGuide=[
  '获得 18% 生命护盾，攻击前排首位 115%。','后排全体受到 82% 伤害，35% 基础概率冰封。','前排全体受到 108% 伤害并灼烧。','穿盾打击生命比例最低者，造成 140% 伤害。','为最虚弱的两位同伴各治疗 140% 攻击，净化冰封和灼烧。','攻击后排首位两次，每次 83%。','对全体造成 75% 伤害，点燃最虚弱者。','攻击前排全体 108%，全队加速。','攻击全体 85%，全队回复 60% 攻击的生命。','攻击前排全体 135%，全队获得各自 10% 生命护盾。','对最虚弱者穿盾一击 130%，再对后排造成 65% 伤害并有 44% 基础概率冰封。','全体受到 92% 攻击伤害并灼烧。半血以下倍率提高到 128%。'
 ]
 function fieldSkill(u){
+ if(u.escort)return echoes.handSkill(u)
+ if(u.divine)return ['日轮之劫',echoes.description]
  if(u.breed!=null)return [shoal[u.breed].move,shoal[u.breed].text]
  if(u.side)return [u.img>=16?species[u.img-16][2]:beastMoves[u.img-10],moveGuide[u.img-10]]
  const k=kits[heroIcon(u.j)]
@@ -31,7 +33,7 @@ function fieldSheet(roster,states,id,onClose,label='返回备战'){
  function show(key){
   const index=roster.findIndex(u=>u.id===key)
   if(index<0)return sheet.close()
-  const u=roster[index],s=states?.[index]||{life:u.hp}
+  const s=states?.[index]||{life:roster[index].hp},u=s.skin?{...roster[index],...s.skin}:roster[index]
   const [skill,description]=fieldSkill(u)
   const group=(title,color,rows)=>rows?.length?'<section class=effectGroup style="--tone:'+color+'"><strong class="effectTitle">'+title+' · '+rows.length+'</strong>'+rows.map(([name,info])=>'<div><span>'+terms(name)+'</span><small>'+info+'</small></div>').join('')+'</section>':''
   const effects=group('增益','#8af2cc',s.buffs)+group('减益','#ff9d9a',s.debuffs)+group('技能资源','#ffd892',s.resources)
@@ -43,15 +45,16 @@ function fieldSheet(roster,states,id,onClose,label='返回备战'){
   const tags=[['damage','伤害'],['taken','承伤'],['heals','治疗'],['blocked','吸收'],['kills','击倒']]
   sheet.innerHTML=`<div class=fieldCap><span>${states?'第 '+(s.round||1)+' 轮 · 已暂停':'敌阵侦察'}　·　${u.side?'敌方':'我方'}${u.front?'前排':'后排'}</span><button aria-label="关闭详情" data-exit>×</button></div>
    <div class=fieldHero style="--a:${tints[u.e]}">${sprite(u.img)}<div><strong>${u.name}</strong>
-   <small>${u.neutral?"中立":houses[u.e]+"系"}　·　${u.chief?'首领':u.side?'雾潮':jobs[u.j]}${s.life?'':'　已倒下'}</small>
+   <small>${u.neutral?"中立":houses[u.e]+"系"}　·　${u.escort?'朝圣之手':u.divine?'神明虚影':u.chief?'首领':u.side?'雾潮':jobs[u.j]}${s.life?'':'　已倒下'}</small>
    <div class=fieldHP><i style="width:${100*s.life/u.hp}%"></i></div>生命　${fmt(s.life)+' / '+fmt(u.hp)}</div></div>
    ${states?effects||'<div class=statusRow>'+(s.life?'暂无增益或减益':'已倒下')+'</div>':u.breakwater?'<div class=statusRow>破浪 · 首次降至半血时解冻并获得护盾，下次攻击增伤45%</div>':''}
+   ${u.damageRates?'<div class=echoInspect><b>虚影抗性</b>'+echoes.resistance(u)+'<small>'+echoes.explanation+'</small></div>':''}
    <div class=inspectValues>${Object.entries({atk:'攻击',def:'防御',...attrs}).map(([k,title])=>stat(k,title)).join('')}</div>
    ${states?'<small>↑ ↓ 表示属性已受增减影响。条件加成另列。</small>':''}
    ${states?`<div class=recordRow>${tags.map(([key,name])=>`<span>${name}<b>${fmt(s[key]||0)}</b></span>`).join('')}</div>`:''}
    ${!u.side&&u.gear?starCard(u.j,u.gear,s.starLog):''}
    <article>${u.side?'':'<small>基础技能 · 当前 '+u.rank+' 轨'+(u.rank?' · 强化效果见下方':'')+'</small><br>'}
-   <b>${skill}</b>　<small>${u.side?('第 1、4、7… 轮'):'战技 · 冷却 '+crewBook[u.j][7]+' 轮'+ready(s.nextSkill)}</small><p>${terms(description)}</p>
+   <b>${skill}</b>　<small>${u.escort?'每次行动':u.divine?'依阶段变化':u.side?('第 1、4、7… 轮'):'战技 · 冷却 '+crewBook[u.j][7]+' 轮'+ready(s.nextSkill)}</small><p>${terms(description)}</p>${u.divine?echoes.guide(s.stage||0):''}
    ${!u.side?[2,0,4,3].map(slot=>'<b>'+travellerData[u.j].skills[[0,1,2,4,3][slot]][0]+'</b>　<small>'+(['普攻','','终结技 · 冷却 '+crewBook[u.j][8]+' 轮'+ready(s.nextUlt),'通用被动','专属被动'][slot])+'</small><p>'+terms(boostedSkill(u.j,slot))+'</p>').join(''):''}
    ${!u.side&&u.rank?travellerData[u.j].tracks.slice(0,u.rank).map(([title],i)=>'<b>星轨 '+(i+1)+' · '+title+'</b><p>'+crewTalentText(u.j,i,false)+'</p>').join(''):''}</article>
    <div class=fieldFoot><button data-step="-1" aria-label="上一位">‹</button><button data-exit>${label}</button><button data-step="1" aria-label="下一位">›</button></div>`

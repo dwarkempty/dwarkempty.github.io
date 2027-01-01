@@ -1,5 +1,17 @@
 // Only the local profile fields live in the save. Party changes never modify the showcase.
 const profileNews=[
+ ['新版本','0.5.2 · 九重日冕','大日与每只朝圣之手独立计血，手的生命为 4,000 万。每幕起始神性至少为 30。击破日轮可触发黯灭，抓住机会造成更多伤害。','诸神残响','查看挑战'],
+ ['存档','存档管理','从头像进入存档管理，手动保存或下载备份。只接受正式版存档，导入前自动备份当前进度。','存档管理','管理存档'],
+ ['新机制','0.5.1 · 九只朝圣之手','每幕出现三只手。攻破它们让神性下降，留下可抵御天火的日影。末幕击倒朝圣之手可延缓第一滴日光坠落。','诸神残响','挑战无量大日'],
+ ['版本更新','0.5.0 · 日冕王座','三座卫阵各需不同的旅伴。击破卫阵后，可以带上祝福迎战无量大日与两名侍从。','诸神残响','进入挑战'],
+ ['称号','晚安，太阳','在日冕难度击败无量大日，永久解锁金黑动态称号。允许使用卫阵祝福。','称号册','查看称号'],
+ ['活动','港口补给','每日任务合计 60 星芒，每周任务合计 200 星芒。每天签到与七日登录均可领取星芒。','活动中心','领取奖励'],
+ ['货币','星芒与星晶','日常获取的星芒可用于唤星。星晶为模拟内购资源，按 1:1 单向兑换星芒。','星芒兑换','打开兑换'],
+ ['新挑战','0.4.8 · 诸神残响','第一位神明虚影「无量大日」已经降临。虚影拥有独立的抗性表，关闭常规属性克制。选择难度，在 15 轮内击败它。','诸神残响','挑战无量大日'],
+ ['主城','入口调整','调整星灯宝库、夜巡群岛和两侧入口间距，避免按钮重叠。','',''],
+ ['活动','0.4.7 · 暮星港新航线','前往活动中心签到、领取七日登录礼和任务奖励。信箱支持一键领取附件。点击头像里的设置调整音乐。','活动中心','前往活动中心'],
+ ['副本','补给航道','金币、进阶石、四系星砂和潮晶副本开放。每日 3 次，失败不扣次数。怪物图鉴新增港湾和远航记录。','资源副本','前往资源副本'],
+
  ['画面优化','0.4.6 · 高清立绘与手机体验','修复守钟人初始立绘的手部细节。立绘预览只保留高清画面，优化旅伴头像、画廊和唤星演出。公告每个版本仅自动弹出一次，也可从主城「港口公告」查看。','旅伴','查看旅伴'],
  ['新时装','0.4.6 · 天使休假日','希罗·玛利亚换上粉色棒球外套，带你去海边度假。可免费试穿、横屏欣赏。结识希罗后可穿戴，时装不改变属性。','衣装34','试穿新时装'],
  ['唤星塔','四个卡池启用完整名称','群星同行为常驻池。灯火归航、星环织梦、黑日临界分别对应守钟人、希罗和阿特亚。保底、概率和限定锁定进度不变。','唤星塔','前往唤星塔'],
@@ -26,12 +38,12 @@ function profilePage(){
  <div class=profileArt style="${crewArt(j)}"></div>
  <div class=profileTop><button data-go=关 aria-label=返回>${uiIcon('back')}</button><strong>个人主页</strong>
  ${profileBtn('公告',uiIcon('scroll')+'公告','newsKey')}<button data-go=声音设置 aria-label=设置>${uiIcon('tune')}设置</button></div>
- <div class=profileSpace>${profileBtn('背景',uiIcon('art')+'更换背景','wallKey')}</div>
+ <div class=profileSpace><button class="wallKey archiveKey" data-go="存档管理">存档管理</button>${profileBtn('背景',uiIcon('art')+'更换背景','wallKey')}</div>
  <div class=profileBody>
  <div class=identity>${profileBtn('头像',face(x.icon),'playerIcon')}
  <div><div class=nickname>${pEsc(x.name)}</div><div class=badges><b>Lv. ${12+S.stage}</b><span>VIP ${vip()}</span></div></div>
  ${profileBtn('编辑','编辑资料','editKey')}</div>
- <div class=bio>${pEsc(x.bio)||'还没有填写签名'}</div>
+ <button class="honourLink" data-go="称号册"><span>称号</span>${honours.equipped()?honours.badge():'选择称号'}<span>›</span></button><div class=bio>${pEsc(x.bio)||'还没有填写签名'}</div>
  <div class=journey>${[['主线航程',S.stage>storyMax?'通关':sectorCode(S.stage)],['结识旅伴',n+' / '+showIds.length],['星穹塔',S.port.floor+' 层']].map(([s,v])=>`<div><strong>${v}</strong><small>${s}</small></div>`).join('')}</div>
  <div class=displayHead><b>✦　旅伴展示</b>${profileBtn('展示','调整展示　›')}</div>
  <div class=displayCards>${[0,1,2].map(i=>{

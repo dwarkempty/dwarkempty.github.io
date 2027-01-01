@@ -1,7 +1,7 @@
 let war=null,patrolBattle=null,previousWar=null,formationTo='出征'
 // Battle image IDs use a different index from the permanent character IDs.
 const v6Sprite={8:0,9:1,53:2,54:3,55:4}
-const sprite=i=>pixelUnit(i)||legacySprite(i)
+const sprite=i=>i>=110&&i<119?'<span class="actor handArt51" style="--handX:'+((i-110)%3*50)+'%;--handY:'+Math.floor((i-110)/3)*50+'%" aria-hidden="true"></span>':i===101?'<span class="actor sunAvatar" aria-hidden=true></span>':pixelUnit(i)||legacySprite(i)
 const legacySprite=i=>v6Sprite[i]!=null?`<span class="actor ${i>=38?'guest':'skin'+i} v6Unit" aria-hidden=true style="--x:${v6Sprite[i]*25}%;--y:50%"></span>`:i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
 function tactics(j){
  const h=S.heroes[j],i=heroIcon(j),k=kits[i],v=heroSheet(j),sk=signature(j)
@@ -32,6 +32,8 @@ function rules(n){
  <strong>星辉 → 炎阳 → 森风 → 霜月 → 星辉</strong><p>顺向增伤 30%，逆向降低 30%，SR 攻击中立。命中扣除敌方闪避，暴击扣除抗暴。穿透降低防御影响。追击触发时追加 125% 攻击。控制命中和抵抗修正冰封概率。</p><strong>异常状态</strong><p>灼烧在目标接下来两次行动前（千灯装备自己的星器时为三次）造成旅伴 95% 或敌人 28% 攻击的伤害，刷新不叠加。冰封跳过一次行动，解冻后免疫冰封至下一轮结束。中后段破浪首领首次降至半血时获得 18% 生命盾并解冻，下次行动伤害提高 45%。护盾优先抵挡伤害。加速影响下一回合排序。</p></article>${act('返回备战',n?'航'+n:'星穹塔')}`,n?'航'+n:'星穹塔','academy')
 }
 function launch(mode,n,boost=0){
+ if(mode==='divine'&&!echoes.ready(n))return false
+ if(mode==='supply'&&!portEvents.canRun(n)){msg('今日资源副本次数已用完');return false}
  if(mode==='hunt'){
   if(n!==huntNext()||n>3)return
   S.night.hunt=huntToday()
@@ -48,13 +50,13 @@ function launch(mode,n,boost=0){
 }
 function playWar(){
  let w=war
- const title=w.mode==='hunt'?'巡航悬赏 · 第 '+w.n+' 场':w.mode==='night'?nightTitle(w.n):w.mode==='sea'?seaTitle(w.n):w.mode==='tide'?tideTitle(w.n):w.mode==='story'?sectorCode(w.n)+'　'+sectorTitle(w.n):'星穹塔 · '+w.n+' 层'
+ const title=w.mode==='divine'?echoes.label(w.n):w.mode==='supply'?portEvents.label(w.n):w.mode==='hunt'?'巡航悬赏 · 第 '+w.n+' 场':w.mode==='night'?nightTitle(w.n):w.mode==='sea'?seaTitle(w.n):w.mode==='tide'?tideTitle(w.n):w.mode==='story'?sectorCode(w.n)+'　'+sectorTitle(w.n):'星穹塔 · '+w.n+' 层'
  render(title,`<div class="warzone ${w.mode==='sea'?'seaField':''} ${battleField(w.mode,w.n)}">
  <div class=barFight><b>暮星港</b><span class=roundNow>第 1 / 15 回合</span><b>雾潮</b></div>
- <div class=vitals></div><div class=notice>✦　战斗开始　✦</div><div class=actors></div></div>
+ <div class=vitals></div>${w.mode==='divine'?'<div class=echoForecast></div><div class=solarRead></div>':''}<div class=notice>✦　战斗开始　✦</div><div class=actors></div></div>
  <div class=warControls>${harborSound.button()}${back('战停','暂停') }${back('战速','×'+S.pace+' 倍速')}${autoSwitch(w)}${back('战跳','跳至结算')}</div>
  <div class=warPulse></div><div class=warNotes></div>
- <div class=warTip>点选旅伴或敌人查看属性与状态　·　自动暂停</div>`,w.mode==='hunt'?'悬赏':w.mode==='night'?'夜航':w.mode==='sea'?'远航':w.mode==='tide'?'潮汐航路':w.mode==='story'?'航'+w.n:'星穹塔','warPage')
+ <div class=warTip>点选旅伴或敌人查看属性与状态　·　自动暂停</div>`,w.mode==='divine'?'诸神残响':w.mode==='supply'?'资源副本':w.mode==='hunt'?'悬赏':w.mode==='night'?'夜航':w.mode==='sea'?'远航':w.mode==='tide'?'潮汐航路':w.mode==='story'?'航'+w.n:'星穹塔','warPage')
  mountWar(w)
 }
 function patrolWave(root,wave=1){
@@ -78,9 +80,9 @@ function mountWar(w){
  if(!w.patrol&&zone.classList.contains('coastField')&&typeof coastWeather==='function')coastWeather(zone)
  zone.querySelector('.actors').innerHTML=w.roster.map(u=>{
   const row=w.roster.filter(x=>x.side===u.side&&x.front===u.front)
-  const x=u.front?36:13, count=row.length
-  const y=60+(row.indexOf(u)-(count-1)/2)*[0,0,31,25,19,15][count]
-  return `<div class="fighter ${count>=4?'compact':''} ${u.side?'opponent':''} ${u.chief?'chief':''}" style="left:${u.side?100-x:x}%;top:${y}%;--hue:${tints[u.e]};--lag:-${u.index*.32}s">
+  const x=u.divine?16.5:u.escort?40.5:u.front?36:13, count=row.length
+  const y=u.divine?52:u.escort?[0,32,55,78][u.index]:60+(row.indexOf(u)-(count-1)/2)*[0,0,31,25,19,15][count]
+  return `<div class="fighter ${u.escort?'sunGuard':''} ${count>=4?'compact':''} ${u.side?'opponent':''} ${u.chief?'chief':''}" style="left:${u.side?100-x:x}%;top:${y}%;--hue:${tints[u.e]};--lag:-${u.index*.32}s">
   <div class=unitCard><small>${u.side?u.name:shortHero(u.j)}</small><div class=hpLine><div></div></div><div class=armorLine></div></div>
   <div class=motion>${sprite(u.img)}</div><span class=affects></span><div class=bursts></div><button class=examine data-go=验人${u.id} aria-label="查看${u.name}的战斗数值"></button></div>`
  }).join('')
@@ -98,18 +100,19 @@ function mountWar(w){
 function showVitals(w,states){
  const prev=w.visibleStates
  w.visibleStates=states
+ if(w.mode==='divine')echoes.refresh(w,states)
  const totals=[0,1].map(side=>{
   let health=0,hp=0,count=0
   w.roster.forEach((u,i)=>{
    if(u.side!==side)return
    const s=states[i],el=w.units[i]
-   health+=s.life;hp+=u.hp;if(s.life)count++
+   if(!u.escort){health+=s.life;hp+=u.hp}if(s.life)count++
    const old=prev?.[i]
    if(old&&old.life===s.life&&old.shield===s.shield&&old.freeze===s.freeze&&old.burn===s.burn&&old.haste===s.haste&&old.status===s.status)return
    el.classList.toggle('fainted',!s.life)
    el.classList.toggle('iced',!!s.freeze)
-   el.querySelector('.hpLine div').style.width=100*s.life/u.hp+'%'
-   el.querySelector('.armorLine').style.width=Math.min(100,100*s.shield/u.hp)+'%'
+   el.querySelector('.hpLine div').style.width=100*s.life/(s.skin?.hp||u.hp)+'%'
+   el.querySelector('.armorLine').style.width=Math.min(100,100*s.shield/(s.skin?.hp||u.hp))+'%'
    el.querySelector('.affects').textContent=[s.burn?'燃':'',s.freeze?'冻':'',s.haste?'速':'',s.shield?'盾':''].join('').slice(0,2)+(s.status?' '+s.status.split(' · ')[0]:'')
    el.classList.toggle('raging',!!s.status?.includes('蓄势'))
    el.classList.toggle('aimed',!!s.status?.includes('航标'))
@@ -119,7 +122,7 @@ function showVitals(w,states){
  const vitals=w.zone.querySelector('.vitals')
  if(!vitals.childElementCount)vitals.innerHTML='<span><b></b></span><span><b></b></span>'
  w.zone.querySelectorAll('.barFight b').forEach((el,i)=>{
-  const value=(i?'雾潮':'暮星港')+'  '+totals[i].count+'人 · '+Math.ceil(totals[i].pct)+'%'
+  const value=i&&w.mode==='divine'&&w.n<=3?'无量大日 · '+Math.ceil(totals[i].pct)+'%':(i?'雾潮':'暮星港')+'  '+totals[i].count+'人 · '+Math.ceil(totals[i].pct)+'%'
   if(el.textContent!==value)el.textContent=value
   vitals.children[i].firstElementChild.style.width=totals[i].pct+'%'
  })
@@ -134,16 +137,21 @@ function clearAction(w){
  w.units.forEach(el=>{el.classList.remove('activeF');el.querySelector('.bursts').replaceChildren()})
  w.zone.querySelectorAll('.flight,.battleFX').forEach(el=>el.remove())
 }
+function historicalActor(w,e,id){
+ const i=w.roster.findIndex(u=>u.id===id),u=w.roster[i],skin=e.states?.[i]?.skin
+ return skin?{...u,...skin}:u
+}
 function beginAction(w,e){
- const zone=w.zone,index=w.roster.findIndex(u=>u.id===e.actor),actor=w.roster[index],me=w.units[index]
+ const zone=w.zone,index=w.roster.findIndex(u=>u.id===e.actor),actor=historicalActor(w,e,e.actor),me=w.units[index]
  clearAction(w)
  me.classList.add('activeF')
  zone.querySelector('.roundNow').textContent=w.patrol?'第 '+w.wave+' 波':e.round+' / 15 回合'
  zone.style.setProperty('--magic',tints[actor.e])
- zone.querySelector('.notice').innerHTML=`<div>${e.special?(actor.side?tile(10+actor.img%6):skillTile(actor.j)):''}${actor.side?actor.name:shortHero(actor.j)}　${e.ability}</div>`
+ zone.querySelector('.notice').innerHTML=`<div>${e.special&&!actor.divine&&!actor.escort?(actor.side?tile(10+actor.img%6):skillTile(actor.j)):''}${actor.side?actor.name:shortHero(actor.j)}　${e.ability}</div>`
  const ids=new Set(e.marks.map(m=>m.id))
  const targets=w.units.filter((_,i)=>w.roster[i].side!==actor.side&&ids.has(w.roster[i].id))
  const moving=me.querySelector('.motion')
+ if(actor.divine&&echoes.cast(w,e))return
  if(typeof chargeAura==='function')chargeAura(w,me,actor,e)
  burstFrame(w,actor,e)
  if(e.special){
@@ -193,8 +201,8 @@ function impact(w,e){
   warMotion(w,box.querySelector('.popups'),[{transform:'scale(.72)'},{transform:'translateY(-4cqw) scale(1.12)',offset:.34},{transform:'translateY(-8cqw)',opacity:.85}],.39,1)
   if(hit)warMotion(w,target.querySelector('.actor'),[{filter:'brightness(2.4)',translate:(u.side?3:-3)+'cqw 0'},{filter:'brightness(1)',translate:'0 0'}],.39,.8)
  })
- const actor=w.roster.find(u=>u.id===e.actor)
- const seen=new Set(e.marks.map(m=>w.roster.find(u=>u.id===m.id).name))
+ const actor=historicalActor(w,e,e.actor)
+ const seen=new Set(e.marks.map(m=>historicalActor(w,e,m.id).name))
  const panel=w.patrol||document
  panel.querySelector('.warPulse').innerHTML=`<span>${actor.side?actor.name:shortHero(actor.j)} · ${e.ability}</span><b>${total?'伤害 '+battleNumber(total):''} ${healed?'治疗 +'+battleNumber(healed):''}</b>`
  const log=panel.querySelector('.warNotes')
@@ -242,7 +250,7 @@ function runWar(w){
    if(w.idx>=w.events.length)return endWar()
    w.elapsed-=w.duration
    w.action=w.events[w.idx++];w.hit=false
-   w.duration=w.action.category==='ult'&&!w.reduced&&!w.patrol?1450:w.action.special?980:680
+   w.duration=['sunrise','sunset','judgement','eclipse'].includes(w.action.category)||/于是，便有了光|一切所得，皆有所归|九重日冕/.test(w.action.ability)?(w.reduced?620:2150)*Math.min(2,S.pace):w.action.category==='ult'&&!w.reduced&&!w.patrol?1450:w.action.special?980:680
    beginAction(w,w.action)
   }
   for(const {anim,from} of w.animations)anim.currentTime=Math.max(0,w.elapsed-from*w.duration)
@@ -256,7 +264,8 @@ function endWar(){
  if(!w)return
  cancelAnimationFrame(w.frame);war=null
  if(w.stream){Object.assign(w,finishCombat(w.stream));delete w.stream}
- if(!w.replay){w.loot=settleWar(w.mode,w.n,w.won,w.roster);if(w.loot){logKills(w.roster);workOrders();S.night.dayWins++}}
+ if(!w.replay&&w.mode==='divine')echoes.record(w)
+ else if(!w.replay){w.loot=settleWar(w.mode,w.n,w.won,w.roster);if(w.loot){portEvents.victory(w.roster);logKills(w.roster);workOrders();S.night.dayWins++}}
  delete w.zone;delete w.units;delete w.animations
  previousWar=w
  draw()
@@ -266,20 +275,20 @@ function endWar(){
 }
 function resultWar(){
 
- let w=previousWar,story=w.mode==='story',tide=w.mode==='tide',sea=w.mode==='sea',night=w.mode==='night',hunt=w.mode==='hunt',next=hunt?'悬赏':night?'夜航':sea?'远航':tide?'潮汐航路':story?'出征':'星穹塔'
+ let w=previousWar,story=w.mode==='story',tide=w.mode==='tide',sea=w.mode==='sea',night=w.mode==='night',hunt=w.mode==='hunt',supply=w.mode==='supply',divine=w.mode==='divine',next=divine?'诸神残响':supply?'资源副本':hunt?'悬赏':night?'夜航':sea?'远航':tide?'潮汐航路':story?'出征':'星穹塔'
  let party=w.roster.filter(u=>!u.side),record=Math.max(1,...party.map(u=>u.damage))
  let champ=party.find(u=>u.damage===record)
- let subtitle=hunt?'悬赏 · '+w.roster.find(u=>u.side).name:night?nightTitle(w.n):sea?seaTitle(w.n):tide?tideTitle(w.n):story?sectorCode(w.n)+' · '+sectorTitle(w.n):'星穹塔 · '+w.n+' 层'
+ let subtitle=divine?echoes.label(w.n):supply?portEvents.label(w.n):hunt?'悬赏 · '+w.roster.find(u=>u.side).name:night?nightTitle(w.n):sea?seaTitle(w.n):tide?tideTitle(w.n):story?sectorCode(w.n)+' · '+sectorTitle(w.n):'星穹塔 · '+w.n+' 层'
  render(w.won?'胜利':'暂时撤退',`<div class=medal>${sprite((champ||party[0]).img)}<div><strong>${subtitle}</strong><p>${w.rounds} 回合　${champ?'输出最高 · '+champ.name:'战斗结束'}</p></div></div>
  ${sea&&w.won?seaReport(w.n):''}
  ${w.won?'':`<article class=chlog>${w.timeout?'回合耗尽。换上强袭战术，提升队伍伤害。':'试试让守卫站到首位，后排放入治疗或群盾旅伴。'}</article>`}
  ${!w.won&&!w.replay?growthLink(w.mode):''}
- ${w.replay||w.won&&!w.loot?'<center class=fine>战斗回顾 · 无重复奖励</center>':w.loot?drops(w.loot):''}
+ ${divine?echoes.report(w):w.replay||w.won&&!w.loot?'<center class=fine>战斗回顾 · 无重复奖励</center>':w.loot?drops(w.loot):''}
  <div class=tableWar><div><span>旅伴</span><span>伤害</span><span>承伤</span><span>治疗</span><span>吸收</span></div>
  ${party.map(u=>`<div style="--bar:${u.damage*100/record}%"><b>${shortHero(u.j)}</b><b>${short(u.damage)}</b><span>${short(u.taken)}</span><span>${short(u.heals)}</span><span>${short(u.blocked)}</span></div>`).join('')}</div>
- ${w.won?act(hunt?(w.n===3?'查看今日悬赏':'下一场悬赏'):night?(S.night.at===96?'群岛全通':'继续夜巡'):sea?(S.ocean.offers.length?'选择遗物':w.n%10?'继续远航':'返回航图'):tide?'返回潮汐航路':story?S.stage>storyMax?'外海通关 · 航图':w.n===S.stage-1?'下一关':'继续主线':'返回星穹塔',next):act('调整编队',hunt?'赏阵':night?'夜阵':sea?'远航阵':tide?'潮阵':story?'编队':'塔阵')}
+ ${divine?act('再次挑战','重战'):supply?act('返回资源副本 · 剩余 '+portEvents.remaining()+' 次','资源副本'):w.won?act(hunt?(w.n===3?'查看今日悬赏':'下一场悬赏'):night?(S.night.at===96?'群岛全通':'继续夜巡'):sea?(S.ocean.offers.length?'选择遗物':w.n%10?'继续远航':'返回航图'):tide?'返回潮汐航路':story?S.stage>storyMax?'外海通关 · 航图':w.n===S.stage-1?'下一关':'继续主线':'返回星穹塔',next):act('调整编队',hunt?'赏阵':night?'夜阵':sea?'远航阵':tide?'潮阵':story?'编队':'塔阵')}
  ${starLedger(party)}
- ${flex(back('战回','回放')+back('战详','回合战报')+back(w.won?'旅伴':'重战',w.won?'养成':'再战一次'))}`,next,'journal resultsPage')
+ ${flex(back('战回','回放')+back('战详','回合战报')+(divine?back('诸神残响','返回诸神残响'):supply?back('港:编队','调整编队'):back(w.won?'旅伴':'重战',w.won?'养成':'再战一次')))}`,next,'journal resultsPage')
 }
 function warLog(){
  const w=previousWar

@@ -98,10 +98,11 @@ function compactMarks(parts){
  return [info,amount,buff].filter(Boolean).slice(0,2).join('')||data.slice(0,1).map(m=>'<b class="'+m.kind+'">'+m.label+'</b>').join('')
 }
 function battleLogCard(w,e){
- const own=id=>w.roster.find(u=>u.id===id)
+ const present=w.roster.map((u,i)=>e.states?.[i]?.skin?{...u,...e.states[i].skin}:u)
+ const own=id=>present.find(u=>u.id===id)
  const unit=own(e.actor)
  const chunks=[]
- for(const t of w.roster){
+ for(const t of present){
   const lines=e.marks.filter(m=>m.id===t.id)
   if(!lines.length)continue
   const text=lines.map(m=>`<span class="${m.kind}">${m.s}</span>`).join('')

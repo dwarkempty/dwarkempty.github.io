@@ -29,8 +29,9 @@ function summon(){
  <button data-go="预${id}" class=featuredHero aria-label="查看${names[id]}详情"><span class=skyRing></span><span class=starDust></span>
  <span class=gachaTitle><small>${poolLine(id)}　/　${bannerText[b]}</small><strong>${names[id]}</strong><span>${jobs[id]}　›</span></span></button>
  <button class=showReel data-go=映灯>▷ 演出预览</button></section>
- ${b===1?`<div class="callRow holidayCall"><span>希罗 · 新时装</span>${back('衣装34','天使休假日　›')}</div>`:b===2?`<div class=callRow><span>灯券 × ${S.bells}</span>${back('衣装','月下圣咏')}${back('试映','专属演出')}</div>`:''}
+ ${b===1?`<div class="callRow holidayCall"><span>希罗 · 新时装</span>${back('衣装34','天使休假日　›')}</div>`:b===2?`<div class=callRow><span>灯券 × ${currency.count('bells')}</span>${back('衣装','月下圣咏')}${back('试映','专属演出')}</div>`:''}
  ${guaranteeBar(b)}
+ <div class=pay49><button data-go=切换唤星支付 aria-pressed="${!S.glowOnly}">${S.glowOnly?'◇ 仅用星芒':'◆ 优先用券'}</button><button data-go=星芒兑换>${currency.icon('glow')} 星芒兑换 ＋</button></div>
  ${buttons()}
  <div class=callRow><b>常驻 UR</b>${back('概率','概率与保底')}</div>
  <div class=urLine>${standardUR.map(j=>`<button aria-label="${names[j]}" data-go=预${j}>${face(j)}<small>${shortHero(j)}</small></button>`).join('')}</div>
@@ -47,7 +48,7 @@ function odds(){
  <p>每档内等概率。四个卡池各自累计，单抽与十连共用本池进度。切换卡池、退出游戏均保留进度。</p>
  <p>连续 9 抽未获 SSR 或 UR，下次至少 SSR。若原结果是 SR 则提升为 SSR。连续 79 抽未获 UR，第 80 抽必得 UR。任意 UR 重置两个计数，SSR 只重置十抽计数。</p>
  ${b?`<p>本池抽到 UR 时，75% 是${names[featured[b]]}，25% 是常驻 UR。若获得常驻 UR，本池下次 UR 必得当期限定。获得限定后恢复 75%。第 80 抽同样遵守此规则。${locked?'当前已锁定当期限定。':''}</p>`:''}
- <p>重复角色获得同名本体。每抽另赠 2 份同系星砂与 2 份星尘。灯券仅用于守钟人池。</p>
+ <p>重复角色获得同名本体。每抽另赠 2 份同系星砂与 2 份星尘。灯券仅用于守钟人池。优先用券时先扣灯券，再扣唤星券，每缺1张补160星芒。仅用星芒时单抽160，十连1600。星晶不会自动扣除。</p>
  ${act('返回唤星塔','唤星塔')}`,'唤星塔')
 }
 

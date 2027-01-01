@@ -154,6 +154,8 @@ function goodsPic(i){
 
 const fieldMaps=[0,2,4,3,5,8,10,6]
 function battleField(mode,n){
+ if(mode==='divine')return n<=3?'divineField':'coastField map'+[2,6,11][n-4]
+ if(mode==='supply')return portEvents.field(n)
  if(mode==='hunt')return 'coastField map'+huntMap(n)
  if(mode==='night')return 'coastField map'+fieldMaps[nightZone(n)]
  if(mode==='story'&&n>18)return 'coastField map'+coastId(n)

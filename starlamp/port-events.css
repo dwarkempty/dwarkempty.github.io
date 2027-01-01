@@ -1,0 +1,97 @@
+/* 暮星港 0.4.7 */
+#game .mail047{position:absolute;right:3.4%;top:9.5%;z-index:2;display:flex;align-items:center;gap:1.2cqw;font-size:3.25cqw;color:#fff0c7;background:#101633df;border:1px solid #ffd7a063;min-height:8.5cqw;padding:0 2.2cqw;border-radius:5cqw}
+.mail047 .glyph{width:5.4cqw;height:5.4cqw;margin:0}
+#game>.lanes047{left:1.8%;top:17%;gap:1.4cqw;width:15.5cqw;justify-items:center}
+.lanes047 .portSide,.lanes047 .buyEntry{display:grid;place-items:center;align-content:center;gap:.5cqw;font-size:3.05cqw;color:#fff5d4;white-space:nowrap;text-shadow:0 1px 2px #09102b,0 0 5px #0a1020}
+.lanes047 .portSide .glyph,.lanes047 .portSide .treasureIcon{width:9.8cqw;height:9.2cqw;margin:0;filter:drop-shadow(0 .65cqw .5cqw #1c093ddd)}
+.lanes047 .buyEntry span{margin:.7cqw auto}
+#game>.chest{top:17.4%;right:2%}
+#game>.bellentry{top:27.5%}
+#game>.portTag{min-height:8.7cqw;padding:1cqw 2.25cqw;font-size:3.35cqw;letter-spacing:.11cqw}
+#game>.sup{background:linear-gradient(130deg,#2b5768,#153054);border-color:#b0f6f6}
+#game>.sup:before{content:'✦';color:#98eceb}
+#game>.book:before{content:'✧';font-size:3.5cqw}
+#game>.notice47:before{content:'◇'}
+#game>.wish{background:linear-gradient(110deg,#503968,#26234c)}
+#game .portDesk{--gold:#ffdda1;--ice:#a7e7fb;--rim:1px solid #a7c8ff38;--tile:linear-gradient(128deg,#253855ed,#192344ed);background:radial-gradient(ellipse at 30% 0,#26365955,transparent 52%),linear-gradient(#0a122ada,#101832f7 48%,#0b1129);color:#f5f2ff;padding:0 4cqw max(6cqw,env(safe-area-inset-bottom));font:500 3.5cqw/1.5 system-ui;isolation:isolate}
+#game .portDesk .top{height:13.7cqw;margin:0 -4cqw 3.5cqw;padding:0 3cqw;background:#101935f7;position:sticky;top:0;z-index:3;font-size:4.65cqw}
+.portDesk .wallet{display:none}
+.portDesk h2{margin:0;color:var(--gold)}
+.portDesk small,.portDesk p{font-size:3.15cqw;color:#c0d0ed;margin:0;line-height:1.6}
+.portDesk button{font:650 3.5cqw/1.42 system-ui;cursor:pointer;transition:background-color .15s,transform .15s}
+.portDesk button:active:not(:disabled){transform:translateY(.4cqw)}
+.portDesk button:disabled{cursor:default}
+.portDesk .pBtn,.portDesk .pTabs button{border:var(--rim);border-radius:2cqw;color:#e8f3ff;background:#293958;padding:2cqw 3.3cqw;min-height:10cqw;white-space:nowrap;position:relative}
+.portDesk .pBtn:disabled{opacity:.6}
+.portDesk .gold,.portDesk .pTabs button[aria-pressed=true]{color:#422a27;background:linear-gradient(115deg,#ffefc2,#ffc677);border-color:#ffedbd;text-shadow:none}
+.portDesk .pBtn.full{display:block;width:100%;margin:3cqw 0 1cqw;min-height:11.5cqw}
+.pTabs,.pBetween,.pLinks,.pSquad,.pQuest,.pPost,.pPortrait{display:flex;align-items:center;gap:2cqw}
+.pBetween,.pQuest,.pPost{justify-content:space-between}
+.pBetween,.pTabs{margin:2.6cqw 0}
+.pBetween>b{font-size:3.8cqw;color:var(--gold)}
+.portDesk .pTabs button{flex:1;padding:2cqw .7cqw;min-width:0;background:#172649;color:#becfea}
+.portDesk .pTabs button.dot:after{top:-.6cqw;right:-.2cqw}
+.pLinks{display:grid;grid-template-columns:repeat(2,1fr);margin:3.2cqw 0}
+.portDesk .pLinks button{min-height:11.2cqw}
+.pBanner,.pSpec,.pRoutes button{position:relative;overflow:hidden;border:1px solid #e7d2a76b;border-radius:2.5cqw;background:linear-gradient(90deg,#0c1832ed,#0e1b356b 65%,#0a173333),var(--view) center 47%/cover;image-rendering:auto}
+.pBanner{padding:4.2cqw;text-shadow:0 2px 4px #061124;min-height:33cqw;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;margin-bottom:3cqw;box-shadow:0 1cqw 4cqw #0610224a}
+.pBanner:after,.pLetter:after{content:'✦';position:absolute;right:3cqw;top:1.8cqw;color:#ffe5aa;font-size:4.4cqw}
+.pBanner strong,.pSpec strong{display:block;font:700 6.5cqw/1.55 serif;color:#fff0c6;letter-spacing:.5cqw}
+.portDesk .pBanner small{color:#ffe3a0;letter-spacing:.2cqw;font-weight:700}
+.portDesk .pBanner p{color:#f1f6ff}
+.pLogins,.pStamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;margin:3cqw 0}
+.portDesk .pDay,.pStamps>div,.pQuest,.pPost,.pBox,.pLetter{background:var(--tile);border:var(--rim);border-radius:2.5cqw;padding:3cqw}
+.portDesk .pDay,.pStamps>div{display:flex;align-items:center;justify-content:center;gap:1.25cqw;flex-direction:column;min-height:30cqw;padding:2.2cqw 0;position:relative}
+.portDesk .pDay:last-child,.pStamps>div:last-child{grid-column:1/-1;flex-direction:row;min-height:19cqw;gap:2.5cqw;background:linear-gradient(90deg,#251c48f7,#372753d9),url(coast11.webp) center/cover}
+.portDesk .pDay .treasureIcon{width:10cqw}
+.portDesk .pDay:last-child .treasureIcon{width:13cqw}
+.portDesk .pDay>b{font-size:3cqw;letter-spacing:.2cqw;color:#aec2de}
+.portDesk .now{border-color:#ffdb80;background:linear-gradient(145deg,#504066,#483146);box-shadow:inset 0 0 5cqw #e1a54532}
+.portDesk .now>b{color:#ffe39c}
+.portDesk .pDay.now>b{color:#402535;background:#ffdb8c;border-radius:4cqw;padding:.45cqw 4cqw}
+.portDesk .done>b,.pPost.fresh em{color:#91f1cc}
+.pGift{font-size:3.1cqw;color:#ffde99;display:inline-block;white-space:nowrap;margin-right:1.2cqw}
+.pDay .pGift,.pStamps .pGift{margin:0;display:block}
+.pStamps>div b{display:grid;place-items:center;width:14cqw;aspect-ratio:1;border-radius:50%;border:1px dashed #c3cfec6b;color:#abc0df;font:700 6.5cqw Georgia}
+.pStamps .done b{border:2px solid #81e5c8;background:#153c48;transform:rotate(-12deg)}
+.pStamps .now b{border:2px solid #ffdd92;background:#634648}
+.pQuest,.pPost,.pBox,.pLetter{margin:2.25cqw 0;text-align:left;width:100%;color:#f4f6ff}
+.pQuest>div,.pPost>span{flex:1}
+.portDesk em{font-style:normal;font-size:3.2cqw;color:var(--ice)}
+.pQuest em{float:right}
+.pQuest .pBtn{width:21cqw;margin-left:2cqw}
+.pMeter{display:block;height:1cqw;border-radius:8px;overflow:hidden;background:#0b1730;margin:1.5cqw 0 1cqw}
+.pMeter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#54bacd,#a6f4d2)}
+.portDesk .pHint{color:#9eb3d7;text-align:center;font-size:3cqw;padding:1cqw 1.6cqw}
+.pPost .glyph{margin:0 1cqw;width:10cqw;height:10cqw}
+.pPost:not(.fresh) .glyph{opacity:.52;filter:grayscale(.65)}
+.pPost.fresh{border-color:#f8d89b85}
+.pPost small{margin-top:.8cqw}
+.pLetter{position:relative;padding:5cqw;min-height:74cqw;background:linear-gradient(#171e3cea,#0c1431f5),url(coast7.webp) center/cover}
+.portDesk .pLetter h2{text-align:left;margin:4cqw 0}
+.portDesk .pLetter p{font-size:3.8cqw;line-height:2;color:#e4edff}
+.pAttach{margin-top:6cqw;border-top:1px solid #ffd69344;padding-top:4cqw}
+.pRoutes{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+.portDesk .pRoutes button{padding:3cqw 3.5cqw;text-align:left;min-height:17cqw;text-shadow:0 2px 4px #071129}
+.pRoutes button[aria-pressed=true]{border-color:#ffe1a3;box-shadow:inset 0 0 0 1px #ffd993,inset 0 0 3cqw #ffcd7144;color:#ffe3a2}
+.pRoutes button[aria-pressed=true]:after{content:'✦';position:absolute;right:2.6cqw;top:2cqw;color:#ffe8a3}
+.pBox .pBetween{margin:0}
+.pBox .foes{margin:2cqw 0}
+.pSquad{padding:1cqw 0;gap:1.45cqw}
+.pSquad .face{width:10.5cqw}
+.pSquad .pBtn{margin-left:auto}
+.pRewards{display:flex;flex-wrap:wrap;gap:1cqw;margin-top:1.7cqw}
+.pRewards .pGift,.pAttach .pGift{background:#0c1636;border:1px solid #516585;border-radius:1.5cqw;padding:1cqw 1.7cqw}
+.pPortrait{padding:1.7cqw 4cqw}
+.pPortrait>.actor{width:24cqw}
+.pSpec strong{font-size:5.6cqw}
+.pSkills{background:#0d1732eb;border-top:1px solid #8198bc5c;padding:2.6cqw 3.5cqw}
+.pSkills b{color:#ffe0a1}
+.pSkills p{margin:.6cqw 0;color:#e2eafa}
+.portDesk .monsterGrid button{font-size:2.85cqw}
+.portDesk .monsterGrid button .actor{width:16cqw}
+.portDesk .pBox p{color:#d3dff8;font-size:3.4cqw;margin:1.5cqw 0}
+
+
+#game:has(.portDesk) #toast{top:auto;bottom:max(2.5cqw,env(safe-area-inset-bottom));max-width:92%;white-space:normal;text-align:center;border:1px solid #dabc829c}
+#game .portDesk .pSpec .pPortrait{background:linear-gradient(90deg,#0e164224,#0c194760)}

@@ -11,9 +11,41 @@ function entryStats(party){
 }
 // Battle state lives only in the generator. The live player and instant simulation share it.
 function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
- const party=mode==='sea'?useFinds(crew(boost)):crew(boost)
+ const party=mode==='sea'?useFinds(crew(boost)):crew(boost,mode==='divine'?echoes.squad(n):S.team)
  const rivals=enemyFleet(mode,n)
  const roster=party.concat(rivals)
+ const sun=rivals.find(v=>v.divine)
+ const attendants=()=>sun?rivals.filter(t=>t.escort&&t.life>0):[]
+ function changeSun(amount){
+  if(!sun||!alive(sun))return
+  const previous=sun.divinity
+  sun.divinity=Math.max(0,Math.min(100,previous+amount))
+  if(sun.divinity<100)sun.doomAt=0
+  else if(!sun.doomAt){sun.doomAt=round+1;note(sun,'世界初明 · 下一轮末')}
+ }
+ function breakSun(){
+  sun.brokenCrowns++;changeSun(-9);sun.dimUntil=round+1;note(sun,'日轮破碎 · 黯灭')
+ }
+ const stageLimit=()=>sun?Math.round(sun.hp*[.7,.35,0][sun.stage]):0
+ // Transitions are resolved between actions so a multi-hit burst cannot skip a phase.
+ function* enterAct(intro=false){
+  if(!sun||!intro&&!sun.turnPage||!alive(sun))return
+  marks=[]
+  if(!intro){
+   sun.turnPage=false;sun.stage++;sun.charging=false;sun.shield=0;sun.sunStep=0;sun.shadow=0;sun.dimUntil=0
+   if(sun.divinity<30){changeSun(30-sun.divinity);note(sun,'神性回升至 30')}
+   for(const v of party){v.grace=0;v.gaze=false;v.noon=0;v.rend=0}
+   if(sun.stage===2){sun.drop=[8,7,5][n-1];sun.dawnRound=round}
+   for(const [i,t] of rivals.slice(0,3).entries()){
+    const next=echoes.attendant(sun,i+1)
+    const tally={damage:t.damage,heals:t.heals,blocked:t.blocked,taken:t.taken,kills:t.kills}
+    for(const k of Object.keys(t))delete t[k]
+    Object.assign(t,next,tally,{life:next.hp,shield:0,burn:0,freeze:false,haste:0,peakLife:next.hp,peak:0,rank:0,arrows:[],born:round})
+    note(t,'朝圣之手降临')
+   }
+  }
+  if(trace)yield event(sun,echoes.acts[sun.stage],'sunrise',true)
+ }
  if(mode==='night')applyNightFood(roster)
  const by=new Map(party.map(x=>[x.j,x]))
  const hero=j=>{let u=by.get(j);return u&&alive(u)?u:null}
@@ -40,6 +72,34 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
   const values={atk:u.atk,def:+targetStats(u).def.toFixed(2),speed:u.speed+(u.haste?20:0),crit:u.crit,critDmg:u.critDmg,hit:u.hit}
   const delta={}
   if(alive(u)){
+   if(u.divine){
+    plus('神明虚影','免疫冰封 · 无常规克制')
+    plus(echoes.acts[u.stage],'第 '+(u.stage+1)+' 幕')
+    if(attendants().length)plus('朝圣之手','减伤 '+attendants().length*15+'%')
+    stock('神性',u.divinity+' / 100 · '+echoes.powerState(u.divinity))
+    stock('日影',u.shadow+' 份待用')
+    if(u.drop)stock('第一滴日光','剩余 '+u.drop+' 轮')
+    if(u.doomAt)minus('世界初明','第 '+u.doomAt+' 轮末前降低神性')
+    if(u.dimUntil>=round)minus('黯灭','直伤提高 35% · 无视手的庇护 · '+duration(u.dimUntil))
+    if(u.exposed>=round)minus('日心暴露','主动直伤提高 80% · '+duration(u.exposed))
+    if(u.turnPage)plus('转幕','本次行动剩余伤害无效')
+    stock('日轮',echoes.forecast(u))
+   }
+   if(u.escort)plus('朝圣之手','独立生命 · 倒下时神性 −6')
+   if(u.scorch&&u.scorchEnd>=round)minus('灼痕',u.scorch+' 层 · '+duration(u.scorchEnd))
+   if(u.divineGift)plus('神恩','剩余 '+u.divineGift+' 次行动')
+   if(u.gaze)plus('注视','主动增伤 40% · 每次攻击神性 +2')
+   if(u.rend&&u.rendEnd>=round)minus('裂光','防御 −'+u.rend*5+'% · '+duration(u.rendEnd))
+   if(u.noon>=round)minus('永昼','第 '+u.noon+' 轮减速并灼伤')
+   if(u.blackSun)minus('黑日','治疗上限 '+(100-u.blackSun*10)+'%')
+   if(u.ultLock)minus('万象失色','下次行动无法施放终结技')
+   if(u.awe>=round)minus('敬畏','第 '+u.awe+' 轮排序速度 −20')
+   if(u.grace&&sun?.stage===1)stock('恩赐',fmt(u.grace)+' / '+fmt(u.hp))
+   if(sun&&!u.side){
+    if(sun.bless[0])plus('守夜','受伤 −20%')
+    if(sun.bless[1])plus('断锁','对侍从增伤 60%')
+    if(sun.bless[2])plus('破晓','全队增伤 30% · 日轮护盾减半')
+   }
    if(u.shield)plus('护盾',fmt(u.shield)+' 点')
    if(u.burn)minus('灼烧',u.source.name+' · '+fmt(burnTick(u))+' / 次 × '+u.burn)
    if(u.freeze)minus('冰封','跳过下次行动')
@@ -112,7 +172,7 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    for(let k in values)delta[k]=+(values[k]-u[k]).toFixed(2)
    if(!u.side){delta.atk+=u.bellAtk||0;if(keeper)delta.speed+=25}
   }
-  return {round,values,delta,buffs,debuffs,resources,starLog:u.starLog?{...u.starLog}:null,nextSkill:u.nextSkill,nextUlt:u.nextUlt}
+  return {round,values,delta,buffs,debuffs,resources,sunStep:u.sunStep,stage:u.stage,charging:u.charging,divinity:u.divinity,shadow:u.shadow,drop:u.drop,skin:u.escort?{palm:u.palm,img:u.img,name:u.name,breed:u.breed,e:u.e,hp:u.hp,damageRates:u.damageRates,atk:u.atk,def:u.def,speed:u.speed}:null,starLog:u.starLog?{...u.starLog}:null,nextSkill:u.nextSkill,nextUlt:u.nextUlt}
  }
  const snapshot=()=>roster.map(u=>({...(trace?inspection(u):{}),status:status(u),life:u.life,shield:u.shield,burn:u.burn,freeze:u.freeze,haste:u.haste,damage:u.damage,taken:u.taken,heals:u.heals,blocked:u.blocked,kills:u.kills}))
  const event=(u,ability,category='proc',special=false)=>{
@@ -233,6 +293,7 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
   const added=Math.min(value,Math.floor(cap),Math.max(0,t.hp-t.shield))
   if(save)t.reserve=Math.min(t.hp,Math.max(t.reserve||0,value-added))
   if(added>0){
+   if(sun?.stage===1&&!t.side)t.grace=Math.min(t.hp,(t.grace||0)+added)
    if(modern&&!t.side){
     if(star){
      const start=t.blocked+t.shield
@@ -248,7 +309,8 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
  function heal(u,t,amount,limit=Infinity,scale=1,flat=false,star=false){
   if(!t||!alive(t)||!u)return 0
   const total=Math.floor(Math.min(limit,flat?amount:amount*(1+(u.bonuses?.[13]||0)/100)*scale))
-  const added=Math.min(total,Math.max(0,t.hp-t.life));t.life+=added;u.heals+=added;t.peakLife=Math.max(t.peakLife,t.life)
+  const added=Math.min(total,Math.max(0,Math.floor(t.hp*(1-(t.blackSun||0)*.1))-t.life));t.life+=added;u.heals+=added;t.peakLife=Math.max(t.peakLife,t.life)
+  if(added&&sun?.stage===1&&!t.side)t.grace=Math.min(t.hp,(t.grace||0)+added)
   if(added)note(t,'+'+added,'healing')
   const ino=hero(26)
   if(star)u.starLog.heal+=added
@@ -266,7 +328,7 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    note(t,'净化','healing')
    if(!t.side&&wield(actor,2))pending(actor,'starClean',t)
   }
-  if(ice)t.freeze=false;if(fire)t.burn=0
+  if(ice)t.freeze=false;if(fire){t.burn=0;t.scorch=0}
  }
  function brand(t,tag,expiry=round+1){
   if(!t)return
@@ -322,18 +384,41 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
  }
  function damage(u,t,raw,style='normal',pierce=false,active=false){
    if(!t||!alive(t)||!u)return 0
+   if(sun){
+    if(t===sun&&sun.turnPage)return 0
+    if(t===sun&&!u.side&&style!=='guiding')sun.lastHit=u.id
+    if(!t.side&&t.scorch&&t.scorchEnd>=round)raw=Math.floor(raw*(1+.08*t.scorch))
+    if(style!=='guiding'){
+     if(t===sun)raw=Math.floor(raw*((sun.exposed>=round&&active?1.8:sun.dimUntil>=round&&active?1.35:1-.15*attendants().length)*(sun.divinity<25?1.12:1)))
+     if(t.escort&&sun.bless[1])raw=Math.floor(raw*1.6)
+     if(!t.side&&sun.bless[0])raw=Math.floor(raw*.8)
+     if(t.side&&sun.bless[2]&&ctx?.kind==='pet')raw=Math.floor(raw*1.3)
+    }
+   }
    const before=t.shield
    const abs=pierce?0:Math.min(raw,before)
    t.shield-=abs;t.blocked+=abs
+   if(t.divine&&t.charging&&abs&&!t.shield)breakSun()
    let loss=Math.min(t.life,raw-abs)
+   if(t===sun&&sun.stage<2&&t.life-loss<=stageLimit()){
+    loss=t.life-stageLimit();sun.turnPage=true
+   }
    if(t.breakwater&&!t.phase&&t.life>t.hp*.5&&t.life-loss<=t.hp*.5){
     loss=t.life-Math.ceil(t.hp*.5);t.phase=true;t.rage=true;t.freeze=false
     note(t,'破浪 · 蓄势');shield(t,t,t.hp*.18)
    }
    t.life-=loss
-   u.damage+=loss;t.taken+=loss
+   if(t===sun&&sun.stage===2&&t.life>0){
+    const threshold=[.245,.14,.035][sun.opened||0]
+    if(threshold&&sun.life<=sun.hp*threshold){
+     sun.opened=(sun.opened||0)+1;sun.exposed=round+1
+     changeSun(-10);note(sun,'日心暴露 · 神性 −10')
+    }
+   }
+   if(style==='guiding')sun.guided=(sun.guided||0)+loss;else u.damage+=loss
+   t.taken+=loss
    if(abs)note(t,'吸收 '+abs,'barrier')
-   if(loss)note(t,(style==='critical'?'暴击 ':style==='fire'?'灼烧 ':style==='riposte'?'反击 ':style==='star'?'星器 ':'')+'−'+loss,style==='star'?'normal':style)
+   if(loss)note(t,(style==='critical'?'暴击 ':style==='fire'?'灼烧 ':style==='riposte'?'反击 ':style==='star'?'星器 ':style==='guiding'?'引航 ':'')+'−'+loss,style==='star'||style==='guiding'?'normal':style)
    if(modern&&abs&&!t.side){
     spendLayers(t,abs)
     const queen=signatureStar(33)
@@ -381,6 +466,17 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
     }
    }
    if(!t.life){
+    if(t===sun){
+     for(const v of attendants()){v.life=0;v.shield=0;note(v,'随大日消散')}
+    }else if(sun&&t.escort&&alive(sun)){
+     sun.falls++;sun.shadow++;changeSun(-6)
+     if(sun.stage===2){sun.drop++;for(const v of party)if(v.blackSun)v.blackSun--}
+     if(sun.charging&&sun.shield){
+      sun.shield=Math.max(0,sun.shield-Math.ceil(sun.crown/3))
+      if(!sun.shield)breakSun()
+     }
+     note(sun,'日影 +1')
+    }
     u.kills++
     if(u.j===8&&alive(u)&&u.reward!==round&&(active||style==='riposte')){
      u.reward=round;u.nextPen=true;heal(u,u,u.hp*.25)
@@ -396,9 +492,10 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    }
    return loss
  }
- function attr(u){return 1+((u.bonuses?.[12]||0)+(u.imprint&&hero(17)?(bell.rank>=5?28:20):0))/100}
+ function attr(u){return (sun?.bless[2]&&!u.side?1.3:1)*(1+((u.bonuses?.[12]||0)+(u.imprint&&hero(17)?(bell.rank>=5?28:20):0))/100)}
  function targetStats(t){
    let pct=0
+   if(!t.side&&t.rend&&t.rendEnd>=round)return {...t,def:t.def*(1-.05*t.rend)}
    const letter=hero(18)
    if(letter){
     const v=letter.rank>=4?.28:.25
@@ -474,7 +571,7 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
  }
  function addedResist(t){return (t.harmony>=round?20:0)+(t.windResist===round?15:0)}
  function freeze(u,t,chance){
-  if(t.thaw>=round||t.freeze||!odds(chance+u.control-t.resist-addedResist(t)))return false
+  if(t.divine||t.thaw>=round||t.freeze||!odds(chance+u.control-t.resist-addedResist(t)))return false
   t.freeze=true;note(t,'冰封','barrier')
   if(!u.side){
    starFrost(u)
@@ -526,7 +623,10 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
   let crit=u.crit-t.anti,cd=u.critDmg
   let scale=active?ctx.scale:1
   let penetration=opt.pen||0,mul=crewMatch(u,t)*attr(u)*(opt.factor||1)
+  if(active&&u.divineGift){cd+=75;mul*=1.5}
+  if(active&&u.gaze)mul*=1.4
   if(u.side){
+   if(u.divine&&u.divinity>=50)mul*=u.divinity>=75?1.25:1.15
    if(t.dawnRound===round){mul*=1-t.dawnGuard;t.dawnRound=0}
    if(ctx.raging)mul*=1.45
    if(t.ward>=round&&hero(7))mul*=hero(7).rank>=3?.65:.72
@@ -565,6 +665,7 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
      const edge=Math.min(u.peak*.1,u.atk*.8)
      if(edge){extra+=edge;note(u,'以长夜铸刃')}
     }
+    if(t.escort&&u.grace&&!ctx.touchedPalm){ctx.touchedPalm=true;u.grace=Math.max(0,u.grace-Math.round(u.hp*.30))}
     ctx.targets.add(t)
     if(t.sunMark)ctx.suns.add(t)
     if(t.beacon>=round)ctx.marks.add(t)
@@ -959,14 +1060,22 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
   let iceOrLow=mates().some(t=>t.freeze||t.burn||t.life<t.hp*.8)
   const ultimateOK=j===35?!u.eclipse&&u.nuclei>=3:j===6?u.lamps>=3:j===2?iceOrLow:true
   const skillOK=j!==2||mates().some(t=>t.freeze||t.burn||t.life<t.hp*.9)||!mates().some(t=>t.candy)
-  if(round>=u.nextUlt&&ultimateOK){kind='ult';u.nextUlt=round+crewBook[j][8]}
+  const locked=!!u.ultLock;u.ultLock=false
+  if(!locked&&round>=u.nextUlt&&ultimateOK){kind='ult';u.nextUlt=round+crewBook[j][8]}
   else if(round>=u.nextSkill&&skillOK){kind='skill';u.nextSkill=round+crewBook[j][7]}
   else if(u.ticket&&round<u.nextSkill&&skillOK){borrow=true;kind='skill';u.ticket=false;note(u,'借时 · 免耗')}
   newAction(u,kind)
+  if(sun&&kind==='ult'){changeSun(3);sun.lastUlt=u.id}
   const eclipse=u.eclipse
   action(u,kind)
+  if(sun&&u.gaze&&ctx.attacked)changeSun(2)
   if(ctx.targets.size&&foes().length&&u.follow&&odds(u.follow)){
    ctx.follow=true;hit(first(),followRatio);note(u,'追击')
+  }
+  if(sun&&u.divineGift&&u.life){
+   u.divineGift--
+   const paid=Math.min(u.life-1,Math.floor(u.hp*.12))
+   u.life-=paid;note(u,'神恩 −'+paid)
   }
   return {category:kind,special:kind!=='basic',ability:(borrow?'借时 · ':'')+(eclipse?'日蚀 · ':'')+travellerData[j].skills[kind==='ult'?2:kind==='skill'?1:0][0]}
  }
@@ -984,13 +1093,17 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
   ctx.lowHP=new Set(regular.filter(v=>v.life<v.hp/2));ctx.victims=new Set()
   const front=rowTargets(regular),rear=low(rowTargets(regular,false)),hurt=low(regular)[0]
   let first=front[0],ability='',special=false
-  if(actor.breed==null&&round%3!==1&&actor.taunt&&actor.challenge>=round&&protector){
+  if(!actor.escort&&!actor.divine&&actor.breed==null&&round%3!==1&&actor.taunt&&actor.challenge>=round&&protector){
    first=protector;actor.taunt=false
   }
   // Existing monster scripts keep their native target rules.
   {
    const foes=foesTeam
-  if(actor.breed!=null&&round%3===1){
+  if(actor.divine){
+   special=true;ability=echoes.move(actor,{all:foes,hit,shield,note,round,random});changeSun(8)
+  }else if(actor.escort){
+   special=true;ability=echoes.handMove(actor,sun,{front,rear,all:foes,hit,heal,note,change:changeSun,round})
+  }else if(actor.breed!=null&&round%3===1){
    special=true;ability=shoal[actor.breed].move;shoalCast(actor,allies,foes,{hit,heal,shield,note})
   }else if(actor.side&&round%3===1){
    ability=i>=16?species[i-16][2]:beastMoves[i-10];special=true
@@ -1099,11 +1212,14 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
  flushStars()
  const start=snapshot()
  if(trace)yield {roster,start,events}
+ if(sun)yield* enterAct(true)
  for(;round<=15;round++){
   if(music)music.bestHit=0
   records=new Map();relay=new Set();chorus=new Set();dancers=0;danceUsed=0;oath.clear();keys.clear()
   lead=hero(34)?mates().filter(v=>v!==music).at(-1):null
   for(const u of roster){
+   if(u.scorchEnd<round)u.scorch=0
+   if(u.rendEnd<round)u.rend=0
    u.done=false;u.acted=false;u.skipped=false;u.lead=u===lead;u.peak=u.shield;u.peakLife=u.life
    u.imprint=!!hero(17)&&!!u.shield&&!u.side;u.counters=0
    if(!(u.emberUntil>=round))u.ember=0
@@ -1116,14 +1232,15 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    const allies=living(0),foes=living(1),mean=allies.reduce((v,u)=>v+u.atk,0)/allies.length
    actor=allies[0];marks=[]
    if(k===0)allies.forEach(u=>shield(actor,u,u.hp*ratio))
-   if(k===1)foes.forEach(u=>damage(actor,u,directDamage({atk:mean},u,ratio*100)))
+   if(k===1)foes.forEach(u=>damage(actor,u,directDamage({atk:mean},u,ratio*100,0,echoes.factor({},u))))
    if(k===2)allies.forEach(u=>{u.burn=0;heal(actor,u,u.hp*ratio);note(u,'净化','healing')})
-   if(k===3){allies.forEach(u=>{u.haste=1;note(u,'加速','barrier')});let t=foes.sort(weak)[0];damage(actor,t,directDamage({atk:mean},t,ratio*100))}
+   if(k===3){allies.forEach(u=>{u.haste=1;note(u,'加速','barrier')});let t=foes.sort(weak)[0];damage(actor,t,directDamage({atk:mean},t,ratio*100,0,echoes.factor({},t)))}
    if(trace){events.push({actor:actor.id,round,marks,ability:m[0]+' · '+m[1],special:true,states:snapshot()});yield events[events.length-1]}
+   if(sun?.turnPage)yield* enterAct()
    if(!living(1).length)break
   }
 
-  let speed=u=>u.speed+(u.haste?20:0)
+  let speed=u=>u.speed*(u.noon===round?.8:1)+(u.haste?20:0)-(u.awe===round?20:0)
   const order=roster.filter(alive).sort((a,b)=>speed(b)-speed(a)||a.side-b.side||a.index-b.index)
   for(const t of order)if(t.haste)t.haste--
   const sail=hero(22)
@@ -1136,10 +1253,11 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    if(trace&&marks.length)yield event(sail,'风向预判')
   }
   for(const u of order){
-   if(!alive(u))continue
+   if(!alive(u)||u.born===round)continue
    if(!mates().length||!foes().length)break
    marks=[];newAction(u,'turn')
-   if(u.burn){if(u.side)heat(u);u.burn--;damage(u.source,u,burnTick(u),'fire')}
+   if(sun&&u.noon===round){u.noon=0;damage(sun,u,Math.floor(u.hp*.05),'fire',true)}
+   if(alive(u)&&u.burn){if(u.side)heat(u);u.burn--;damage(u.source,u,burnTick(u),'fire')}
    let effect={ability:'灼烧倒下',special:false}
    if(alive(u)){
     if(u.freeze){u.freeze=false;u.skipped=true;u.thaw=round+1;note(u,'冰封 · 跳过行动','barrier');effect.ability='冰封 · 跳过行动'}
@@ -1154,6 +1272,7 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    }
    u.done=true
    if(trace)yield event(u,effect.ability,effect.category,effect.special)
+   if(sun?.turnPage)yield* enterAct()
   }
   for(const j of [8,32,33,34,17,24]){
    if(!foes().length||!mates().length)break
@@ -1161,8 +1280,39 @@ function* combatSteps(mode,n,boost=0,random=Math.random,trace=true){
    if(j===8&&!u.arrows.length||j===33&&!(u.domain>=round)||j===17&&!(u.clock>=round)||j===24&&(u.rank<2||oath.size))continue
    marks=[];const name=endPhase(u);flushStars()
    if(trace&&name&&marks.length)yield event(u,name)
+   if(sun?.turnPage)yield* enterAct()
+  }
+  if(sun&&alive(sun)&&mates().length){
+   const lamps=mates().filter(v=>v.acted)
+   if(lamps.length>=4){
+    const focus=lamps.reduce((v,t)=>v+t.atk+t.def+t.hp*.08,0)
+    const hitTotal=lamps.length===5?Math.min(sun.hp*.075,focus*29):Math.min(sun.hp*.024,focus*12)
+    const carrier=lamps.slice().sort((a,b)=>a.damage-b.damage)[0]
+    marks=[];newAction(carrier,'end')
+    note(carrier,'引航 ×'+lamps.length)
+    damage(carrier,sun,Math.floor(hitTotal*echoes.factor({},sun)),'guiding')
+    if(trace)yield event(carrier,'群星引航 · '+lamps.length+' 灯','guide',true)
+    if(sun.turnPage)yield* enterAct()
+   }
   }
   if(!mates().length||!foes().length)break
+  if(sun){
+   if(sun.stage===2&&round>sun.dawnRound)sun.drop--
+   if(sun.doomAt&&round>=sun.doomAt||sun.stage===2&&sun.drop<=0){
+    sun.judgement=sun.divinity===100?'世界初明':'此后，世间再无夜晚'
+    marks=[]
+    for(const v of mates()){v.life=0;v.shield=0;note(v,'神罚 · 沉寂')}
+    if(trace)yield event(sun,sun.judgement,'judgement',true)
+    break
+   }
+  }
+ }
+ if(sun&&!sun.life&&mates().length===5&&sun.divinity<25&&sun.falls===9){
+  sun.totalEclipse=true
+  if(trace){marks=[];yield event(sun,'最后的日食','eclipse',true)}
+ }
+ if(trace&&sun&&!sun.life&&mates().length){
+  marks=[];yield event(sun,'晚安，太阳','sunset',true)
  }
  for(const u of roster){delete u.source;delete u.givers}
  return {roster,start,events,rounds:Math.min(15,round),won:!foes().length&&!!mates().length,timeout:round>15}

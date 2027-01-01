@@ -1,0 +1,104 @@
+/* The shortcut column ends before the first row of wide map labels. */
+#game>.lanes047{top:16.8%;height:24.8%;grid-template-rows:repeat(3,minmax(0,1fr));align-items:center;gap:0;width:16.5%;left:1%}
+#game>.lanes047>button{min-height:0;width:100%;height:100%;line-height:1.15;align-content:center;font-size:3.05cqw;gap:.4cqw}
+#game>.lanes047 .glyph,#game>.lanes047 .treasureIcon,#game>.lanes047 .buyEntry span{height:min(9.25cqw,5.04dvh);width:min(9.7cqw,5.3dvh);margin:0 auto}
+#game>.lanes047 .dot:after{top:10%;right:10%}
+#game>.portTag{max-width:28%;line-height:1.25}
+#game>.sunGate{background:radial-gradient(ellipse at 80% 0,#87502060,transparent 70%),linear-gradient(135deg,#512533,#201425);border-color:#fcd280;color:#ffe8ac;box-shadow:0 0 2cqw #ffac4c82,inset 0 0 0 .55cqw #682a15}
+#game>.sunGate:before{content:'☀';font-size:4cqw;line-height:1;color:#ffc14f;vertical-align:middle}
+#game>.sunGate:after{border-top-color:#ffc764}
+#alphaNotice .echoCover{object-position:center 38%}
+#game .echoPage{background:radial-gradient(ellipse at top right,#612d1d77,transparent 45%),linear-gradient(175deg,#191422,#0c1224 83%);padding:0 4cqw 4cqw;color:#fff0d6;font:500 3.55cqw/1.5 system-ui}
+.echoPage .wallet{display:none}
+#game .echoPage .top{margin:0 -4cqw;padding:0 3cqw;height:12cqw;position:relative;z-index:1;background:linear-gradient(#16121fee,#19142266);color:#ffe2a6}
+.echoPage button{cursor:pointer}
+.echoHero{position:relative;isolation:isolate;overflow:hidden;margin:0 -4cqw 0;height:56cqw;background:radial-gradient(ellipse at 20% 65%,#612e1d88,transparent 55%),#130f14;border-bottom:1px solid #b68444a6}
+.echoPoster{position:absolute;inset:0;display:block;width:100%;height:100%;background:url(sun-echo.webp) right 40%/63% auto no-repeat;mask-image:linear-gradient(90deg,transparent 37%,black 57%);image-rendering:auto}
+.echoWords{position:absolute;left:5cqw;top:7cqw;pointer-events:none;text-shadow:0 2px 7px #1c0905}
+.echoWords strong{display:block;font:700 8cqw/1.3 "Songti SC",serif;letter-spacing:.45cqw;color:#ffe5ac}
+.echoPage .echoWords small{display:block;color:#e2af75;letter-spacing:.55cqw;font-size:2.8cqw;margin:0 0 2cqw}
+.echoWords em{font:italic 3.05cqw Georgia,serif;letter-spacing:.1cqw;color:#fdd49b}
+.echoWords div{font-size:3cqw;color:#f9bd92;margin:3cqw 0 2cqw}
+.echoWords button,.echoTeam button{pointer-events:auto;min-height:8cqw;padding:1.5cqw 3cqw;background:#190f18aa;border:1px solid #ffce8c73;border-radius:2cqw;color:#ffe1ad;font-size:3.2cqw}
+.echoLens{position:absolute;bottom:2.5cqw;right:3.6cqw;pointer-events:none;color:#f9daaf}
+.echoTabs,.echoResist,.echoSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+.echoTabs{margin:3cqw 0 2cqw}
+.echoTabs button{min-height:9.6cqw;border-radius:1.7cqw;background:#29283d;color:#c9c7d6;border:1px solid #ded9ff33;font:650 3.6cqw system-ui;letter-spacing:.3cqw}
+.echoTabs button[aria-pressed=true]{background:linear-gradient(115deg,#ffe6a5,#e3a95a);border-color:#fff1bc;color:#401f14}
+.echoLine,.echoTeam{display:flex;align-items:center;justify-content:space-between;gap:1.45cqw}
+.echoLine{font-size:3.4cqw;color:#ffdd9a;font-variant-numeric:tabular-nums}
+.echoLine span,.echoPage small{margin:0;color:#bdbbd0;font-size:3cqw}
+.echoPage .echoPanel,.echoInspect,.echoScore{padding:2.5cqw 3cqw;margin:2.3cqw 0;border:1px solid #cda27345;background:linear-gradient(125deg,#302737,#1d2033);border-radius:2.3cqw}
+.echoResist{grid-template-columns:repeat(5,1fr);gap:1.2cqw;margin:2cqw 0}
+.echoResist>div{display:grid;justify-items:center;align-content:center;gap:.3em;padding:.48em 0;background:#0d102283;border-radius:6px;color:#dfdbea;border:1px solid #c2bff122;line-height:1.05;font-size:.9em}
+.echoResist b{font-size:1.2em;line-height:1.2}
+.echoResist .strong{color:#ffad83;border-color:#fb93624d}
+.echoResist .weak{color:#8cf2fe;border-color:#7cf6ff7a;background:#2355745e}
+.echoResist small{color:inherit;font-size:.97em;opacity:.86}
+.echoPage p{color:#d4d0e4;font-size:3.14cqw;margin:1.4cqw 0 0;line-height:1.55}
+.echoSteps{margin:1.9cqw 0;color:#ffda98;font-size:3cqw}
+.echoSteps i{font:700 3cqw Georgia,serif;color:#dc9856;margin-right:.75cqw}
+.echoTeam{justify-content:flex-start;margin:2.5cqw 0}
+.echoTeam .face{width:10.8cqw;box-shadow:0 0 0 1px #f5c58877}
+.echoTeam small{text-align:center;line-height:1.35;font-weight:700}
+.echoTeam button{margin-left:auto;min-height:10cqw}
+.echoStart{display:block;background:linear-gradient(120deg,#ffecb6,#ffc26a 65%,#ef9345);border:1px solid #ffeac1;box-shadow:inset 0 -3px #77331530,0 2px 7px #0004;color:#452716;border-radius:1cqw 3cqw;width:100%;min-height:12cqw;font:800 4.3cqw system-ui;letter-spacing:.45cqw}
+.echoPage .echoFoot{text-align:center;color:#b9b3bf;font-size:2.96cqw}
+.echoScore{display:grid;gap:1cqw;font-size:3.55cqw;color:#edd6bf}
+.echoScore b{color:#ffdc86}
+.echoFull{border:0;background:#100d11;max-width:100vw;max-height:100dvh;margin:auto;padding:0}
+.echoFull::backdrop{background:#050307f2}
+.echoFull img{display:block;width:min(100vw,66.666dvh);height:auto;image-rendering:auto}
+.echoFull button{position:absolute;right:12px;top:12px;border-radius:50%;background:#170f0fcc;border:1px solid #fde8b1aa;color:#ffefc8;width:42px;height:42px;font:26px/1 system-ui}
+.actor.sunAvatar,.fieldHero .actor.sunAvatar{background:url(sun-echo.webp) center 14%/100% auto no-repeat;border-radius:50%;image-rendering:auto;aspect-ratio:1;filter:drop-shadow(0 0 9px #fd91115e)}
+.warPage .divineField{background:#21111d}
+.warzone.divineField:before{background:radial-gradient(ellipse at 76% 53%,#e08b239e,transparent 53%),linear-gradient(#150b1bde,#390c18b5 54%,#0b0e1ec2),url(coast2.webp) center/cover;filter:none}
+.divineField .fighter.opponent{width:45cqw}
+.divineField .fighter.opponent:before{background:#25102899;box-shadow:0 0 6cqw #ff890e44}
+.divineField .opponent .unitCard{min-width:32cqw;max-width:40cqw;box-shadow:0 0 0 1px #ffdd804d}
+.divineField .opponent .unitCard small{color:#ffdf9b}
+.divineField .opponent .motion{margin-top:2.6cqw}
+.divineField .fighter.chief .sunAvatar{scale:1;mask-image:radial-gradient(circle,#000 61%,transparent 72%)}
+.divineField .opponent .hpLine div{background:linear-gradient(90deg,#ff8830,#ffdf65)}
+.divineField .opponent .armorLine{height:1.2cqw}
+.divineField .opponent .affects{bottom:-1.9cqw}
+.divineField .opponent .motion:after{position:absolute;content:"";inset:6%;border-radius:50%;border:1px solid #ffcb5c8c;box-shadow:0 0 5cqw #ffc24b66;pointer-events:none}
+.divineField.solarCharge .opponent .motion:after{inset:-1%;border:2px solid #ffe395;outline:1.5px dashed #ffce60;outline-offset:1.4cqw;box-shadow:inset 0 0 8cqw #ffdc75a6,0 0 7cqw #ffb343ad}
+.divineField.solarBreak .opponent .motion:after{border-color:#9ee8fe;box-shadow:0 0 6cqw #6dddfd88}
+.divineField .echoForecast{position:absolute;right:2cqw;bottom:8%;width:46cqw;text-align:center;padding:1.4cqw 1cqw;color:#ffe6ac;background:#200f1be3;border:1px solid #ffba747a;border-radius:2cqw;font-size:3.1cqw}
+.solarBreak .echoForecast{color:#acf7ff;border-color:#acf7ff7a}
+.solarCharge .echoForecast{color:#ffca88;background:#55200cea}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) .divineField.solarCharge .opponent .motion:after{animation:crownTurn 9s linear infinite}
+ .warPage.halted .divineField .opponent .motion:after{animation-play-state:paused!important}
+ @keyframes crownTurn{to{transform:rotate(360deg)}}
+}
+#game .echoPage .echoStart{position:sticky;bottom:2cqw;z-index:2;box-shadow:inset 0 -3px #77331530,0 0 0 1cqw #111321,0 2cqw 1cqw 1cqw #0e1124}
+@media(max-aspect-ratio: 51/100){
+ #game .echoPage .echoStart{position:static}
+}
+@media(min-aspect-ratio: 53/100){
+ .echoHero{height:44cqw}
+ .echoWords{top:3.3cqw}
+ .echoWords strong{font-size:7.6cqw}
+ .echoWords div{margin:1.2cqw 0}
+ .echoPoster{background-position:right 39%;background-size:56% auto}
+ .echoTabs{margin:1.8cqw 0 1.3cqw}
+ .echoTabs button{min-height:8.6cqw}
+ .echoPage .echoPanel{padding:1.7cqw 2.5cqw;margin:1.55cqw 0}
+ .echoPage p{margin-top:.6cqw}
+ .echoSteps,.echoResist{margin:1.25cqw 0}
+ .echoTeam{margin:1.75cqw 0}
+ .echoStart{min-height:10.5cqw}
+ .echoPage .echoFoot{font-size:2.8cqw}
+}
+#game .echoPage .echoStart{position:static;box-shadow:inset 0 -3px #77331530,0 2px 7px #0004}
+@media(min-aspect-ratio: 53/100){
+ #game .echoPage .top{height:10.5cqw}
+ .echoPage .echoPanel{padding-block:1.2cqw}
+ .echoHero{height:42cqw}
+ .echoWords{top:2.5cqw}
+ .echoResist>div{padding-block:.36em}
+ .echoTeam .face{width:10cqw}
+ .echoTeam{margin:1.25cqw 0}
+}

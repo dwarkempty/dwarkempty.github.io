@@ -1,6 +1,6 @@
 const seaSprite=i=>`<span aria-hidden=true class="actor beast" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%"></span>`
 const artEdition=()=>false,urFocus={},flashArt=j=>crewArt(j)
-const newFace=j=>`<span aria-hidden=true class="face newFace" style="${isHymn(j)?hymnFace():flashArt(j)}"></span>`
+const newFace=j=>`<span aria-hidden=true class="face newFace" style="${inDress(j)?dressFace(j):flashArt(j)}"></span>`
 const poster=j=>`<span class="poster scenePic v6Art" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}"></span>`
 const showIds=[0,1,2,3,4,5,6,7,8,17]
 let imagePos=0,albumTo='名册',pictureTo='画廊',hideText=false
@@ -15,7 +15,7 @@ function displayPicture(){
  <button class=artFull data-go=收起字 aria-label="切换立绘说明">${poster(j)}</button>
  <button class=artClose data-go="${pictureTo}" aria-label=关闭>×</button>
  <div class=artText><button class=edition data-go=换画>${S.showSource?'看高清':'看原画'}</button><small>${String(imagePos+1).padStart(2,'0')} / ${showIds.length}　·　${jobs[j]}</small>
- <h2>${names[j]} ${tagQ(j)} ${j===XIA?back('衣装','时装'):''}</h2><p>「${tales[j]}」</p>
+ <h2>${names[j]} ${tagQ(j)} ${dresses[j]?back(j===34?'衣装34':'衣装','时装'):''}</h2><p>「${tales[j]}」</p>
  <div class=row>${back('上幅','‹ 上一位')}${back('画档','旅伴档案')}${back('下幅','下一位 ›')}</div></div></section>`
 }
 // 画廊支持单指横滑。点击图片可临时将说明隐藏。

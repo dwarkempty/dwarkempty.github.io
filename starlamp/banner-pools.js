@@ -1,7 +1,6 @@
 // Permanent banner ids. Slot 1 inherits the former Iris limited counter.
-const poolNames=['常驻','织梦','守钟','蚀日']
 const bannerText=['群星同行','星环织梦','灯火归航','黑日临界']
-const bannerTitles=['常驻','守钟人','希罗','阿特亚']
+const poolNames=bannerText
 const poolFocus=b=>featured[b]
 function initEdition(s){
  s.pity=featured.map((_,i)=>Math.min(79,Math.max(0,Math.trunc(s.pity?.[i])||0)))
@@ -25,12 +24,12 @@ function guaranteeBar(b=S.banner){
 }
 function summon(){
  const b=S.banner,id=poolFocus(b)
- render('唤星塔',`<div class="tabs summonTabs">${poolOrder.map((k,i)=>`<button data-go="池${k}" aria-pressed="${k===b}" class="${k===b?'selected':''}">${bannerTitles[i]}<small>${S.guaranteed[k]?'已锁定':k?'限定':'常驻六人'}</small></button>`).join('')}</div>
+ render('唤星塔',`<div class="tabs summonTabs">${poolOrder.map(k=>`<button data-go="池${k}" aria-pressed="${k===b}" class="${k===b?'selected':''}">${bannerText[k]}<small>${S.guaranteed[k]?'已锁定':k?['','希罗','守钟人','阿特亚'][k]+' · 限定':'常驻六人'}</small></button>`).join('')}</div>
  <section class="gachaArt theme${b}" style="${crewArt(id)}">
  <button data-go="预${id}" class=featuredHero aria-label="查看${names[id]}详情"><span class=skyRing></span><span class=starDust></span>
  <span class=gachaTitle><small>${poolLine(id)}　/　${bannerText[b]}</small><strong>${names[id]}</strong><span>${jobs[id]}　›</span></span></button>
  <button class=showReel data-go=映灯>▷ 演出预览</button></section>
- ${b===2?`<div class=callRow><span>灯券 × ${S.bells}</span>${back('衣装','月下圣咏')}${back('试映','专属演出')}</div>`:''}
+ ${b===1?`<div class="callRow holidayCall"><span>希罗 · 新时装</span>${back('衣装34','天使休假日　›')}</div>`:b===2?`<div class=callRow><span>灯券 × ${S.bells}</span>${back('衣装','月下圣咏')}${back('试映','专属演出')}</div>`:''}
  ${guaranteeBar(b)}
  ${buttons()}
  <div class=callRow><b>常驻 UR</b>${back('概率','概率与保底')}</div>

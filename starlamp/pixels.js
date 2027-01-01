@@ -5,7 +5,7 @@ function pixelUnit(imageId,town=false){
  // Enemy IDs 10–37 and 64+ must stay in their own atlases.
  if(imageId>=10&&imageId<38||imageId>=64)return ''
  const j=imageId===9?17:imageId>=38?imageId-20:imageId
- if(isHymn(j))return hymnUnit()
+ if(inDress(j))return dressUnit(j)
  const index=party21Order.indexOf(town&&j===0?'port':j)
  if(index<0)return ''
  return `<span class="actor harborUnit" data-crew="${j}" data-tile="${index}" aria-hidden="true" style="--px:${index%6*20}%;--py:${Math.floor(index/6)*100/3}%"></span>`

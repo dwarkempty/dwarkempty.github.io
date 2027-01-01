@@ -14,7 +14,7 @@ const lookoutId=()=>S.lookout??(S.navXia?17:0)
 const hostHero=id=>id===100?0:id
 const hostTitle=id=>id===100?'领航员 · 星盘':shortHero(id)
 const localAsset=file=>typeof offlineFiles==='undefined'?file:offlineFiles[file]
-const bust=(id,cls='')=>`<img class="bust ${cls}" draggable=false src="${localAsset(isHymn(id)?'hymn-host.webp':'lookout'+id+'.webp')}" alt="${hostTitle(id)}">`
+const bust=(id,cls='')=>`<img class="bust ${cls}" draggable=false src="${localAsset(inDress(id)?dresses[id].id+'-host.webp':'lookout'+id+'.webp')}" alt="${hostTitle(id)}">`
 const treasureIcon=i=>`<i aria-hidden=true class=treasureIcon style="--tx:${i%4*100/3}%;--ty:${Math.floor(i/4)*100/3}%"></i>`
 const uiPaths={
  art:'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M15 8h1',
@@ -160,6 +160,7 @@ function crewLibrary(){
  <button data-go=像素集>${pixelUnit(0)}<span>像素小队</span></button>
  <button data-go=唤星塔>${treasureIcon(8)}<span>唤星塔</span></button>
  <button data-go=画廊>${treasureIcon(9)}<span>旅伴画廊</span></button></div>
+ <button data-go="衣装34" class="closetShortcut holidayShortcut"><b>☀</b>　时装 · 天使休假日　<span>希罗　›</span></button>
  <button data-go="衣装" class=closetShortcut><b>☾</b>　时装 · 月下圣咏　<span>守钟人　›</span></button><div class=bookTools><strong>已结识 <b>${owned}</b><small> / ${showIds.length}</small></strong>
  ${back('材料','星尘兑换')}${back('试炼入口','星镜试炼')}${back('编队','编队')}</div>
  <div class="bookTabs">${['全部旅伴','上阵中','未结识'].map((t,i)=>`<button class="${filter===i?'selected':''}" aria-pressed="${filter===i}" data-go=筛${i}>${t}</button>`).join('')}</div>
@@ -262,7 +263,7 @@ function lookoutRoute(n){
  case 'element':
   if(x==='reset'){filter=0;rosterHouse=-1}else rosterHouse=id
   rosterReturn=0;crewLibrary();break
- case 'view':if(isHymn(current))openWide(true);else openArtViewer();break
+ case 'view':if(inDress(current))openWide(true,current);else openArtViewer();break
  case 'prev':case 'next':viewerNext(cmd==='next'?1:-1);break
  case 'raw':viewRaw=!viewRaw;showViewHero();break
  case 'zoom':toggleZoom();break

@@ -73,3 +73,21 @@
 .wardrobe .dressRoom{container-name:dress}
 @media(max-height:690px){.wardrobe .dressRoom{padding-block:2.8cqw}.wardrobe .outfitName{margin-block:1.8cqw}.wardrobe .outfitTry{margin-block:2.3cqw}.wardrobe .uiTitle{padding-bottom:2.2cqw}}
 
+
+/* Angel on Holiday */
+.holiday .wideStage:before,.holiday .hymnBackdrop{background-image:url(holiday-wide.webp)}
+.hymnScreen.holiday.vertical .wideStage:before,.holiday .oldDress{background-image:url(crew34.webp)}
+.holiday .dressPrint.usual{background-image:linear-gradient(#0e2038c9,#0e1730c9),url(crew34.webp)}
+.holiday .oldDress{background-position:42% 15%}
+.holiday .newDress{background-image:url(holiday-wide.webp);background-position:12% 31%;background-size:150% auto}
+.wardrobe.holiday .dressRoom{background:radial-gradient(ellipse at 12% 8%,#75527885,transparent 44%),linear-gradient(160deg,#1f3f67,#10233d 66%,#1f213f)}
+.holiday .outfitName small{color:#ffd1df}
+.crewBook .closetShortcut.holidayShortcut{background:linear-gradient(90deg,#522c58 1%,#522c58bf 43%,#18264144 79%,#122246df),url(holiday-wide.webp) right 32%/58% auto;box-shadow:inset 0 0 0 1px #ffd2df42;margin-bottom:3.2cqw}
+.holidayShortcut b{color:#ffdda0}
+.actor.harborUnit.holidayUnit,.warzone .actor.harborUnit.holidayUnit,.obName .actor.harborUnit.holidayUnit{background:url(holiday-unit.webp) center/contain no-repeat;image-rendering:auto}
+#alphaNotice .holidayNews{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin:0 0 13px;border-radius:9px}
+#alphaNotice p b{color:#ffdfa4}
+.pool21 .summonTabs button{white-space:nowrap;letter-spacing:0;font-size:3.62cqw;line-height:1.35}
+.pool21 .summonTabs button small{font-size:2.65cqw;line-height:1.45}
+.pool21 .holidayCall{color:#ffc6db}
+.pool21 .holidayCall .ghost{border-color:#eeafc977;color:#ffe5ef;background:#54335599}

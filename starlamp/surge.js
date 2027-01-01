@@ -47,15 +47,15 @@ function burstFrame(w,actor,e){
  const veil=sigilNode(w.zone,'surgeVeil')
  const panel=sigilNode(w.zone,'surgePanel')
  panel.style.setProperty('--flare',tints[actor.e])
- const [,cx,cy]=isHymn(actor.j)?[0,73,38]:crewBook[actor.j]
- const zoom=isHymn(actor.j)?2.1:[0,5,21,23,26,34,35].includes(actor.j)?1.53:1.72
- const aspect=isHymn(actor.j) ? .563 : 1.5
+ const [,cx,cy]=inDress(actor.j)?[0,dresses[actor.j].x,dresses[actor.j].y]:crewBook[actor.j]
+ const zoom=inDress(actor.j)?2.1:[0,5,21,23,26,34,35].includes(actor.j)?1.53:1.72
+ const aspect=inDress(actor.j) ? .563 : 1.5
  const frameHeight=21.6/(1.04*.63*100)
  const clip=(x)=>Math.min(100,Math.max(0,x))+'%'
  panel.style.setProperty('--sweepX',clip((cx*zoom-39)/(zoom-1)))
  panel.style.setProperty('--sweepY',clip((cy*aspect*zoom-48*frameHeight)/(aspect*zoom-frameHeight)))
  panel.style.setProperty('--sweepZoom',zoom*100+'%')
- panel.innerHTML=`<span class=heroSweep style="${isHymn(actor.j)?hymnFace():crewArt(actor.j)}"></span>
+ panel.innerHTML=`<span class=heroSweep style="${inDress(actor.j)?dressFace(actor.j):crewArt(actor.j)}"></span>
  <span class=burstWords><small>${houses[actor.e]}　/　${shortHero(actor.j)}</small><b>${e.ability}</b></span>
  <span class=flareStreak></span>`
  warMotion(w,veil,[{opacity:0},{opacity:.54,offset:.29},{opacity:0}],0,.55)

@@ -281,8 +281,8 @@ function orbitMark(j,i){
 const growthLabels=['属性成长','技能升级','星轨点亮','星器精炼','星痕工坊']
 function growthHeader(j,tab){
  return `<header class=obBar><button data-go="${sourceView}" aria-label="返回">${uiIcon('back')}</button>
- <span>${j===XIA?'守钟人':houses[element[j]]+'　<i>✦</i>　'+growthLabels[tab]}</span>
- ${j===XIA?'<button data-go=衣装 class=dressTab>时装</button>':''}${uiCmd('view',uiIcon('art')+'立绘预览','openView')}
+ <span>${dresses[j]?dresses[j].owner:houses[element[j]]+'　<i>✦</i>　'+growthLabels[tab]}</span>
+ ${dresses[j]?'<button data-go='+ (j===34?'衣装34':'衣装')+' class=dressTab>时装</button>':''}${uiCmd('view',uiIcon('art')+'立绘预览','openView')}
  <button data-go=关 aria-label="关闭">${uiIcon('close')}</button></header>`
 }
 function growthName(j){
@@ -293,7 +293,7 @@ function growthName(j){
  ${orbitBtn('hero:1',uiIcon('next'))}</div>`
 }
 function growthStage(j,tab){
- if(tab===0&&isHymn(j))return `<button class=costumeStage data-go=圣咏全图><img src="${localAsset('hymn-wide.webp')}" alt="月下圣咏"><small>MOONLIT HYMN</small><b>月下圣咏</b><span>${uiIcon('expand')} 横屏欣赏</span></button>`
+ if(tab===0&&inDress(j)){const d=dresses[j];return `<button class=costumeStage data-go=时装全图><img src="${localAsset(d.id+"-wide.webp")}" alt="${d.name}"><small>${d.title}</small><b>${d.name}</b><span>${uiIcon("expand")} 横屏欣赏</span></button>`}
  if(tab===0)return `<button class=artHotspot data-go="ui:view" aria-label="查看完整立绘"></button>`
  if(tab===4)return studioSlots(j)+studioHead(j,orbitPick)
  if(tab===3){
@@ -308,7 +308,7 @@ function orbitPaint(reason='edit'){
  const c=document.querySelector('#cover');c.hidden=false
  const template=document.createElement('template')
  template.innerHTML=`<section class="orbitView ob${tab}" data-mode="${studio.mode}" data-part="growth-${tab}" role=dialog aria-label="旅伴养成" style="--accent:${tints[element[j]]}">
- <div class="obArt ${isHymn(j)?'inHymn':''}">${isHymn(j)?'<span class=hymnBackdrop></span>':poster(j)}</div>
+ <div class="obArt ${inDress(j)?'inHymn '+dresses[j].id:''}">${inDress(j)?'<span class=hymnBackdrop></span>':poster(j)}</div>
  ${growthHeader(j,tab)}
  ${growthName(j)}
  <div class=obStage>${growthStage(j,tab)}</div>

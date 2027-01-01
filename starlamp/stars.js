@@ -34,7 +34,7 @@ function detail(j,from){
  if(h.own)return academy(0)
  const source=pool?poolNames[pool]+'限定池':'常驻池及各限定池'
  const body=`<div class="heroBanner ${band(j)}"><button class=fullpic data-go=赏图 aria-label=查看完整立绘>${face(j)}<span>查看立绘</span></button><div>${tagQ(j)}<h2>${names[j]}</h2><p style="color:${tints[e]}">${houses[e]} · ${jobs[j]} · ${poolLine(j)}</p></div></div>
- ${j===XIA?closetButton()+bellTrait(false):''}<article>「${tales[j]}」<p>${kits[heroIcon(j)][0]} · ${terms(kits[heroIcon(j)][2])}</p>招募来源　${source}</article>
+ ${j===XIA?closetButton()+bellTrait(false):j===34?closetButton(34):''}<article>「${tales[j]}」<p>${kits[heroIcon(j)][0]} · ${terms(kits[heroIcon(j)][2])}</p>招募来源　${source}</article>
  ${act('前往'+poolNames[pool]+'池','池'+pool)}`
  return render('旅伴档案',body,sourceView)
 }

@@ -84,7 +84,7 @@ function mountWar(w){
   <div class=unitCard><small>${u.side?u.name:shortHero(u.j)}</small><div class=hpLine><div></div></div><div class=armorLine></div></div>
   <div class=motion>${sprite(u.img)}</div><span class=affects></span><div class=bursts></div><button class=examine data-go=验人${u.id} aria-label="查看${u.name}的战斗数值"></button></div>`
  }).join('')
- w.units=Array.from(zone.querySelectorAll('.fighter'))
+ w.visibleStates=null;w.units=Array.from(zone.querySelectorAll('.fighter'))
  w.zone=zone;w.duration=w.patrol&&w.wave>1?330:500;w.elapsed=0;w.action=null
  w.animations=[];w.reduced=harborSound.reduced()
  showVitals(w,w.start)
@@ -96,6 +96,7 @@ function mountWar(w){
  runWar(w)
 }
 function showVitals(w,states){
+ const prev=w.visibleStates
  w.visibleStates=states
  const totals=[0,1].map(side=>{
   let health=0,hp=0,count=0
@@ -103,6 +104,8 @@ function showVitals(w,states){
    if(u.side!==side)return
    const s=states[i],el=w.units[i]
    health+=s.life;hp+=u.hp;if(s.life)count++
+   const old=prev?.[i]
+   if(old&&old.life===s.life&&old.shield===s.shield&&old.freeze===s.freeze&&old.burn===s.burn&&old.haste===s.haste&&old.status===s.status)return
    el.classList.toggle('fainted',!s.life)
    el.classList.toggle('iced',!!s.freeze)
    el.querySelector('.hpLine div').style.width=100*s.life/u.hp+'%'
@@ -113,8 +116,13 @@ function showVitals(w,states){
   })
   return {pct:100*health/hp,count}
  })
- w.zone.querySelector('.vitals').innerHTML=totals.map(t=>`<span><b style="width:${t.pct}%"></b></span>`).join('')
- w.zone.querySelectorAll('.barFight b').forEach((el,i)=>el.textContent=(i?'雾潮':'暮星港')+'  '+totals[i].count+'人 · '+Math.ceil(totals[i].pct)+'%')
+ const vitals=w.zone.querySelector('.vitals')
+ if(!vitals.childElementCount)vitals.innerHTML='<span><b></b></span><span><b></b></span>'
+ w.zone.querySelectorAll('.barFight b').forEach((el,i)=>{
+  const value=(i?'雾潮':'暮星港')+'  '+totals[i].count+'人 · '+Math.ceil(totals[i].pct)+'%'
+  if(el.textContent!==value)el.textContent=value
+  vitals.children[i].firstElementChild.style.width=totals[i].pct+'%'
+ })
 }
 function warMotion(w,node,frames,from=0,to=1){
  if(w.reduced||!node.animate)return

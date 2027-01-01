@@ -237,7 +237,20 @@ const harborSound=(()=>{
   motion()
   systemMotion.addEventListener?.('change',motion)
   const game=document.querySelector('#game')
-  new MutationObserver(sync).observe(game,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
+  // Track screen transitions only. Combat numbers and animation frames do not change the BGM.
+  const screen=new MutationObserver(sync)
+  const bindScreen=()=>{
+   screen.disconnect()
+   const cover=game.querySelector('#cover')
+   if(cover)screen.observe(cover,{childList:true,attributes:true,attributeFilter:['hidden']})
+   sync()
+  }
+  let cover=game.querySelector('#cover')
+  new MutationObserver(()=>{
+   const next=game.querySelector('#cover')
+   if(next!==cover){cover=next;bindScreen()}
+  }).observe(game,{childList:true})
+  bindScreen()
   game.addEventListener('click',e=>{
    const n=e.target.closest('button')?.dataset.go
    if(!n)return

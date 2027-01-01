@@ -3,7 +3,7 @@
 .tile.cameo{border-radius:2cqw}
 .tint3,.tint4,.tint5{display:block;flex-shrink:0}
 .tint4{filter:hue-rotate(80deg)}.tint5{filter:hue-rotate(173deg)}
-.newMail{width:100%;height:13cqw;text-align:left;padding-left:4cqw;background:linear-gradient(95deg,#2c2058 17%,#412252eb 49%,transparent 83%),url(duo13.webp) 100% 19%/101% auto;color:#ffe0a1;border-radius:2cqw;border:1px solid #e2b6ff9e;margin:2cqw 0;font-weight:bold;letter-spacing:.25cqw}
+.newMail{width:100%;height:13cqw;text-align:left;padding-left:4cqw;background:linear-gradient(95deg,#2c2058 17%,#412252eb 49%,transparent 83%),url(crew35.webp) 100% 19%/101% auto;color:#ffe0a1;border-radius:2cqw;border:1px solid #e2b6ff9e;margin:2cqw 0;font-weight:bold;letter-spacing:.25cqw}
 .forgeNav,.setPick,.stock,.guests,.diff{display:grid;gap:1.8cqw;margin:2.6cqw 0;grid-template-columns:repeat(3,minmax(0,1fr))}
 .forgeNav .ghost,.setPick button{font-size:3.2cqw;min-height:9cqw;padding:1.1cqw .4cqw}
 .stock{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -49,6 +49,6 @@
 .forge .piece{font-size:3.1cqw}
 
 
-.actor.guest{background-image:url(guests.webp);background-size:500% 400%;background-position:var(--x) var(--y)}
+.actor.guest{background-image:url(party21.webp);background-size:500% 400%;background-position:var(--x) var(--y)}
 .unitCard.wideName small{white-space:nowrap;font-size:2.3cqw;letter-spacing:-.08cqw}
 .compact .unitCard.wideName small{font-size:2.05cqw}

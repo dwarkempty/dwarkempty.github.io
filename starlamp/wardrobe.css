@@ -2,7 +2,7 @@
 .hymnScreen{position:fixed;inset:0;z-index:2147483000;isolation:isolate;overflow:hidden;background:#040d22;touch-action:manipulation;user-select:none}
 .wideStage{position:absolute;top:50%;left:50%;width:100vw;height:100dvh;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:hidden;background:#060c1c}
 .wideStage:before,.hymnBackdrop{content:'';position:absolute;inset:-10%;background:url(hymn-wide.webp) center/cover;filter:blur(32px) brightness(.38);image-rendering:auto}
-.hymnScreen.vertical .wideStage:before{background-image:url(crew17.webp)}
+.hymnScreen.vertical .wideStage:before{background-image:url(crew17.webp?v=hand046)}
 .wideStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:auto;pointer-events:none}
 .wideShade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#020c23a6,transparent 22%),linear-gradient(180deg,#06102d52,transparent 14%)}
 .wideStage button{position:absolute;background:#0715309e;border:1px solid #ffefc183;color:#fff2dc;border-radius:99px;min-height:40px;padding:6px 17px;backdrop-filter:blur(8px);font:600 clamp(12px,2.9vmin,17px) system-ui;letter-spacing:.12em}
@@ -27,7 +27,7 @@
 .dressRoom>div{flex-shrink:0}
 .dressPrint{display:block;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:2.7cqw;border:1px solid #edf4ff70;background:#0f1a31;box-shadow:0 2cqw 6cqw #010a2480}
 .dressPrint img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;image-rendering:auto;animation:uiFade .23s}
-.dressPrint.usual{background:linear-gradient(#0e2038c9,#0e1730c9),url(crew17.webp) center 20%/cover}
+.dressPrint.usual{background:linear-gradient(#0e2038c9,#0e1730c9),url(crew17.webp?v=hand046) center 20%/cover}
 .dressPrint span{position:absolute;bottom:2.8cqw;right:2.4cqw;background:#101c38ae;border-radius:1.5cqw;padding:1cqw 2cqw;color:white;font:600 3.2cqw/1.6 system-ui;backdrop-filter:blur(4px)}
 .outfitName{position:relative;margin:3.6cqw auto 3cqw;color:var(--pale);text-align:center}
 .outfitName:before,.outfitName:after{position:absolute;top:50%;content:'';width:26%;height:1px;background:linear-gradient(90deg,transparent,#e8cd90)}
@@ -37,7 +37,7 @@
 .outfitChoices,.outfitTry,.outfitTools{display:flex;align-items:center;gap:2.6cqw}
 .outfitChoices button{flex:1;min-width:0;background:#0b162d66;border:1px solid #b0cff741;border-radius:2.2cqw;color:#c1d6ef;padding:.7cqw .7cqw 1.4cqw;position:relative;font-weight:650;font-size:3.5cqw}
 .closetThumb{width:100%;height:min(19cqw,11dvh);background:center/cover;border-radius:1.8cqw;margin-bottom:1.6cqw;image-rendering:auto}
-.oldDress{background-image:url(crew17.webp);background-position:50% 9%}
+.oldDress{background-image:url(crew17.webp?v=hand046);background-position:50% 9%}
 .newDress{background-image:url(hymn-wide.webp);background-position:80% 28%;background-size:126% auto}
 .outfitChoices button[aria-pressed=true]{border-color:#ffe1a0;background:#f6bd6329;color:#ffdf96}
 .outfitChoices button.wearing:after{content:'已穿戴';position:absolute;left:.8cqw;top:.7cqw;background:#172945df;color:#bcfaef;border-radius:1.5cqw 0 1.5cqw 0;font-size:2.7cqw;padding:.5cqw 1.6cqw}
@@ -91,3 +91,17 @@
 .pool21 .summonTabs button small{font-size:2.65cqw;line-height:1.45}
 .pool21 .holidayCall{color:#ffc6db}
 .pool21 .holidayCall .ghost{border-color:#eeafc977;color:#ffe5ef;background:#54335599}
+
+#alphaNotice:not([open]){display:none!important}
+#game:has(>#cover:not([hidden]))>:is(.air,i,.navigator,.chest,.tag,.expedition,footer,nav,header,aside),
+#game:has(>#cover:not([hidden]))>:is(.air,.navigator,.chest,.tag,.expedition,footer,nav,header,aside) *{animation-play-state:paused!important}
+@media(pointer:coarse),(max-width:780px){
+ body:before{display:none}
+ #cover,.wardrobe,.artViewer,.uiLayer,.viewTop,.viewBottom,.hostGallery,.crewBook .hc,.houseList,.banner,.profilePage,.obSheet,.wallet,.top,.bookTools,.packTools,.playerActions,.dressPrint span,.wideStage button,.heroBanner,.pool21 .gachaArt,.fieldSheet::backdrop,#alphaNotice::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #game .fullArt:before,#game .obArt .hymnBackdrop,#game .wideStage:before{filter:none;opacity:.12}
+ #game .crewBook .hc,#game .folio button{animation:none}
+ #game .crewBook .hc.off .face{filter:none;opacity:.55}
+ #game .crewBook .hc,#game .folio button{contain:layout paint}
+ .hymnScreen .wideStage:before{filter:none;opacity:.12}
+ #game #cover .page{animation-duration:120ms}
+}

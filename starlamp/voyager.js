@@ -1,11 +1,17 @@
 const seaSprite=i=>`<span aria-hidden=true class="actor beast" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%"></span>`
 const artEdition=()=>false,urFocus={},flashArt=j=>crewArt(j)
-const newFace=j=>`<span aria-hidden=true class="face newFace" style="${inDress(j)?dressFace(j):flashArt(j)}"></span>`
+function thumbStyle(j,album=false){
+ const k=crewIds.indexOf(j)
+ if(!album&&inDress(j))return dressFace(j)
+ if(k<0)return ''
+ return '--pic:url('+(album?'catalog':'avatars')+'.webp);--fx:'+(k%5*25)+'%;--fy:'+(Math.floor(k/5)*25)+'%;--zoom:500%;background-position:var(--fx) var(--fy);background-size:500% 500%;background-repeat:no-repeat'
+}
+const newFace=j=>'<span aria-hidden="true" class="face newFace" style="'+thumbStyle(j)+'"></span>'
 const poster=j=>`<span class="poster scenePic v6Art" role=img aria-label="${names[j]}立绘" style="${flashArt(j)}"></span>`
 const showIds=[0,1,2,3,4,5,6,7,8,17]
 let imagePos=0,albumTo='名册',pictureTo='画廊',hideText=false
 function album(){
- render('旅伴画廊',`<div class=folio>${showIds.map((j,i)=>`<button data-go=画卷${i} class="${band(j)}">${poster(j)}<span>${tagQ(j)}　${names[j]}<small>${jobs[j]} · ${houses[element[j]]}</small></span></button>`).join('')}</div>`,albumTo,'gallery')
+ render('旅伴画廊',`<div class=folio>${showIds.map((j,i)=>`<button data-go=画卷${i} class="${band(j)}"><span class="poster scenePic v6Art" style="${thumbStyle(j,true)}"></span><span>${tagQ(j)}　${names[j]}<small>${jobs[j]} · ${houses[element[j]]}</small></span></button>`).join('')}</div>`,albumTo,'gallery')
 }
 function displayPicture(){
  let j=showIds[imagePos]
@@ -14,7 +20,7 @@ function displayPicture(){
  cover.innerHTML=`<section role=dialog aria-label="旅伴立绘" class="illustration folioView ${hideText?'plain':''}" style="${flashArt(j)}">
  <button class=artFull data-go=收起字 aria-label="切换立绘说明">${poster(j)}</button>
  <button class=artClose data-go="${pictureTo}" aria-label=关闭>×</button>
- <div class=artText><button class=edition data-go=换画>${S.showSource?'看高清':'看原画'}</button><small>${String(imagePos+1).padStart(2,'0')} / ${showIds.length}　·　${jobs[j]}</small>
+ <div class=artText><small>${String(imagePos+1).padStart(2,'0')} / ${showIds.length}　·　${jobs[j]}</small>
  <h2>${names[j]} ${tagQ(j)} ${dresses[j]?back(j===34?'衣装34':'衣装','时装'):''}</h2><p>「${tales[j]}」</p>
  <div class=row>${back('上幅','‹ 上一位')}${back('画档','旅伴档案')}${back('下幅','下一位 ›')}</div></div></section>`
 }
@@ -115,7 +121,6 @@ function saveOcean(){localStorage.setItem(key,JSON.stringify(S))}
 function voyagerUI(n){
  const o=S.ocean
  if(n==='换画册'){return album()}
- if(n==='换画'){S.showSource=!S.showSource;localStorage.setItem(key,JSON.stringify(S));return displayPicture()}
  if(n==='灯塔画'){
   const cover=document.querySelector('#cover')
   cover.hidden=false

@@ -36,7 +36,7 @@ function paintCloset(){
  const root=game.querySelector('.dressRoom'),j=dressHero,d=dresses[j]
  const special=costumePick===d.id,selected=special===inDress(j),own=S.heroes[j].own
  root.querySelector('.outfitPreview').innerHTML=`<button class="dressPrint ${special?'moon':'usual'}" data-go="横幅欣赏" aria-label="查看完整时装画面">
-  <img draggable=false src="${localAsset(special?d.id+'-wide.webp':'crew'+j+'.webp')}" alt="${special?d.name:'初始装束'}">
+  <img draggable=false src="${localAsset(special?d.id+'-wide.webp':portraitFile(j))}" alt="${special?d.name:'初始装束'}">
   <span>${uiIcon('expand')} ${special?'横屏欣赏':'完整立绘'}</span></button>
   <div class=outfitName><small>${special?d.title:d.base}</small><strong>${special?d.name:'初始装束'}</strong></div>`
  root.querySelectorAll('.outfitChoices button').forEach((b,i)=>{
@@ -87,7 +87,7 @@ function openWide(moon=true,j=dressHero){
  box.className='hymnScreen '+d.id+(moon?' wide':' vertical')
  box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',moon?name+' · 横屏欣赏':name)
  box.innerHTML=`<div class=wideStage>
- <img draggable=false src="${localAsset(moon?d.id+'-wide.webp':'crew'+j+'.webp')}" alt="${d.owner+' · '+name}">
+ <img draggable=false src="${localAsset(moon?d.id+'-wide.webp':portraitFile(j))}" alt="${d.owner+' · '+name}">
  <div class=wideShade></div><div class=wideMeta><small>${moon?d.title:d.base}</small><strong>${name}</strong></div>
  <button class=wideExit aria-label="返回">×</button>
  <button class=wideClean aria-label="隐藏界面">净览</button>

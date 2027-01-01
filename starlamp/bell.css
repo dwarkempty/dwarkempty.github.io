@@ -1,8 +1,8 @@
-.face.xia{background-image:url(bell.webp);background-size:223% auto;background-position:34% 3%}
+.face.xia{background-image:url(crew17.webp?v=hand046);background-size:223% auto;background-position:34% 3%}
 .limited.bellentry{right:2.4%;top:28%;font-size:2.9cqw;line-height:1.2;min-width:16cqw}
-.limited.bellentry .face{height:11cqw;width:11cqw;padding:0;margin:0 auto 1.6cqw;border:1px solid #fff;box-shadow:0 0 0 2px #c1a1df,0 0 12px #ffb3f4;animation:none;background-image:url(bell.webp);background-size:223% auto;background-position:34% 3%}
+.limited.bellentry .face{height:11cqw;width:11cqw;padding:0;margin:0 auto 1.6cqw;border:1px solid #fff;box-shadow:0 0 0 2px #c1a1df,0 0 12px #ffb3f4;animation:none;background-image:url(crew17.webp?v=hand046);background-size:223% auto;background-position:34% 3%}
 .bellentry b{position:absolute;bottom:3.2cqw;right:0;font:bold italic 2.6cqw system-ui;color:#251537;text-shadow:none;padding:0 .7cqw;background:linear-gradient(95deg,#8feeff,#ffb1e8,#fff0ad);border-radius:.6cqw}
-.banner.bellspecial{background-image:url(bell.webp);background-position:50% 4%;height:clamp(59cqw,40dvh,90cqw);box-shadow:0 0 3cqw #dda7ff40;border-color:#e4c9fc;margin:1.6cqw 0}
+.banner.bellspecial{background-image:url(crew17.webp?v=hand046);background-position:50% 4%;height:clamp(59cqw,40dvh,90cqw);box-shadow:0 0 3cqw #dda7ff40;border-color:#e4c9fc;margin:1.6cqw 0}
 .bellspecial .bcopy{background:linear-gradient(transparent,#241633b5 58%,#19132bec);text-shadow:0 2px 3px #1c0c31;padding:8cqw 4cqw 3cqw}
 .bellstrip,.bellopts,.sceneTop{display:flex;align-items:center;justify-content:space-between}
 .bellstrip{color:#ecd9ff;padding:0 0 .7cqw;font-size:3.3cqw}.bellstrip button{padding:1.8cqw 2cqw;color:#ffcfdc}.bellstrip b{color:#ffc572}

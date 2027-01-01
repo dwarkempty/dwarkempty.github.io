@@ -1,4 +1,4 @@
-const face=(j)=>j<9||j>=17?newFace(j):'<span class="face" aria-hidden=true style="background-image:url(allies.webp);background-position:'+(j-9)%3*50+'% '+Math.floor((j-9)/3)*50+'%"></span>'
+const face=j=>newFace(j)
 const glyph={
 城:'........rgg....../........rr....b../...b....g.....g../...g...grg...bcb./..bcb.grwrg..bcb./.bbbbbgggggbbbbb./..wvw.wgggw.wvw../..wdw.wwvww.wdw../..wvw.wwdww.wvw../..ggggwvdvwgggg../..wwwvwwwwwvwww../..wdwwwgggwwwdw../..wvwvgdddg v wvw../..vvvvgdddg vvvv../.ggggggdd dgggggg.',
 包:'......ggggg....../.....ghhhhgg...../.....g....hg...../...ggggggggggg.../..gyyywwyyyyyhg../..gyyyyyyyyyyhg../.ggygggggggggygg./.gygrrrrrrrrhgyg./.ghgrwwrrrhhhg hg./.ghgggggwggggghg./.ghrrrhgwghrrrhg./.ghrrrhggghrrrhg./.gghrrrrrrrrrhgg./..ggggggggggggg../...hhhhhhhhhhh...',
@@ -8,17 +8,25 @@ const glyph={
 信:'..ggggggggggggg../.gwwwwwwwwwwwwwg./.gywwwwwwwwwwwyg./.gwywwwwwwwwwywg./.gwwyywwwwwyywwg./.gwwwwyrrrywwwwg./.gwwwwrrwrrwwwwg./.gwwwyrrrrrywwwg./.gwwywwrrrwwywwg./.gyywwwwwwwwwyyg./.gyyyyyyyyyyyyyg./..hhhhhhhhhhhhh..',
 礼:'....rrr...rrr..../...rwrrr.rrwrr.../...rr..rrr..rr.../....rrrrrrrrr..../.ggggggrrrgggggg./.gywwwyr rrywwyyg./.gyyyyyrrryyyyyg./..hhhhhr rrhhhhh../..gyyyyrrryyyyg../..gyyyyrrryyyyg../..gyyyyrrryyyyg../..gyyyyrrryyyyg../..ghhhhrrrhhhhg../..ggggggggggggg..'
 }
+const harborGlyphs=Object.create(null)
 function art(k,n=0){
+ if(harborGlyphs[k])return harborGlyphs[k]
  if(k==='人')return face(n)
  if(!glyph[k])return icon(k,n)
  const lines=glyph[k].replaceAll(' ','').split('/'),C={g:'#ffb747',w:'#fff9de',r:'#ff5068',h:'#a24a3c',v:'#a899d8',b:'#4275df',c:'#61e7ff',y:'#ffe395',d:'#372453'}
- let path=['',''];lines.forEach((line,y)=>[...line].forEach((s,x)=>{if(C[s]){path[0]+='<rect x="'+x+'" y="'+y+'" width="3" height="3"/>';path[1]+='<rect fill="'+C[s]+'" x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1"/>'}}))
- return '<svg aria-hidden="true" class="glyph" viewBox="0 0 19 '+(lines.length+2)+'" shape-rendering="crispEdges" fill="#221530">'+path.join('')+'</svg>'
+ const paths=new Map([['#221530','']])
+ lines.forEach((line,y)=>[...line].forEach((s,x)=>{
+  if(!C[s])return
+  paths.set('#221530',paths.get('#221530')+'M'+x+' '+y+'h3v3h-3Z')
+  paths.set(C[s],(paths.get(C[s])||'')+'M'+(x+1)+' '+(y+1)+'h1v1h-1Z')
+ }))
+ const data=[...paths].map(([fill,d])=>'<path fill="'+fill+'" d="'+d+'"/>').join('')
+ return harborGlyphs[k]='<svg aria-hidden="true" class="glyph" viewBox="0 0 19 '+(lines.length+2)+'" shape-rendering="crispEdges">'+data+'</svg>'
 }
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function atmosphere(){
  // The residents and the waterfalls are already painted into town.webp.
- return '<div class=air aria-hidden=true>'+repeat(18,j=>`<b class=glint style="left:${(j*37+4)%98}%;top:${6+(j*19)%21}%;animation-delay:-${j*.64}s"></b>`)+'</div>'
+ return '<div class=air aria-hidden=true>'+repeat(phoneMode?6:18,j=>`<b class=glint style="left:${(j*37+4)%98}%;top:${6+(j*19)%21}%;animation-delay:-${j*.64}s"></b>`)+'</div>'
 }
 const tales=['灯塔的光照不到的地方，就由我来领航吧。','练剑的时候，她喜欢跟海浪比快。','把薄荷种在船舷上，连风都带着清香。','她能听出每座海岛独有的风声。','从不卸甲的守卫，最怕小猫挠他的靴子。','她说月光也有重量，只是没人借她秤。','每射出一支箭，就有一盏星灯亮起。','最后一个离开甲板的人，总是他。']
 let category=0

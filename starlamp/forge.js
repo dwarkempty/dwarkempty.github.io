@@ -3,7 +3,7 @@ const stockKeys=['seal']
 function initSupplies(s){prizes.seal=['星','潮印'];s.seal??=0}
 const freight=m=>({shards:Math.floor(m/2)})
 const itemsPic=n=>tile(n,'cargo')
-const skillTile=j=>crewHas(j)?`<span class="tile cameo" style="${flashArt(j)}"></span>`:tile(heroIcon(j))
+const skillTile=j=>crewHas(j)?`<span class="tile cameo" style="${thumbStyle(j)}"></span>`:tile(heroIcon(j))
 function pay(cost){
  if(Object.entries(cost).some(([k,n])=>!(n>0&&S[k]>=n)))return false
  for(let k in cost)S[k]-=cost[k]

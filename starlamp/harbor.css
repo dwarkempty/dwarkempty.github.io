@@ -1,5 +1,5 @@
 main{width:min(100vw,61dvh);font-size:3.5cqw}body{overscroll-behavior:none}button{touch-action:manipulation;transition:filter .15s,scale .15s}button:active{filter:brightness(1.3);scale:.94}button:focus-visible{outline:2px solid #6befff}
-.face{display:block;aspect-ratio:1;background:center/300% 300% url(heroes.webp);width:100%;border-radius:5px;box-shadow:0 0 0 1px #ffc772,0 2px 0 2px #191630}
+.face{display:block;aspect-ratio:1;background:center/300% 300% url(avatars.webp);width:100%;border-radius:5px;box-shadow:0 0 0 1px #ffc772,0 2px 0 2px #191630}
 .me .face{width:12cqw;border:1px solid #ffe2a2}.row>.face{width:13cqw}.glyph{height:8cqw;width:9cqw;display:block;margin:0 auto 1cqw;filter:drop-shadow(0 2px 0 #261234)}
 nav .face{width:8cqw;margin:0 auto 1cqw}nav{height:10%;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(#42385c,#1a193b 75%)}nav button,aside button{font-size:3.3cqw}aside{top:15.8%;gap:1cqw}aside button{min-width:12cqw;min-height:12cqw}aside .glyph{height:7cqw}nav button:first-child{box-shadow:inset 0 3px #fff29d}
 .tag{min-height:8cqw;padding:1cqw 2.6cqw;background:linear-gradient(#463764ee,#161335f5);text-shadow:0 1px #121024;border-radius:1cqw}

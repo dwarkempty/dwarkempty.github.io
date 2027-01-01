@@ -14,7 +14,7 @@ const lookoutId=()=>S.lookout??(S.navXia?17:0)
 const hostHero=id=>id===100?0:id
 const hostTitle=id=>id===100?'领航员 · 星盘':shortHero(id)
 const localAsset=file=>typeof offlineFiles==='undefined'?file:offlineFiles[file]
-const bust=(id,cls='')=>`<img class="bust ${cls}" draggable=false src="${localAsset(inDress(id)?dresses[id].id+'-host.webp':'lookout'+id+'.webp')}" alt="${hostTitle(id)}">`
+const bust=(id,cls='')=>`<img class="bust ${cls}" decoding=async draggable=false src="${localAsset(inDress(id)?dresses[id].id+'-host.webp':'lookout'+id+'.webp')}" alt="${hostTitle(id)}">`
 const treasureIcon=i=>`<i aria-hidden=true class=treasureIcon style="--tx:${i%4*100/3}%;--ty:${Math.floor(i/4)*100/3}%"></i>`
 const uiPaths={
  art:'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M15 8h1',
@@ -45,7 +45,7 @@ function glowBurst(anchor,dense=false){
  spark.className='starSpray';spark.setAttribute('aria-hidden','true')
  spark.style.left=(r.left+r.width/2-base.left)+'px';spark.style.top=(r.top+r.height/2-base.top)+'px'
  game.append(spark)
- const count=dense?18:9
+ const count=phoneMode?(dense?8:4):dense?18:9
  for(let i=0;i<count;i++){
   let a=i*Math.PI*2/count,d=(dense?16:8)+i%4*2.3,el=document.createElement('i')
   el.textContent=i%3?'✦':'·';spark.append(el)
@@ -78,7 +78,7 @@ function hostButton(){
 }
 function initLookout(){
  if(!Object.hasOwn(lookoutLine,lookoutId()))S.lookout=0
- game.addEventListener('pointerdown',touchLight,{passive:true})
+ if(!phoneMode)game.addEventListener('pointerdown',touchLight,{passive:true})
  initGrowthSwipe()
  document.addEventListener('keydown',e=>{
   const box=game.querySelector('.uiLayer')
@@ -122,7 +122,7 @@ function openLookout(start=lookoutId()){
  <div class=uiTitle><div><small>暮星港　/　主城</small><strong>看板切换</strong></div>${uiKey('dismiss','关闭','close')}</div>
  <div class=hostPreview aria-live=polite></div>
  <div class=hostLabel><b>选择看板</b><span>全员可用 · 不影响编队</span></div>
- <div class=hostGallery>${ids.map(id=>uiCmd('host:'+id,bust(id)+'<span>'+hostTitle(id)+'</span>','hostOption')).join('')}</div>
+ <div class=hostGallery>${ids.map(id=>uiCmd('host:'+id,bust(id).replace('<img ','<img loading=lazy ')+'<span>'+hostTitle(id)+'</span>','hostOption')).join('')}</div>
  <div class=hostFoot>${uiCmd('hostBack','取消','quietBtn')}${uiCmd('hostSave','设为看板','lightBtn')}</div></div>`)
  paintHost()
  const grid=layer.querySelector('.hostGallery'),sel=grid.querySelector('.chosen')
@@ -180,11 +180,11 @@ function crewLibrary(){
  }
  root.scrollTop=rosterReturn
 }
-let viewHero=0,viewZoom=1,viewX=0,viewY=0,viewRaw=false
+let viewHero=0,viewZoom=1,viewX=0,viewY=0
 function openArtViewer(){
- viewHero=current;viewRaw=!!S.showSource
+ viewHero=current
  const layer=layerOpen('artViewer','立绘预览',`<div class=fullArt><img alt="" draggable=false></div>
- <div class=viewTop>${uiKey('dismiss','返回养成','back')}<strong></strong>${uiCmd('raw','看原画','artToggle')}${uiKey('dismiss','关闭','close')}</div>
+ <div class=viewTop>${uiKey('dismiss','返回养成','back')}<strong></strong>${uiKey('dismiss','关闭','close')}</div>
  <div class=viewBottom>${uiKey('prev','上一位','back')}${uiCmd('zoom',uiIcon('zoom')+'<span>放大</span>','zoomKey')}${uiCmd('hide',uiIcon('expand')+'净览','cleanKey')}${uiKey('next','下一位','next')}</div>`)
  const stage=layer.querySelector('.fullArt')
  let fingers=new Map(),baseDist=0,baseZoom=1,lastTap=0,swipe=false
@@ -223,10 +223,9 @@ function openArtViewer(){
 function showViewHero(){
  const box=game.querySelector('.artViewer'),img=box.querySelector('img')
  viewZoom=1;viewX=viewY=0
- img.src=localAsset(viewRaw?'source'+viewHero+'.png':'crew'+viewHero+'.webp')
+ img.src=localAsset(portraitFile(viewHero))
  img.alt=names[viewHero]+'立绘'
  box.querySelector('.viewTop strong').textContent=names[viewHero]
- box.querySelector('.artToggle').textContent=viewRaw?'看高清':'看原画'
  box.querySelector('.fullArt').style.setProperty('--hero-art','url("'+img.src+'")')
  paintZoom()
  uiMotion(img,[{opacity:.32},{opacity:1}])
@@ -265,7 +264,6 @@ function lookoutRoute(n){
   rosterReturn=0;crewLibrary();break
  case 'view':if(inDress(current))openWide(true,current);else openArtViewer();break
  case 'prev':case 'next':viewerNext(cmd==='next'?1:-1);break
- case 'raw':viewRaw=!viewRaw;showViewHero();break
  case 'zoom':toggleZoom();break
  case 'hide':game.querySelector('.artViewer').classList.add('clean');break
  default:if(cmd.startsWith('shop'))provisionRoute(cmd,x,y);else studioRoute(cmd,x,y)

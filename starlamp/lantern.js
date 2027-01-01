@@ -5,7 +5,7 @@ const lanternShow=(()=>{
   const img=new Image()
   img.onload=()=>resolve(img)
   img.onerror=()=>reject(new Error('无法加载 '+file))
-  img.src=localAsset(file+'.webp')
+  img.src=localAsset(file==='crew17'?portraitFile(17):file+'.webp')
  })
  const baseFiles=['vortex','harbor','arch','turn0','turn1','turn2']
  let active,backdrop
@@ -16,6 +16,7 @@ const lanternShow=(()=>{
   if(!active)return
   cancelAnimationFrame(active.raf)
   harborSound.clearRoom()
+  if(phoneMode&&active.canvas){active.canvas.width=active.canvas.height=1}
   active=null
  }
  function action(n){
@@ -69,6 +70,7 @@ const lanternShow=(()=>{
    cancelAnimationFrame(s.raf);harborSound.clearRoom()
    s.scene.classList.add('fastCard')
    s.canvas.hidden=true
+   if(phoneMode){s.canvas.width=s.canvas.height=1;s.director=null;s.img=null}
   }
   if(document.activeElement===close)s.scene.querySelector('.continueWish').focus({preventScroll:true})
  }
@@ -92,7 +94,7 @@ const lanternShow=(()=>{
   const end=preview?'返回':more?'下一位':'查看结果'
   const lines=keeper?'':tales[j]
   const row=items.map((e,i)=>`<i class="${i===index?'present':i<index?'past':'future'}" style="--ray:${tint[quality[e.j]]}"></i>`).join('')
-  c.innerHTML=`<section class="starlit voyageFilm ${grade} ${keeper?'specialKeeper':''}" role=dialog aria-label="唤星 · ${title}" style="--glint:${tint[grade]};--hero:url(crew${j}.webp)">
+  c.innerHTML=`<section class="starlit voyageFilm ${grade} ${keeper?'specialKeeper':''}" role=dialog aria-label="唤星 · ${title}" style="--glint:${tint[grade]};--hero:url(${portraitFile(j)})">
    <div class=unveiled></div><canvas class=lightFilm aria-hidden=true></canvas>
    <header class=filmControls><span>${one?(preview?'预览 · 不消耗资源':replay?'演出回放':'唤星塔'):'逐星　'+String(index+1).padStart(2,'0')+' / '+items.length}</span>
    <button data-go=收灯 class=dismissFilm>${preview?'退出':one?'跳过':'跳过全部'}  〉</button></header>
@@ -116,7 +118,7 @@ const lanternShow=(()=>{
   if(index&&!keeper)s.cues.push([0,'prism',.22,1.27])
   const ctx=canvas.getContext('2d',{alpha:false})
   if(!ctx){s.ready=true;reveal(s,true);return}
-  const width=Math.min(880,Math.max(420,Math.round(scene.clientWidth*devicePixelRatio)))
+  const width=Math.min(phoneMode?560:880,Math.max(420,Math.round(scene.clientWidth*devicePixelRatio)))
   canvas.width=width;canvas.height=width*2
   Promise.all([assets(),load('crew'+j)]).then(([art,img])=>{
    if(active!==s)return
@@ -127,6 +129,7 @@ const lanternShow=(()=>{
     if(active!==s)return
     if(!scene.isConnected){stop();return}
     if(document.hidden){last=undefined;s.raf=requestAnimationFrame(tick);return}
+    if(phoneMode&&last!==undefined&&now-last<30){s.raf=requestAnimationFrame(tick);return}
     elapsed+=last===undefined?0:Math.min(.125,Math.max(0,(now-last)/1000))
     last=now
     if(s.keeper&&elapsed>=s.intro+2.33)scene.classList.add('listening')
@@ -135,6 +138,7 @@ const lanternShow=(()=>{
     if(elapsed>=arrivalAt+((intro||keeper) ? .43 : .25))reveal(s)
     if(elapsed>=arrivalAt+1.45){
      canvas.classList.add('dissolve')
+     if(phoneMode)setTimeout(()=>{canvas.width=canvas.height=1;s.director=null;s.img=null},650)
      return
     }
     s.raf=requestAnimationFrame(tick)

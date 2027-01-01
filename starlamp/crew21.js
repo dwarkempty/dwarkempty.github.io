@@ -71,9 +71,10 @@ function launchCrew(s){
   let free=crewIds.find(k=>!used.has(k)&&element[k]===element[j]);used.add(free);s.heroes[j].orbit.owner=free
  }
 }
+const portraitFile=j=>'crew'+j+'.webp'+(j===17?'?v=hand046':'')
 function crewArt(j){
  const [,x,y,z]=crewBook[j],v=z*1.5
- const pic=S.showSource?`url(source${j}.png)`:`url(crew${j}.webp)`
+ const pic='url('+portraitFile(j)+')'
  return `--pic:${pic};--side:50%;--fx:${(x*z-50)/(z-1)}%;--fy:${Math.max(0,(y*v-50)/(v-1))}%;--zoom:${z*100}%`
 }
 // pity counts prior non-UR draws in this banner.

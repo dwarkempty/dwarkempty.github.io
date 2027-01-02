@@ -15,6 +15,7 @@ const social60=(()=>{
  function dot(on){
   notice=!!on
   game.querySelector('.gate60')?.classList.toggle('dot',notice)
+  paintHome()
  }
  const btn=(op,t,cls='')=>'<button type=button class="'+cls+'" data-social="'+op+'">'+t+'</button>'
  const hint=txt=>'<div class=empty60>'+icon+'<p>'+txt+'</p></div>'
@@ -51,7 +52,8 @@ const social60=(()=>{
    (!guest?btn('reload','重新连接','join60'):'')+
    '<p class=privacy60>进入频道会展示云端昵称、头像、等级和 UID。世界消息保留 7 天，好友私聊保留 30 天。</p>')
  }
- async function open(){
+ async function open(initial='friends',peer=0){
+  home.seq++;home.data=null;home.rows.clear()
   const turn=++epoch
   page='friends';channel=search=0;working=pending=false;list=[]
   if(cloud59.lab||!cloud59.owner){
@@ -61,9 +63,9 @@ const social60=(()=>{
   try{
    const result=await rpc('join')
    if(!root()||turn!==epoch)return
-   data=result;opened=true;localStorage.setItem(cloud59.gameKey+'.social','1');dot(badge())
-   page=count('in')&&!count('friend')?'requests':'friends'
-   show(page)
+   data=result;opened=true;rememberJoin();dot(badge())
+   page=initial==='world'?'world':initial==='dm'&&find(peer)?.state==='friend'?'dm':count('in')&&!count('friend')?'requests':'friends'
+   show(page,page==='dm'?peer:0)
   }catch(e){if(root()&&turn===epoch){blank(fail(e));const el=$('.empty60 strong');if(el)el.textContent='好友服务暂不可用'}}
  }
  function tabs(){
@@ -143,7 +145,8 @@ const social60=(()=>{
   const keep=Date.parse(result.server)-(channel?30:7)*86400000
   const map=new Map(list.map(m=>[m.id,m]))
   for(const m of result.messages)map.set(m.id,m)
-  const next=[...map.values()].filter(m=>Date.parse(m.sent)>keep).sort((a,b)=>a.id-b.id).slice(-60)
+  const blocked=new Set(data?.people.filter(p=>p.state==='blocked').map(p=>p.id)||[])
+  const next=[...map.values()].filter(m=>Date.parse(m.sent)>keep&&!blocked.has(m.sender)).sort((a,b)=>a.id-b.id).slice(-60)
   if(el.dataset.ready&&next.length===list.length&&!result.messages.length)return
   list=next;el.dataset.ready='1'
   latest=list.at(-1)?.id||0
@@ -177,6 +180,10 @@ const social60=(()=>{
  async function send(){
   const box=$('.send60 input'),text=box?.value.trim()
   if(!text||working)return
+  if([...text].length>160){say('请输入 1～160 个字。',true);return}
+  if(!navigator.onLine){say('当前离线，草稿已保留。',true);return}
+  if(Date.now()-home.lastSend<(channel?1100:3100)){say('发送过快，请稍等片刻。',true);return}
+  home.lastSend=Date.now()
   const turn=++epoch
   working=true;pending=false
   $('.send60 button').disabled=true
@@ -186,7 +193,7 @@ const social60=(()=>{
    if(turn!==epoch||!root())return
    if(box.value.trim()===text){box.value='';drafts.delete(channel)}
    renderLog(result,true);say('')
-  }catch(e){if(turn===epoch)say(fail(e),true)}
+  }catch(e){if(turn===epoch)say(fail(e)+' 草稿已保留，请核对后重试。',true)}
   finally{if(turn===epoch){working=false;if($('.send60 button'))$('.send60 button').disabled=false}}
  }
  function searchUID(){
@@ -206,7 +213,7 @@ const social60=(()=>{
    if(op==='find'&&chat()){
     search=0;manage(id,mid)
    }else if(op==='find'&&find(id)?.state==='friend')manage(id,mid)
-   else if(op==='block'||op==='remove'){drafts.delete(id);show('friends')}
+   else if(op==='block'||op==='remove'){drafts.delete(id);home.data=null;home.rows.clear();home.seq++;show('friends')}
    else if(op==='accept')show('friends')
    else people()
    const label={apply:'已发出好友申请',accept:'你们已成为好友',decline:'已拒绝申请',cancel:'已撤回申请',remove:'已解除好友关系',block:'已屏蔽',unblock:'已解除屏蔽',report:'已提交举报'}[op]
@@ -255,27 +262,184 @@ const social60=(()=>{
   }
   return mutate(op,id)
  }
+ // 主城通讯台：仅在主城可见时轮询。世界消息和私聊都继续使用原 RPC。
+ // 私聊只有在玩家主动选择会话时才读取，收起后自动退回世界频道。
+ const home={expanded:false,peer:0,mode:'world',data:null,rows:new Map(),drafts:new Map(),busy:false,sending:false,status:'',stamp:0,seq:0,lastSend:0}
+ const joined=()=>{try{return localStorage.getItem(cloud59.gameKey+'.social')==='1'}catch{return false}}
+ const rememberJoin=()=>{try{localStorage.setItem(cloud59.gameKey+'.social','1')}catch{}}
+ const homeRoot=()=>game.querySelector('#townChat61')
+ const homeVisible=()=>!!homeRoot()&&!war&&!document.hidden&&!game.inert&&game.querySelector('#cover')?.hidden&&!document.querySelector('dialog[open]')
+ const homeRows=(id=home.peer)=>(home.rows.get(id)||[]).filter(m=>!homePeople().some(p=>p.state==='blocked'&&p.id===m.sender))
+ const homePeople=()=>home.data?.people||[]
+ const homeUnread=()=>homePeople().filter(p=>p.state==='friend').reduce((a,p)=>a+Math.max(0,Number(p.unread)||0),0)
+ const homeCount=()=>homeUnread()+homePeople().filter(p=>p.state==='in').length
+ const hBtn=(op,label,extra='')=>'<button type=button data-home-chat="'+op+'" '+extra+'>'+label+'</button>'
+ function homeEntry(){
+  return '<section id=townChat61 class="townChat61" aria-label="主城通讯台">'+
+   '<div class=townChatHead61><span>✦ 港湾通讯</span><span class=townChatBadge61 hidden></span>'+
+   hBtn('world','世界','aria-label="世界聊天"')+hBtn('friends','私聊','aria-label="好友私聊"')+hBtn('toggle','展开','aria-expanded="false"')+'</div>'+
+   '<div class=townChatPreview61></div>'+
+   '<div class=townChatPanel61 hidden><div class=townChatPeers61></div><div class=townChatLog61 role=log aria-live=polite aria-label="主城聊天记录"></div>'+
+   '<div class=townChatStatus61 role=status></div><form class=townChatSend61><input aria-label="主城聊天内容" maxlength=160 autocomplete=off enterkeyhint=send placeholder="输入消息…"><button type=submit>发送</button></form>'+
+   '<div class=townChatFoot61><small>世界 7 天 · 私聊 30 天</small>'+hBtn('manage','好友管理 / 举报')+'</div></div></section>'
+ }
+ function homeStatus(text=''){home.status=text;paintHome()}
+ function paintHome(){
+  const el=homeRoot();if(!el)return
+  const q=s=>el.querySelector(s),registered=!!cloud59.owner&&!cloud59.lab,ready=!!home.data
+  const count=homeCount(),badge=q('.townChatBadge61')
+  badge.hidden=!count&&!notice;badge.textContent=count?Math.min(count,99)+(count>99?'+':''):'新';badge.title=count?'好友未读与待处理申请':'有新消息或申请'
+  el.classList.toggle('offline61',!navigator.onLine);el.title=!navigator.onLine?'网络已断开，消息可能未更新':home.status
+  el.classList.toggle('expanded61',home.expanded)
+  q('[data-home-chat=toggle]').textContent=home.expanded?'收起':'展开'
+  q('[data-home-chat=toggle]').setAttribute('aria-expanded',String(home.expanded))
+  for(const mode of ['world','friends'])q('[data-home-chat='+mode+']').setAttribute('aria-pressed',String(home.mode===mode))
+  const world=homeRows(0).slice(-2),peers=homePeople().filter(p=>p.state==='friend'),active=peers.find(p=>p.id===home.peer)
+  const preview=q('.townChatPreview61')
+  const previewHTML=!registered?'登录并绑定存档后，可在这里直接聊天。':!ready?(home.status|| (joined()?'正在连接通讯台…':'展开并开启通讯台，查看世界消息。')):!world.length?'世界频道暂无消息 · 点击展开聊天':world.map(m=>'<div><b>'+esc(m.nick)+'：</b><span>'+esc(m.body)+'</span></div>').join('')
+  const safePreview=(!registered||!ready||!world.length)?'<div>'+esc(previewHTML)+'</div>':previewHTML
+  if(preview.innerHTML!==safePreview)preview.innerHTML=safePreview
+  q('.townChatPanel61').hidden=!home.expanded
+  if(!home.expanded)return
+  const choices=q('.townChatPeers61'),feed=q('.townChatLog61'),form=q('.townChatSend61'),box=form.elements[0]
+  const canChat=registered&&ready&&(home.mode==='world'||!!active)
+  let options=''
+  if(!registered)options='<p>'+esc(cloud59.lab?'满练试玩版仅支持单机。':'登录并绑定存档后才能聊天，游客进度不会丢失。')+'</p>'+(!cloud59.lab?hBtn('login','账号与云存档'):'')
+  else if(!ready)options=joined()?hBtn('connect','重新连接'):'<p>开启后会展示你的云端昵称、头像、等级及 UID。</p>'+hBtn('connect','开启通讯台')
+  else if(home.mode==='friends')options='<label>选择好友 <select aria-label="私聊好友"><option value="0">请选择会话</option>'+peers.map(p=>'<option value="'+Number(p.id)+'" '+(p.id===home.peer?'selected':'')+'>'+esc(p.nick)+(p.unread?' · '+Number(p.unread)+' 条未读':'')+'</option>').join('')+'</select></label>'+(peers.length?'':'<p>还没有好友，先去好友管理结识领航员。</p>')
+  if(choices.dataset.content!==options){choices.dataset.content=options;choices.innerHTML=options}
+  q('.townChatStatus61').textContent=home.status
+  form.hidden=!canChat
+  form.querySelector('button').disabled=home.sending||!canChat
+  box.disabled=home.sending||!canChat
+  const rows=homeRows().slice(-60)
+  const html=canChat?rows.map(m=>{
+   const mine=m.sender===home.data.me,time=new Date(m.sent).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+   return '<div class="townChatLine61 '+(mine?'mine61':'')+'"><button type=button class=townChatAuthor61 data-home-chat="profile" data-peer="'+Number(m.sender)+'" data-mid="'+Number(m.id)+'" '+(mine?'disabled':'')+'>'+esc(m.nick)+' <small>'+esc(time)+'</small></button><p dir=auto>'+esc(m.body)+'</p></div>'
+  }).join('')||'<p class=townChatHint61>还没有消息，打个招呼吧。</p>':'<p class=townChatHint61>'+esc(home.mode==='friends'&&ready?'选择一位好友，开始私聊。':'连接后即可查看消息。')+'</p>'
+  if(feed.dataset.content!==html){const pinned=!feed.dataset.content||feed.scrollHeight-feed.scrollTop-feed.clientHeight<50;feed.dataset.content=html;feed.innerHTML=html;if(pinned||home.sending)feed.scrollTop=feed.scrollHeight}
+  const channel=String(home.peer)
+  if(box.dataset.peer!==channel){box.dataset.peer=channel;box.value=home.drafts.get(home.peer)||''}
+ }
+ function homeMerge(result,id){
+  const before=homeRows(id),map=new Map(before.map(m=>[m.id,m])),server=Date.parse(result?.server),cutoff=(Number.isFinite(server)?server:Date.now())-(id?30:7)*86400000
+  for(const m of result?.messages||[])if(Number.isSafeInteger(m.id)&&Number.isSafeInteger(m.sender)&&typeof m.body==='string')map.set(m.id,m)
+  home.rows.set(id,[...map.values()].filter(m=>Date.parse(m.sent)>cutoff).sort((a,b)=>a.id-b.id).slice(-60))
+ }
+ async function homePoll(forceJoin=false){
+  if(!homeVisible()||home.busy||home.sending||!cloud59.owner||cloud59.lab||!forceJoin&&!joined())return
+  if(!navigator.onLine){homeStatus('网络已断开，恢复后自动连接。');return}
+  const turn=home.seq;home.busy=true
+  try{
+   if(!home.data||forceJoin||++home.stamp%4===0){
+    const result=await rpc(!home.data||forceJoin?'join':'list')
+    if(turn!==home.seq||!homeVisible())return
+    if(!Array.isArray(result?.people))throw Error('unavailable')
+    home.data=result;rememberJoin()
+    if(home.peer&&!homePeople().some(p=>p.id===home.peer&&p.state==='friend')){home.peer=0;home.rows.clear()}
+   }
+   // Keep world preview fresh. Never read a private channel when it is not open.
+   const id=home.expanded&&home.mode==='friends'?home.peer:0
+   if(home.mode!=='friends'||!home.expanded||id){
+    const cached=homeRows(id),r=await rpc('read',id,'',cached.at(-1)?.id||0)
+    if(turn!==home.seq||!homeVisible())return
+    homeMerge(r,id);paintHome()
+    if(id){
+     // The RPC marks only messages at or below the supplied cursor as read.
+     const through=homeRows(id).at(-1)?.id||0
+     if(through>(cached.at(-1)?.id||0)&&turn===home.seq&&homeVisible()){
+      const ack=await rpc('read',id,'',through)
+      if(turn!==home.seq||!homeVisible())return
+      homeMerge(ack,id)
+     }
+     const friend=homePeople().find(p=>p.id===id);if(friend)friend.unread=0
+    }
+   }
+   home.status='';dot(homeCount()>0);paintHome()
+  }catch(e){
+   if(turn!==home.seq)return
+   home.status=fail(e)
+   if(['no_session','need_save','not_joined'].includes(e?.message)){home.data=null;home.rows.clear()}
+   if(e?.message==='not_friend'){home.peer=0;home.rows.clear();home.data=null}
+   paintHome()
+  }finally{home.busy=false;if(turn!==home.seq&&homeVisible())homePoll()}
+ }
+ function homeMode(mode,peer=0){
+  home.seq++;home.mode=mode;home.peer=peer;home.expanded=true;home.status=''
+  const feed=homeRoot()?.querySelector('.townChatLog61');if(feed)delete feed.dataset.content
+  paintHome();homePoll()
+ }
+ function closeHome(){home.seq++;home.expanded=false;home.mode='world';home.peer=0;home.status='';paintHome();homePoll()}
+ async function homeSend(){
+  const el=homeRoot(),input=el?.querySelector('.townChatSend61 input'),text=input?.value.trim(),id=home.peer
+  if(!text||home.sending||!home.data||!homeVisible()||!home.expanded||home.mode==='friends'&&!id)return
+  if([...text].length>160){homeStatus('请输入 1～160 个字。');return}
+  if(!navigator.onLine){homeStatus('当前离线，草稿已保留。');return}
+  if(Date.now()-home.lastSend<(id?1100:3100)){homeStatus('发送过快，请稍等片刻。');return}
+  const turn=++home.seq;home.sending=true;home.lastSend=Date.now();homeStatus('发送中…')
+  try{
+   const r=await rpc('send',id,text,homeRows(id).at(-1)?.id||0)
+   if(turn!==home.seq)return
+   homeMerge(r,id);home.drafts.delete(id)
+   const box=homeRoot()?.querySelector('.townChatSend61 input')
+   if(box?.dataset.peer===String(id))box.value=''
+   home.status='';const feed=homeRoot()?.querySelector('.townChatLog61');if(feed)delete feed.dataset.content
+  }catch(e){if(turn===home.seq)home.status=fail(e)+' 草稿已保留，请核对后重试。'}
+  finally{home.sending=false;paintHome();homePoll()}
+ }
+ async function homeProfile(id,mid){
+  // Use the original profile, block and report flow with the selected message ID.
+  const mode=home.mode,peer=home.peer;closeHome()
+  await open(mode==='friends'&&peer?'dm':'world',peer)
+  if(root()&&data&&find(id))manage(id,mid)
+  else if(root()&&data)mutate('find',id,mid)
+ }
+ function mountHome(){
+  const el=homeRoot();if(!el)return
+  el.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-home-chat]');if(!b)return
+   e.stopPropagation();if(home.sending&&['toggle','world','friends','profile','manage'].includes(b.dataset.homeChat))return
+   switch(b.dataset.homeChat){
+    case 'toggle':home.expanded?closeHome():homeMode('world');break
+    case 'world':homeMode('world');break
+    case 'friends':homeMode('friends',home.mode==='friends'?home.peer:0);break
+    case 'connect':homePoll(true);break
+    case 'login':closeHome();go('账号与云存档');break
+    case 'manage':closeHome();go('好友');break
+    case 'profile':homeProfile(+b.dataset.peer,+b.dataset.mid);break
+   }
+  })
+  el.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();homeSend()})
+  el.addEventListener('input',e=>{if(e.target.matches('.townChatSend61 input'))home.drafts.set(home.peer,e.target.value)})
+  el.addEventListener('change',e=>{if(e.target.matches('select'))homeMode('friends',Number(e.target.value))})
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!home.sending)closeHome()}})
+  paintHome()
+ }
+
  function route(n){
+  if(homeVisible()&&n==='关'&&home.expanded){if(!home.sending)closeHome();return true}
+  if(home.expanded&&n&&n!=='关'&&!root()){if(home.sending)return true;home.seq++;home.expanded=false;home.peer=0;home.mode='world';paintHome()}
   if(n==='好友'){open();return true}
   if(root()&&n==='关'&&page==='dm'&&!working){show('friends');return true}
-  if(root()&&n){epoch++;list=[];drafts.clear();working=pending=false}
+  if(root()&&n){epoch++;list=[];drafts.clear();working=pending=false;home.data=null;home.rows.clear();home.seq++}
   return false
  }
  function boot(){
   if(!cloud59.owner||cloud59.lab)return
   const ping=async()=>{
-   if(document.hidden||war||working||pending||!opened&&localStorage.getItem(cloud59.gameKey+'.social')!=='1')return
+   if(document.hidden||war||working||pending||!opened&&!joined())return
    if(root()){
     if(!data||!$('.tabs60')||game.querySelector('.menu60'))return
     if(chat()){if(++clock%7===0){refresh(false)}else messages()}
     else if(++clock%3===0)refresh(false)
-   }else if(++stage%8===1){
+   }else if(homeVisible()){homePoll()}else if(++stage%8===1){
     try{const r=await rpc('ping');dot(r.new)}catch{}
    }
   }
   setInterval(ping,3000)
+  window.addEventListener('offline',()=>{if(homeVisible())homeStatus('网络已断开，恢复后自动连接。')})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()})
   window.addEventListener('online',ping)
  }
- return {entry,route,boot}
+ return {entry,route,boot,homeEntry,mountHome}
 })()

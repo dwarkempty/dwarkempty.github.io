@@ -36,8 +36,9 @@ const cloud59=(()=>{
     auth:{storageKey:tokenKey,autoRefreshToken:true,persistSession:true,detectSessionInUrl:false},
     global:{fetch:(input,init={})=>{
      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
-     if(init.signal) init.signal.addEventListener('abort',()=>controller.abort(),{once:true})
-     return fetch(input,{...init,signal:controller.signal,referrerPolicy:'no-referrer'}).finally(()=>clearTimeout(timer))
+     const abort=()=>controller.abort()
+     if(init.signal?.aborted)abort();else init.signal?.addEventListener('abort',abort,{once:true})
+     return fetch(input,{...init,signal:controller.signal,referrerPolicy:'no-referrer'}).finally(()=>{clearTimeout(timer);init.signal?.removeEventListener('abort',abort)})
     }}
    })
   }
@@ -115,11 +116,15 @@ const cloud59=(()=>{
  }
  function noteConflict(){
   conflict=true;paused=true
+  // Pause future automatic writes only if this tab still owns the local revision.
+  if(owner&&validPage()&&parse(metaKey(owner))?.rev===lastRev){
+   try{saveMeta(owner,{...memo,auto:false,dirty:true})}catch{}
+  }
   mark('云端已有其他设备的新进度，自动上传已暂停。请核对两份记录后选择。',true)
  }
  function checkRow(){
   const prev=owner?memo:parse(metaKey(account.id))
-  if(row.rev>0&&prev?.rev!==undefined&&row.rev!==prev.rev)noteConflict()
+  if(row.rev>0&&((owner&&prev?.rev===undefined)||(prev?.rev!==undefined&&row.rev!==prev.rev)))noteConflict()
   else if(!owner)mark(row.payload?'已找到云端存档，请选择要使用的进度。':'首次连接，确认后将复制本机游客进度。')
   else if(row.rev===0)mark('尚未上传。可将本机进度保存至云端。')
   else if(!memo.auto)mark('手动模式，换设备前请先上传。')
@@ -127,6 +132,7 @@ const cloud59=(()=>{
  }
  async function refresh(){
   if(!validPage())throw Error('stale_tab')
+  if(!navigator.onLine)throw Error('offline')
   const {data,error}=await auth().auth.getSession()
   if(error)throw error
   const user=data?.session?.user
@@ -143,6 +149,7 @@ const cloud59=(()=>{
  }
  async function transfer(rev,a,manual){
   const id=account.id
+  if(!navigator.onLine)throw Error('offline')
   if(owner&&(lastRev!==parse(metaKey(owner))?.rev))throw Error('stale_tab')
   const [body,plot]=localState()
   row=await rpc(rev,validate(a))
@@ -182,7 +189,7 @@ const cloud59=(()=>{
   }
  }
  function tick(){
-  if(!owner||lab||paused||busy||!validPage()||document.hidden||war||document.querySelector('dialog[open]'))return
+  if(!owner||lab||paused||busy||!validPage()||!navigator.onLine||document.hidden||war||document.querySelector('dialog[open]'))return
   track()
   if(!memo.auto||visible())return
   if(!changed&&!memo.dirty||Date.now()-syncAt<30000||!ready||!row||!account)return
@@ -249,7 +256,7 @@ const cloud59=(()=>{
    }
    html+='<div class=pair59>'+button('refresh','刷新云端')+button('out','切换账号 / 退出')+'</div><p class=tip59>同步包含当前养成、任务、编队和剧情。手动槽位与声音设置只保存在本机。自动上传约每 30 秒检查一次进度变化，换设备前建议手动上传。</p>'
   }
-  render('账号与云存档',head+'<div class=state59 role=status></div>'+html+'<button data-go="存档管理" class=local59>本机存档管理　›</button>','领航员档案','savePage account59')
+  render('账号与云存档',head+'<div class=state59 role=status></div>'+html+'<button data-go="存档:导:current" class=local59>下载当前进度备份</button><button data-go="存档管理" class=local59>本机存档管理　›</button>','领航员档案','savePage account59')
   const root=visible(),form=root.querySelector('form')
   root.addEventListener('click',e=>{
    const b=e.target.closest('button')
@@ -341,7 +348,8 @@ const cloud59=(()=>{
   syncAt=Date.now()
   task(refresh)
   setInterval(tick,10000)
-  window.addEventListener('online',()=>{if(!busy)task(refresh)})
+  window.addEventListener('offline',()=>{mark('网络已断开，本机进度保留；恢复网络后将重新核对云端。',true);paintState()})
+  window.addEventListener('online',()=>{if(!busy&&validPage())task(refresh).then(()=>tick())})
   window.addEventListener('pagehide',()=>{if(validPage()&&!paused)track()})
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden){if(!paused&&validPage())track()}

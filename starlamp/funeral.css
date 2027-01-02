@@ -1,0 +1,91 @@
+.deities53{display:flex;gap:1.5cqw;padding:1.5cqw 0;background:#121123}
+.deities53 button{flex:1;padding:1.6cqw 0;border:1px solid #544668;border-radius:1.6cqw;font:700 3.6cqw/1.3 serif;color:#bfb7d0;background:#1b192d}
+.deities53 button.chosen{color:#ffe9aa;background:linear-gradient(117deg,#664027,#241629 62%,#462423);border-color:#e2b86a}
+.deities53 button.chosen:last-child{color:#f3e4ff;background:linear-gradient(117deg,#633e89,#201733 62%,#462770);border-color:#ceacff}
+.echoHero.mourning{background:radial-gradient(ellipse at 10% 100%,#422968,transparent 65%),#0b0d18}
+.mourning .echoPoster{background:url(funeral.webp) right 30%/55% auto no-repeat}
+.mourning .echoWords strong{color:#f5ebff;text-shadow:0 0 2cqw #9350cc}
+.mourning .echoWords :is(em,small,div){color:#d6c5ff}
+#game .echoPage:has(.deities53) .echoHero{height:43cqw}
+#game .echoPage:has(.deities53) .echoWords{top:2.4cqw}
+@media(min-aspect-ratio:54/100){#game .echoPage:has(.deities53) .echoHero{height:35cqw}#game .echoPage:has(.deities53) .echoWords{top:1cqw}.echoWords small{margin-bottom:.4cqw!important}.echoWords div{margin:1.4cqw 0}}
+.actor.bell53,.warPage .actor.bell53,.fieldSheet .actor.bell53{display:block;aspect-ratio:1;background:url(funeral.webp) center 20%/cover no-repeat;border-radius:50%;image-rendering:auto;box-shadow:0 0 2cqw #8f77fc99}
+.actor.shade53,.warPage .actor.shade53,.fieldSheet .actor.shade53{display:block;background:transparent url(procession.webp) var(--px53) var(--py53)/400% 200% no-repeat;image-rendering:auto;aspect-ratio:1;filter:drop-shadow(0 .6cqw .45cqw #09041fdd)}
+.warzone.funeralField:before{background:radial-gradient(ellipse at 79% 45%,#8767d17a,transparent 45%),linear-gradient(#0d1128a3,#2b154683 60%,#090914e0),url(coast11.webp) center/cover}
+.warzone.funeralField[data-act="3"]:before{filter:hue-rotate(37deg) brightness(.8)}
+#game .funeralField .fighter[hidden]{display:none}
+.funeralField .opponent .motion:after{border-color:#dcb0ff80;box-shadow:0 0 5cqw #9262ff60}
+.funeralField .opponent .hpLine div{background:linear-gradient(90deg,#8755fb,#f4ceff)}
+#game .warPage .funeralField .echoForecast{background:#130e25dc;border-color:#ad92dd80;font-size:2.6cqw;color:#ebd6ff;bottom:17%}
+#game .warPage .funeralField .echoForecast small{display:block;color:#dbbcff}
+#game .warPage .funeralField .solarRead{display:block;bottom:.8%;width:96%;padding:1.2cqw 2cqw;color:#d9c9ff;background:#100c23f2;border-color:#ac86dc80;font:600 2.8cqw/1.52 system-ui;text-align:center}
+.funeralField .solarRead div{display:flex;justify-content:space-between;color:#f6e4ff}
+.funeralField .solarRead span{color:#ffd889}
+.funeralField .years53{display:block;font:bold 2.65cqw/1.08 system-ui;color:white;white-space:nowrap;text-shadow:0 1px 2px #08061b}
+.years53.some{color:#ffe46e}.years53.few{color:#ff993d}.years53.last{color:#ff516f}
+html:not(.calm) .years53.last{animation:year53 .5s ease infinite alternate}
+@keyframes year53{to{opacity:.44}}
+.funeralCut{position:absolute;inset:0;z-index:35;overflow:hidden;background:#060611;pointer-events:none;text-align:center}
+.funeralCut i{position:absolute;inset:0;background:url(funeral.webp) center 33%/cover;image-rendering:auto}
+.funeralCut div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:6% 5% 12%;background:linear-gradient(transparent 30%,#09081bf5 78%);text-shadow:0 0 2cqw #251147}
+.funeralCut small{color:#ddb9fc;letter-spacing:.6cqw;font-size:3cqw}
+.funeralCut strong{color:#fff4d8;font:700 6cqw/1.5 serif;margin:1.5cqw 0}
+.funeralCut span{color:#f9efff;font-size:3.6cqw}
+.funeralCut.void53 i{filter:grayscale(1)}
+.sunTitle.violet53{background:linear-gradient(118deg,#8153aa,#190e32 30%,#341460 74%,#976fde);border-color:#dfb9ff;box-shadow:inset 0 0 .45em #c49aff70,0 0 .5em #853aff66}
+.sunTitle.violet53 b{background-image:linear-gradient(110deg,#ae79ff,#ffe1ff 26%,#d193ff 38%,white 50%,#c699ff 69%,#ffeaff 87%,#b380ff)}
+.sunTitle.violet53 i{color:#f8dfff;text-shadow:0 0 .4em #ac65ff}
+.titleCase+.titleCase{margin-top:3cqw}
+#game .portDesk .ranks53 button:last-child,#game .portDesk .deity53{background:linear-gradient(125deg,#725229 0,#191310 24%,#090914 60%,#573917 100%);color:#ffdc8a;border:1px solid #c19a50}
+#game .portDesk .ranks53 button:last-child[aria-pressed=true]{box-shadow:0 0 2cqw #ffcf5c78,inset 0 0 1.4cqw #edb04e8c;color:#fff4c1;border-color:#ffe598}
+#game .portDesk .deity53 .pPortrait{background:linear-gradient(90deg,#130d1780,#110e19ef 48%),url(sun-echo.webp) center 35%/cover;padding:3cqw 5cqw}
+#game .portDesk .god102 .pPortrait{background-image:linear-gradient(90deg,#180f2680,#120d21ef 48%),url(funeral.webp)}
+#game .portDesk .deity53 strong{background:linear-gradient(#fff7d6,#e5ae4d);background-clip:text;color:transparent}
+#game .portDesk .deity53 .pSkills{background:#130f19ba;border-color:#dcc07960}
+#game .portDesk .pSkills .legend53{color:#ffedcd;font:500 3.55cqw/1.7 serif;border-left:.45cqw solid #dbb779;padding:0 2.5cqw;margin:1cqw 0 2.6cqw}
+#game .portDesk .deity53+.monsterGrid{grid-template-columns:1fr 1fr}
+#game .portDesk .deity53+.monsterGrid button{background:linear-gradient(133deg,#402e1d,#100d19 57%,#38262a);color:#ffe5a7;font-size:3.5cqw}
+#game .portDesk .deity53+.monsterGrid .actor{width:19cqw}
+#game nav .glyph,#game .chest .glyph,#game .mail047 .glyph,#game>.lanes047 .glyph{filter:drop-shadow(0 .35cqw .22cqw #140a27) drop-shadow(0 0 .5cqw #ffdb8980);overflow:visible}
+#game .mail047 .glyph{width:6.2cqw;height:6.2cqw}
+#game .chest .glyph{width:12cqw;height:11cqw}
+.echoPage .stageCard:has(.bell53){grid-template-columns:1.35fr 1fr}
+.echoPage .echoUnits:has(.bell53){grid-template-columns:repeat(4,minmax(0,1fr));gap:1cqw}
+#game .echoPage .stageCard:has(.bell53) small{font-size:2.55cqw;letter-spacing:0}
+#game .echoPage .echoTeam{margin-block:1.8cqw}
+#game .warPage .funeralField .actors{position:absolute;inset:5% 0 12%}
+#game .warPage .funeralField .fighter:not(.opponent,.compact){width:16.8cqw}
+#game .warPage .funeralField .fighter.sunGuard{width:16.1cqw}
+#game .warPage .funeralField .fighter.chief .actor{scale:1}
+#game .warPage .funeralField .solarRead{z-index:3;pointer-events:none}
+#game .warPage .funeralField .unitCard:has(.years53){max-width:23.5cqw}
+#game .warPage .funeralField .years53.marked{font-size:2.35cqw;background:#701b46;border-radius:2px}
+#game .warPage .funeralField .echoForecast{bottom:16.6%}
+#game .warPage .funeralField .notice{white-space:nowrap;font-size:2.95cqw}
+@media(min-aspect-ratio:54/100){#game .echoPage:has(.deities53) .echoTabs{margin-block:1.4cqw}#game .echoPage:has(.deities53) .echoPanel{padding-block:1cqw}}
+#game .echoPage:has(.titleCase) .echoStart{position:static}
+#game .me .sunTitle.violet53{font-size:2.4cqw;padding-inline:.5cqw;gap:.2cqw}
+#game .me .sunTitle.violet53 i{font-size:.68em}
+
+.portDesk .pSkills .legend53 strong{font:700 3.05cqw/1.5 system-ui;color:#d2bcff;letter-spacing:0;margin-bottom:1cqw}
+#game .portDesk .summons53 button{background:linear-gradient(155deg,#362441,#0e152e);border-color:#a189cb75}
+#game .portDesk .summons53 button:nth-child(-n+9){background:linear-gradient(155deg,#452839,#15142a);border-color:#e7b86d75}
+#game .portDesk .summons53 button[aria-pressed=true]{border-color:#ffe69d}
+.funeralField .stones53{position:absolute;top:22%;left:51.7%;width:15%;height:62%;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));pointer-events:none}
+.stones53>div{position:relative;display:grid;justify-items:center;align-items:center;font:700 2.6cqw system-ui;color:#fff5ce;text-shadow:0 1px 2px #080415}
+.stones53 .actor{width:10.7cqw;position:absolute;z-index:-1}
+.stones53 .broken{opacity:.25;filter:grayscale(1)}
+.stones53 i{position:absolute;width:10cqw;height:1cqw;bottom:.6cqw;background:linear-gradient(to right,#d19aff var(--stone),#16132e var(--stone));border-radius:1cqw}
+
+/* 港口菜单使用与宝库、任务道具相同的方形画幅。 */
+#game .glyph.portArt54{display:block;aspect-ratio:1;background:transparent url(harbor-icons.webp) var(--portX) var(--portY)/400% 200% no-repeat;image-rendering:auto;filter:drop-shadow(0 .45cqw .3cqw #100726e8)}
+#game nav .glyph.portArt54{width:8.5cqw;height:8.5cqw;margin-bottom:.65cqw}
+#game .chest .glyph.portArt54{width:10.6cqw;height:10.6cqw;margin:0 auto .7cqw}
+#game .mail047 .glyph.portArt54{width:5.4cqw;height:5.4cqw}
+#game>.lanes047 .glyph.portArt54{width:min(9.25cqw,5.04dvh);height:min(9.25cqw,5.04dvh)}
+.titleCase.funeralCase,.titleWin:has(.violet53){border-color:#aa85e5aa;background:linear-gradient(180deg,#10112a26,#0b0820d9 32%,#0d091beb 68%,#21123ea8),url(funeral.webp) center 29%/cover;image-rendering:auto;box-shadow:inset 0 0 8cqw #090517b3}
+.titleCase.funeralCase{min-height:114cqw;justify-content:flex-end;padding:4cqw 5cqw 8cqw;color:#f7edff;text-shadow:0 1px 4px #030214}
+.titleCase.funeralCase small{color:#ded0ff}
+.titleCase.funeralCase strong{color:#e7d4ff}
+.titleCase.funeralCase .echoStart{background:linear-gradient(115deg,#f7ecff,#cfafff 55%,#ae86f5);color:#2a1246;border-color:#ecdcff}
+

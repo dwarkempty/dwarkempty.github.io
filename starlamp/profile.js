@@ -1,9 +1,10 @@
 // Only the local profile fields live in the save. Party changes never modify the showcase.
 const profileNews=[
- ['新版本','0.5.2 · 九重日冕','大日与每只朝圣之手独立计血，手的生命为 4,000 万。每幕起始神性至少为 30。击破日轮可触发黯灭，抓住机会造成更多伤害。','诸神残响','查看挑战'],
+ ['新版本','0.5.5 · 领航手册','查看旅伴技能和配队方案，或让夏音璃带你游览暮星港。七日登录新增 30 张唤星券。','攻略','查看攻略'],
+ ['版本更新','0.5.4 · 诸神残响','日冕难度下，无量大日凝聚日轮时追加群攻。万世终丧在终丧难度转幕时清除讣告，开棺易伤随丧钟次数提升。','诸神残响','查看挑战'],
  ['存档','存档管理','从头像进入存档管理，手动保存或下载备份。只接受正式版存档，导入前自动备份当前进度。','存档管理','管理存档'],
  ['新机制','0.5.1 · 九只朝圣之手','每幕出现三只手。攻破它们让神性下降，留下可抵御天火的日影。末幕击倒朝圣之手可延缓第一滴日光坠落。','诸神残响','挑战无量大日'],
- ['版本更新','0.5.0 · 日冕王座','三座卫阵各需不同的旅伴。击破卫阵后，可以带上祝福迎战无量大日与两名侍从。','诸神残响','进入挑战'],
+ ['版本更新','0.5.0 · 日冕王座','三座卫阵各需不同的旅伴。击破卫阵后，可以带上祝福迎战无量大日与三名侍从。','诸神残响','进入挑战'],
  ['称号','晚安，太阳','在日冕难度击败无量大日，永久解锁金黑动态称号。允许使用卫阵祝福。','称号册','查看称号'],
  ['活动','港口补给','每日任务合计 60 星芒，每周任务合计 200 星芒。每天签到与七日登录均可领取星芒。','活动中心','领取奖励'],
  ['货币','星芒与星晶','日常获取的星芒可用于唤星。星晶为模拟内购资源，按 1:1 单向兑换星芒。','星芒兑换','打开兑换'],
@@ -17,7 +18,7 @@ const profileNews=[
  ['唤星塔','四个卡池启用完整名称','群星同行为常驻池。灯火归航、星环织梦、黑日临界分别对应守钟人、希罗和阿特亚。保底、概率和限定锁定进度不变。','唤星塔','前往唤星塔'],
  ['版本更新','0.4.5 · 星器共鸣','21 位旅伴技能、星器和星轨更新。同系互换后可使用通用效果，原主额外激活专属效果。点选战斗单位查看实时属性与状态，点击或悬停虚线词条查看说明。','旅伴','查看旅伴'],
  ['招募调整','旅伴统一通过唤星获得','云集市和星潮来信关闭，已有旅伴与道具保留。背包中的潮印可按 1:1 兑换星尘。新存档首次启航赠送常驻十连。','唤星塔','前往唤星塔'],
- ['补给调整','唤星券获取','主线首领关和星穹塔每十层首通各得 2 张，每日巡航悬赏第 3 战得 1 张。巡游、快速作战、扫荡及补给箱不再产券。星灯宝库、累充和终身卡券量不变。','背包','查看背包'],
+ ['补给调整','唤星券获取','七日登录合计 30 张。主线首领关和星穹塔每十层首通各得 2 张，每日巡航悬赏第 3 战得 1 张。巡游、快速作战、扫荡及补给箱不再产券。星灯宝库、累充和终身卡券量不变。','背包','查看背包'],
  ['时装','月下圣咏','守钟人新增时装。进入旅伴名册的「时装」查看横幅，结识守钟人后即可免费穿戴。','衣装','查看时装'],
  ['唤星','暮星港 · 钟楼与星轨','各池分别累计保底。UR 基础概率 2%，第 65 抽起每抽增加 3 个百分点，第 65 抽为 5%，获得 UR 后重置。十抽内至少获得一名 SSR 或 UR，八十抽内必得 UR。限定池获得常驻 UR 后，下一次 UR 必定为当期限定。','唤星塔','前往唤星塔'],
  ['说明','本地存档','个人名片仅保存在当前浏览器中。展示旅伴不改变编队、战斗属性或看板。切换设备、浏览器或文件路径时，进度可能无法共用。','','']
@@ -25,7 +26,7 @@ const profileNews=[
 function playerCard(){
  const v=S.profile||{},owned=showIds.filter(j=>S.heroes[j]?.own),valid=j=>owned.includes(j)
  const featured=Array.isArray(v.display)?v.display:S.team
- return {name:v.name||'夏音璃',bio:v.bio||'',icon:valid(v.icon)?v.icon:owned[0],bg:valid(v.bg)?v.bg:owned[0],display:[...new Set(featured.filter(valid))].slice(0,3)}
+ return {name:v.name||'领航员',bio:v.bio||'',icon:valid(v.icon)?v.icon:owned[0],bg:valid(v.bg)?v.bg:owned[0],display:[...new Set(featured.filter(valid))].slice(0,3)}
 }
 const pEsc=v=>String(v).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
 const profileBtn=(n,s,cls='')=>`<button class="${cls}" data-go="名片${n}">${s}</button>`
@@ -34,9 +35,9 @@ function profilePage(){
  const x=playerCard(),j=x.bg,n=showIds.filter(k=>S.heroes[k].own).length
  const cover=document.querySelector('#cover')
  cover.hidden=false
- cover.innerHTML=`<section class=profilePage role=dialog aria-label="个人主页">
+ cover.innerHTML=`<section class=profilePage role=dialog aria-label="领航员档案">
  <div class=profileArt style="${crewArt(j)}"></div>
- <div class=profileTop><button data-go=关 aria-label=返回>${uiIcon('back')}</button><strong>个人主页</strong>
+ <div class=profileTop><button data-go=关 aria-label=返回>${uiIcon('back')}</button><strong>领航员档案</strong>
  ${profileBtn('公告',uiIcon('scroll')+'公告','newsKey')}<button data-go=声音设置 aria-label=设置>${uiIcon('tune')}设置</button></div>
  <div class=profileSpace><button class="wallKey archiveKey" data-go="存档管理">存档管理</button>${profileBtn('背景',uiIcon('art')+'更换背景','wallKey')}</div>
  <div class=profileBody>
@@ -78,11 +79,11 @@ function profileSelections(){
  })
 }
 function profileRoute(n){
- if(n==='旅人档案'){profilePage();return true}
+ if(n==='领航员档案'){profilePage();return true}
  if(!n?.startsWith('名片'))return false
  const op=n.slice(2)
  if(['公告','头像','背景','编辑','展示'].includes(op))profileSheet(op)
- else if(op.startsWith('详情'))detail(+op.slice(2),'旅人档案')
+ else if(op.startsWith('详情'))detail(+op.slice(2),'领航员档案')
  else if(op.startsWith('跳转')){finishLayer();go(op.slice(2))}
  else if(op.startsWith('选')){
   const k=+op.slice(1)

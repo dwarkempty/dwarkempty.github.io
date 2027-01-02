@@ -3,7 +3,7 @@ const echoes=(()=>{
  const levels=[
   ['余晖',16800000,84000,14000,127,5],
   ['烈日',234000000,580000,58000,173,14],
-  ['日冕',1080000000,1320000,124000,213,26]
+  ['日冕',1860000000,2080000,158000,236,26]
  ]
  const acts=['万物仰望之时','众生蒙受其恩','日落从未发生']
  const actsText=['第一声钟响，九只手曾试图触碰太阳。','第一个文明，误将祂的沉寂视作仁慈。','他们最终发现，自己从未离开过祂的内部。']
@@ -56,16 +56,18 @@ const echoes=(()=>{
  const rates=[75,60,75,90,75]
  const channels=[...houses,'普通']
  let selected=3,draft=null
- function data(){
-  return S.echo50??={wins:{},squads:{},scores:{},bless:true}
+ const second=n=>n>=7
+ const firstGate=n=>second(n)?10:4
+ function data(n=selected){
+  return S[second(n)?'echo53':'echo50']??={wins:{},squads:{},scores:{},bless:true}
  }
- const kind=n=>n>=4?gates[n-4]:null
- const valid=n=>Number.isInteger(n)&&n>=1&&n<=6
- const label=n=>kind(n)?.name||'无量大日 · '+levels[n-1][0]
- const reserved=n=>new Set(Object.entries(data().wins).filter(([i])=>+i!==n).flatMap(([,v])=>v.team))
+ const kind=n=>n>=firstGate(n)?(second(n)?funeral.gates:gates)[n-firstGate(n)]:null
+ const valid=n=>Number.isInteger(n)&&n>=1&&n<=12
+ const label=n=>kind(n)?.name||(second(n)?'万世终丧 · '+funeral.levels[n-7][0]:'无量大日 · '+levels[n-1][0])
+ const reserved=n=>new Set(Object.entries(data(n).wins).filter(([i])=>+i!==n).flatMap(([,v])=>v.team))
  function squad(n){
   if(!kind(n))return S.team.slice()
-  const candidates=data().squads[n]||data().wins[n]?.team||kind(n).team
+  const candidates=data(n).squads[n]||data(n).wins[n]?.team||kind(n).team
   const locked=reserved(n)
   return candidates.filter(j=>S.heroes[j]?.own&&!locked.has(j))
  }
@@ -74,21 +76,23 @@ const echoes=(()=>{
   const ids=squad(n)
   return ids.length>0&&ids.length<=5&&new Set(ids).size===ids.length
  }
- function gifts(){return gates.map((_,i)=>!!(data().bless&&data().wins[i+4]))}
+ function gifts(n=selected){return gates.map((_,i)=>!!(data(n).bless&&data(n).wins[i+firstGate(n)]))}
  function make(n){
+  if(second(n))return funeral.make(n,gifts(n))
   const [title,hp,atk,def,speed,anti]=levels[n-1]
   return {id:'b0',index:0,side:1,front:false,chief:true,divine:'sun',damageRates:rates.slice(),
-   name:'无量大日',e:1,img:101,hp,atk,def,speed,anti,hit:121,dodge:0,crit:9,critDmg:150,pierce:6,guard:0,control:0,resist:100,follow:0,leech:0,
-   sunStep:0,stage:0,brokenCrowns:0,falls:0,divinity:30,shadow:0,shaded:0,drop:0,doomAt:0,bless:gifts(),difficulty:n}
+   name:'无量大日',e:1,img:101,hp,atk,def,speed,anti,hit:121,dodge:0,crit:n===3?14:9,critDmg:150,pierce:6,guard:0,control:0,resist:100,follow:0,leech:0,
+   sunStep:0,stage:0,brokenCrowns:0,falls:0,divinity:30,shadow:0,shaded:0,drop:0,doomAt:0,bless:gifts(n),difficulty:n}
  }
  function attendant(sun,index){
   const palm=sun.stage*3+index-1,[name,e]=hands[palm]
   const damageRates=rates.slice()
   return {id:'b'+index,index,side:1,front:true,chief:false,escort:true,palm,img:110+palm,name,e,
-   hp:40000000,atk:Math.round(sun.atk*(.255+.035*sun.stage)),
+   hp:[5000000,20000000,60000000][sun.difficulty-1],atk:Math.round(sun.atk*(.255+.035*sun.stage)),
    def:Math.round(sun.def*.6),speed:Math.round(sun.speed*.83)+index*4,anti:10,hit:108,dodge:0,crit:8,critDmg:145,pierce:4,guard:0,control:0,resist:18,follow:0,leech:0,damageRates}
  }
  function fleet(n){
+  if(second(n))return funeral.fleet(n,gifts(n))
   const g=kind(n)
   if(!g){
    const boss=make(n)
@@ -116,16 +120,16 @@ const echoes=(()=>{
  const explanation='双方不触发常规克制。百分比直接乘入伤害，星兽按普通计算。每个目标独立结算。'
  const rules=[
   ['普照 · 受赐者','全体受到 62% 攻击伤害并获得 2 层灼痕。生命比例最高的旅伴获得神恩，持续 2 次行动。'],
-  ['垂怜','连续 5 次攻击攻击力最高者，每次 20% 攻击力加目标生命上限的 2%。相邻存活队位承受 10% 攻击伤害，随后凝聚日轮。'],
+  ['垂怜','连续 5 次攻击攻击力最高者，每次 20% 攻击力加目标生命上限的 2%。相邻存活队位承受 10% 攻击伤害，随后凝聚日轮。日冕难度每次凝聚时还会先对全队造成 65% 伤害。'],
   ['于是，便有了光','全体受到 158% 攻击伤害，日轮破裂时降为 70%。'],
-  ['祂注视的地方 · 归还于光','注视最近伤害大日的旅伴，至大日下次行动。弹射 12 次，每次 10% 攻击伤害，优先命中恩赐最高者并降低防御。'],
-  ['永昼','全队下轮排序速度降低 20%，下次行动前承受生命上限 5% 的穿盾伤害。大日凝聚日轮。'],
+  ['祂注视的地方 · 归还于光','注视最近伤害大日的旅伴，至大日下次行动。弹射 12 次，每次 10% 攻击伤害（日冕 15%），优先命中恩赐最高者并降低防御。'],
+  ['永昼','全队下轮排序速度降低 20%，下次行动前承受生命上限 5% 的穿盾伤害。大日凝聚日轮（日冕额外群攻 65%）。'],
   ['一切所得，皆有所归','全体受到 210% 攻击伤害，另附 20% 恩赐值。破盾则降为 70%，并免除恩赐附伤。'],
-  ['黑日','全体受到 75% 攻击伤害。可治疗生命上限下降 10%，最多 4 层。每击败一只末幕之手解除全队 1 层。'],
-  ['万象失色','最近施放终结技的旅伴下次行动无法使用终结技，其他旅伴终结技冷却额外延长 1 轮。大日凝聚日轮。'],
+  ['黑日','全体受到 75% 攻击伤害（日冕 90%）。可治疗生命上限下降 10%，最多 4 层。每击败一只末幕之手解除全队 1 层。'],
+  ['万象失色','最近施放终结技的旅伴下次行动无法使用终结技，其他旅伴终结技冷却额外延长 1 轮。大日凝聚日轮（日冕额外群攻 65%）。'],
   ['九重日冕','全体连续受击 9 次，每段 32%。每击败一只朝圣之手，便有一段伤害降低 80%。破盾后每段基础倍率降至 8%。']
  ]
- const description='三幕共用 15 轮，生命降至 70% 和 35% 时转幕，溢出伤害不跨幕。大日与手独立计血，每只手 4,000 万生命，存活时使本体减伤 15%。击败一只手可瓦解当前日轮初始盾量的三分之一，留下日影并降低 6 点神性。'
+ const description='三幕共用 15 轮，生命降至 70% 和 35% 时转幕，溢出伤害不跨幕。大日与手独立计血，每只手的生命为余晖 500 万、烈日 2,000 万、日冕 6,000 万，存活时使本体减伤 15%。击败一只手可瓦解当前日轮初始盾量的三分之一，留下日影并降低 6 点神性。'
  function guide(stage){
   return rules.slice(stage*3,stage*3+3).map(([name,text])=>'<b>'+name+'</b><p>'+terms(text)+'</p>').join('')
  }
@@ -152,17 +156,18 @@ const echoes=(()=>{
    for(let i=0;i<12&&alive(u)&&live().length;i++){
     const pool=live().sort((a,b)=>(b.grace||0)-(a.grace||0))
     const t=i%3===0?pool[0]:pool[Math.floor(random()*pool.length)]
-    if(hit(t,10)&&alive(t)){t.rend=Math.min(8,(t.rend||0)+1);t.rendEnd=round+1}
+    if(hit(t,u.difficulty===3?15:10)&&alive(t)){t.rend=Math.min(8,(t.rend||0)+1);t.rendEnd=round+1}
    }
    for(const t of live())if(t.rend)note(t,'裂光 ×'+t.rend)
   }
   if(k===4)for(const t of all){t.noon=round+1;note(t,'永昼')}
-  if(k===6)for(const t of all)if(hit(t,75)&&alive(t)){t.blackSun=Math.min(4,(t.blackSun||0)+1);note(t,'黑日 ×'+t.blackSun)}
+  if(k===6)for(const t of all)if(hit(t,u.difficulty===3?90:75)&&alive(t)){t.blackSun=Math.min(4,(t.blackSun||0)+1);note(t,'黑日 ×'+t.blackSun)}
   if(k===7)for(const t of all){
    if(t.id===u.lastUlt){t.ultLock=true;note(t,'封印终结技')}
    else {t.nextUlt=Math.max(t.nextUlt,round+(t.done?1:0))+1;note(t,'终结技延后')}
   }
   if(k%3===1&&alive(u)&&!u.turnPage){
+   if(u.difficulty===3)for(const t of live())hit(t,65)
    u.crown=Math.round(u.hp*[.026,.04,.055][u.stage]*(u.bless[2]?.5:1))
    shield(u,u,u.crown);u.charging=true;note(u,'凝聚日轮','barrier')
   }
@@ -195,6 +200,7 @@ const echoes=(()=>{
   if(!el)return
   const i=w.roster.findIndex(u=>u.divine)
   if(i<0){el.textContent='卫阵 · 全歼敌军';return}
+  if(second(w.n))return funeral.refresh(w,states,i)
   const s=states[i],stage=s.stage||0
   el.innerHTML='<small>'+['Ⅰ','Ⅱ','Ⅲ'][stage]+'　'+acts[stage]+'</small>'+forecast(s)
   const meter=w.zone.querySelector('.solarRead')
@@ -213,10 +219,15 @@ const echoes=(()=>{
   }
  }
  function record(w){
-  const d=data(),n=w.n,u=w.roster.find(v=>v.divine),r=d.scores[n]??={tries:0,damage:0,best:0}
+  const d=data(w.n),n=w.n,u=w.roster.find(v=>v.divine),r=d.scores[n]??={tries:0,damage:0,best:0}
   r.tries++
   r.damage=Math.max(r.damage,u?u.hp-u.life:w.roster.filter(v=>v.side).reduce((s,v)=>s+v.taken,0))
   if(!w.won)return
+  const kills=S.portEvents.kills
+  for(const img of [...(u?.slain||[]),...(u?[u.img]:w.roster.filter(v=>v.side&&v.shade!=null).map(v=>v.img))])kills[img]=(kills[img]||0)+1
+  if(n===9&&u&&!u.life&&!S.titles?.funeral){
+   S.titles??={};S.titles.funeral=true;S.titles.worn='funeral';w.newFuneral=true
+  }
   if(!r.best||w.rounds<r.best)r.best=w.rounds
   if(kind(n))d.wins[n]={team:w.roster.filter(v=>!v.side).map(v=>v.j)}
   if(n===3&&u&&!u.life&&!S.titles?.sun){
@@ -225,11 +236,13 @@ const echoes=(()=>{
  }
  function report(w){
   const u=w.roster.find(v=>v.divine)
-  return (w.newSun&&!w.replay?honours.reward():'')+'<div class="echoScore"><b>'+ (u?.judgement?u.judgement:w.won?(u?'虚影消散':'卫阵突破')+' · '+w.rounds+' 轮':w.timeout?'十五轮已尽':'挑战结束')+'</b>'+
+  if(u?.divine==='funeral')return (w.newFuneral&&!w.replay?honours.reward('funeral'):'')+'<div class="echoScore"><b>'+(u.hidden?'棺中无人 · 为神明送葬':u.judgement|| (w.won?'虚影消散':w.timeout?'十五轮已尽':'送葬终止'))+' · '+w.rounds+' 轮</b><span>'+funeral.acts[u.stage]+'　削血 '+fmt(u.hp-u.life)+'</span><span>丧钟 '+u.bells+' / 13　止丧 '+u.used+' 次　'+(u.nails?'拔钉 '+u.nails.filter(v=>!v).length+' / 4':'击破随从 '+u.falls)+'</span>'+(w.replay?'<small>回放不改变战绩</small>':'')+'</div>'
+  return (w.newSun&&!w.replay?honours.reward('sun'):'')+'<div class="echoScore"><b>'+ (u?.judgement?u.judgement:w.won?(u?'虚影消散':'卫阵突破')+' · '+w.rounds+' 轮':w.timeout?'十五轮已尽':'挑战结束')+'</b>'+
    (u?'<span>抵达 · '+acts[u.stage]+'　生命削减 '+fmt(u.hp-u.life)+'</span><span>击破日轮 '+u.brokenCrowns+' 次　朝圣之手 '+u.falls+' / 9</span><span>神性 '+u.divinity+' · 日影庇护 '+u.shaded+' 人次'+(u.totalEclipse?'　✦ 最后的日食':'')+'</span><span>群星引航　'+fmt(u.guided||0)+' 伤害</span>':w.won?'<span>获得祝福 · '+kind(w.n).gift+'　'+kind(w.n).effect+'</span>':'')+
    (w.replay?'<small>回放不改变战绩</small>':'')+'</div>'
  }
  function cast(w,e){
+  if(second(w.n))return funeral.cast(w,e)
   const scene=e.category==='sunrise',outro=e.category==='sunset',fire=/于是，便有了光|一切所得，皆有所归|九重日冕/.test(e.ability)
   const doom=e.category==='judgement',hidden=e.category==='eclipse'
   if(!scene&&!fire&&!outro&&!doom&&!hidden)return false
@@ -260,24 +273,26 @@ const echoes=(()=>{
  function portraits(team){return team.map(j=>face(j)).join('')}
  function page(){
   const d=data(),count=gifts().filter(Boolean).length,g=kind(selected),u=g?null:make(selected),r=d.scores[selected],team=squad(selected)
-  const chap=g?'卫阵　/　'+g.gift:'终局　/　'+levels[selected-1][0]
-  const board='<div class=gateGrid>'+gates.map((v,i)=>button('关卡:'+(4+i),'<small>'+(d.wins[i+4]?'✦ 已破阵':'卫阵 '+['Ⅰ','Ⅱ','Ⅲ'][i])+'</small><b>'+v.name+'</b>','map'+v.map+(selected===4+i?' chosen':''))).join('')+'</div>'
+  const f=second(selected),base=f?6:0,throne=f?'终丧王座':'日冕王座',name=f?'万世终丧':'无量大日'
+  const chap=g?'卫阵　/　'+g.gift:'终局　/　'+(f?funeral.levels:levels)[selected-base-1][0]
+  const board='<div class=gateGrid>'+(f?funeral.gates:gates).map((v,i)=>button('关卡:'+(base+4+i),'<small>'+(d.wins[i+4+base]?'✦ 已破阵':'卫阵 '+['Ⅰ','Ⅱ','Ⅲ'][i])+'</small><b>'+v.name+'</b>','map'+v.map+(selected===base+4+i?' chosen':''))).join('')+'</div>'
   const foes=fleet(selected)
   const lineup='<div class=echoUnits>'+foes.map(v=>button('侦察:'+v.id,sprite(v.img)+'<small>'+v.name+'</small>')).join('')+'</div>'
-  render('诸神残响',`<div class="echoHero">
-   <button class=echoPoster data-go="神影:原图" aria-label="欣赏无量大日原图"></button>
-   <div class=echoWords><small>神明虚影　/　壹</small><strong>无量大日</strong><em>The Immeasurable Sun</em>
-   <div>炎阳系　·　免疫冰封</div>
-   ${button('关卡:3','日冕王座　›')}</div><span class=echoLens>${uiIcon('expand')}</span></div>
+  render('诸神残响',`<div class=deities53>${button('关卡:3','壹　无量大日',f?'':'chosen')}${button('关卡:9','贰　万世终丧',f?'chosen':'')}</div>
+   <div class="echoHero ${f?'mourning':''}">
+   <button class=echoPoster data-go="神影:原图" aria-label="欣赏${name}原图"></button>
+   <div class=echoWords><small>神明虚影　/　${f?'贰':'壹'}</small><strong>${name}</strong><em>${f?'The Funeral of Eternity':'The Immeasurable Sun'}</em>
+   <div>${f?'霜月':'炎阳'}系　·　免疫冰封</div>
+   ${button('关卡:'+(base+3),throne+'　›')}</div><span class=echoLens>${uiIcon('expand')}</span></div>
    ${board}
    <div class=gateLine><span>${count} / 3 祝福 · 可直接挑战</span>${button('祝福',d.bless?'祝福已启用':'祝福已关闭')}${button('规则','规则')}</div>
-   <div class=echoTabs>${levels.map((v,i)=>'<button aria-pressed="'+(selected===i+1)+'" data-go="神影:关卡:'+(i+1)+'">'+v[0]+'</button>').join('')}</div>
+   <div class=echoTabs>${(f?funeral.levels:levels).map((v,i)=>'<button aria-pressed="'+(selected===base+i+1)+'" data-go="神影:关卡:'+(base+i+1)+'">'+v[0]+'</button>').join('')}</div>
    <div class=echoLine><b>${chap}</b><span>${r?.best?'最快 '+r.best+' 轮':r?'最佳削血 '+short(r.damage):'尚未挑战'}</span></div>
-   <section class="echoPanel stageCard"><div>${lineup}</div><div><b>${g?g.name:'日冕王座'}</b><p>${g?g.tip+' 突破后，'+g.effect+'。':'大日 '+short(u.hp)+' · 每只手 4,000 万。独立计血，抗性相同。每幕神性至少 30 点。'}</p></div></section>
+   <section class="echoPanel stageCard"><div>${lineup}</div><div><b>${g?g.name:throne}</b><p>${g?g.tip+' 突破后，'+g.effect+'。':f?'生命 '+short(u.hp)+' · 四幕共 15 轮。初始寿命 '+(12-u.d*2)+'～'+(16-u.d*2)+' 轮，第十三声丧钟宣告无存。':'大日 '+short(u.hp)+' · 每只手 '+short(foes[0].hp)+'。独立计血，抗性相同。每幕神性至少 30 点。'}</p></div></section>
    ${g?'<p class=echoFoot>卫阵之间队员不可重复，王座不限制。'+(d.wins[selected]?button('释放','撤回本阵队伍'):'')+'</p>':'<div class=rate50>'+resistance(u)+'</div>'}
    <div class=echoTeam>${portraits(team)||'为本阵选择旅伴'}${button('编队','调整编队')}</div>
    ${button('挑战',g?'挑战卫阵　›':'挑战虚影　›','echoStart',!team.length)}
-   <p class=echoFoot>${g?'点选敌人查看技能与抗性':selected===3?'通关获得限定称号　【晚安，太阳】':'仅最高难度「日冕」解锁称号'}</p>`, '关','echoPage')
+   <p class=echoFoot>${g?'点选敌人查看技能与抗性':f?'击败终丧解锁　【今日，死期未至】':selected===3?'通关获得限定称号　【晚安，太阳】':'仅最高难度「日冕」解锁称号'}</p>`, '关','echoPage')
  }
  function prepare(){
   const locks=reserved(selected)
@@ -290,9 +305,10 @@ const echoes=(()=>{
  function route(n){
   if(n==='诸神残响'){page();return true}
   if(n==='称号册'){honours.show();return true}
-  if(n==='佩戴日冕'||n==='卸下称号'){
-   if(!S.titles?.sun)return true
-   S.titles.worn=n==='佩戴日冕'?'sun':'';draw();profilePage();return true
+  if(n==='佩戴日冕'||n==='佩戴终丧'||n==='卸下称号'){
+   const id=n==='佩戴日冕'?'sun':n==='佩戴终丧'?'funeral':''
+   if(!S.titles||id&&!S.titles[id])return true
+   S.titles.worn=id;draw();profilePage();return true
   }
   if(!n?.startsWith('神影:'))return false
   const [,cmd,str]=n.split(':'),i=+str,d=data()
@@ -315,34 +331,37 @@ const echoes=(()=>{
   if(cmd==='释放'&&kind(selected)){delete d.wins[selected];saveTown();page()}
   if(cmd==='侦察')fieldSheet(fleet(selected),null,str)
   if(cmd==='挑战'&&ready(selected))launch('divine',selected)
+  if(cmd==='规则'&&second(selected)){render('终丧王座',funeral.rules(d),'诸神残响','echoPage');return true}
   if(cmd==='规则')render('日冕王座',`<div class=ruler50><h2>诸神残响</h2><p>选择任意难度直面大日，或先挑战三座卫阵。每阵独立编队，胜利后锁定该阵队员。撤回队伍会解除对应祝福。王座可自由使用所有旅伴。</p>
    ${gates.map((g,i)=>'<b>'+g.name+' · '+g.gift+(d.wins[i+4]?'　✓':'')+'</b><p>'+g.effect+'。'+(d.wins[i+4]?'驻守 · '+d.wins[i+4].team.map(shortHero).join('、'):'')+'</p>').join('')}
    <b>三幕 · 共享 15 轮</b><p>${description}</p>
-   <b>群星引航</b><p>每轮末，4 或 5 名已行动的存活旅伴合力轰击大日，优先破盾，无视朝圣之手庇护。按全体参与者的攻击、防御和 8% 生命上限之和的 12 / 29 倍计算，至多为大日总生命的 2.4% / 7.5%。</p><b>各幕行动</b>${acts.map((a,i)=>'<h3>'+a+'</h3>'+guide(i)).join('')}
+   <b>群星引航</b><p>每轮末，4 或 5 名已行动的存活旅伴合力轰击大日，优先破盾，无视朝圣之手庇护。按全体参与者的攻击、防御和 8% 生命上限之和的 12 / 29 倍计算，至多为大日总生命的 2.4% / 7.5%。日冕难度五灯上限为 3.5%，第二幕引航对日轮护盾造成双倍伤害。</p><b>各幕行动</b>${acts.map((a,i)=>'<h3>'+a+'</h3>'+guide(i)).join('')}
    <p>每次转幕时召唤三只新的朝圣之手。破阵队伍不可重复使用，王座可自由编队。</p><p>护盾依次为总生命的 2.6%、4%、5.5%。破盾会削弱下一次神罚。大日进入黯灭，至下轮末受到的主动直伤提高 35% 且不受手的庇护，转幕清除。点击敌方形象可查看受伤倍率。击败大日即可获胜。</p>
-   <b>神性 · 无量</b><p>每幕开始时神性不足 30 补至 30，高于 30 则保留。大日每次行动后 +8，我方每次施放终结技 +3。每击败一只手 −6，破盾 −9。低于 25 时，大日额外受到 12% 伤害。达到 50 / 75 时，大日攻击伤害分别提高 15% / 25%。满 100 后若到下一轮末仍未降下，触发「世界初明」，挑战失败。</p>
+   <b>神性 · 无量</b><p>每幕开始时神性不足 30 补至 30，高于 30 则保留。大日每次行动后 +8，我方每次施放终结技 +3。每击败一只手 −6，破盾 −9，日冕难度神性达到 60 后破盾改为 −24。低于 25 时，大日额外受到 12% 伤害。达到 50 / 75 时，大日攻击伤害分别提高 15% / 25%。满 100 后若到下一轮末仍未降下，触发「世界初明」，挑战失败。</p>
    <b>日影与恩赐</b><p>每只手留下 1 份日影，自动庇护下次神罚前生命比例最低的旅伴，每人 1 份，转幕清空。第二幕获得的有效治疗与护盾计入恩赐，最多记录自身生命的 100%。主动命中朝圣之手每次行动抵消 30%。神罚结算后清空，未破盾且没有日影时，额外承受恩赐值 20% 的伤害。</p>
    <b>日心暴露</b><p>第三幕剩余生命首次低于该幕的 70%、40%、10% 时，神性降低 10 点，至下一轮末主动直伤提高 80% 并无视手的庇护。与黯灭取高。</p><b>第一滴日光</b><p>进入第三幕后，从下一轮起倒计时。余晖 / 烈日 / 日冕分别有 8 / 7 / 5 轮，击倒末幕的每只手延长 1 轮。「未来」每完成两次行动加速 1 轮。归零仍未取胜则挑战失败，总上限仍为 15 轮。</p>
    <b>九只朝圣之手</b><div class=handIndex>${hands.map(([name,e,move,text],i)=>'<div>'+sprite(110+i)+'<span><b>'+name+' · '+move+'</b><small>'+text+'</small></span></div>').join('')}</div>
    <p>九只手尽数消散，神性低于 25 且全队五人存活时取胜，会出现隐藏终幕「最后的日食」。</p>
-   ${honours.badge()}<p>击败「日冕」解锁，携带祝福也有效。回放和低难度不解锁。</p></div>`,'诸神残响','echoPage')
+   ${honours.badge('sun')}<p>击败「日冕」解锁，携带祝福也有效。回放和低难度不解锁。</p></div>`,'诸神残响','echoPage')
   if(cmd==='原图'){
    const dlg=document.createElement('dialog');dlg.className='echoFull'
-   dlg.innerHTML='<img src="'+localAsset('sun-echo.webp')+'" alt="无量大日"><button aria-label="关闭">×</button>'
+   dlg.innerHTML='<img src="'+localAsset(second(selected)?'funeral.webp':'sun-echo.webp')+'" alt="神明虚影"><button aria-label="关闭">×</button>'
    document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.onclick=()=>dlg.close()
    dlg.onkeydown=e=>{if(e.key==='Escape')e.stopPropagation()};dlg.showModal()
   }
   return true
  }
- return {guide,make,valid,ready,squad,fleet,label,factor,move,forecast,refresh,resistance,route,record,report,explanation,description,attendant,acts,cast,handMove,handSkill,powerState}
+ return {hands,guide,make,valid,ready,squad,fleet,label,factor,move,forecast,refresh,resistance,route,record,report,explanation,description,attendant,acts,cast,handMove,handSkill,powerState}
 })()
 const honours=(()=>{
- const badge=()=>'<span class=sunTitle><i>✦</i><b>晚安，太阳</b><i>✦</i></span>'
- const equipped=()=>S.titles?.sun&&S.titles.worn==='sun'
- const reward=()=>'<div class=titleWin><small>首胜称号 · 已自动佩戴</small>'+badge()+'<button data-go=称号册>查看称号　›</button></div>'
+ const badge=(id=S.titles?.worn)=>id==='funeral'?'<span class="sunTitle violet53"><i>✧</i><b>今日，死期未至</b><i>✧</i></span>':'<span class=sunTitle><i>✦</i><b>晚安，太阳</b><i>✦</i></span>'
+ const equipped=()=>['sun','funeral'].includes(S.titles?.worn)&&S.titles[S.titles.worn]
+ const reward=id=>'<div class=titleWin><small>首胜称号 · 已自动佩戴</small>'+badge(id)+'<button data-go=称号册>查看称号　›</button></div>'
  function show(){
-  const have=!!S.titles?.sun
-  render('称号册','<section class=titleCase><small>诸神残响　/　日冕王座</small>'+badge()+'<p>「太阳也会困吗？」<br>夏音璃把最后一盏灯，挂在了海平线上。</p><strong>'+(have?'已获得 · '+(equipped()?'佩戴中':'未佩戴'):'未获得 · 击败日冕难度的无量大日')+'</strong><button class=echoStart data-go="'+(have?(equipped()?'卸下称号':'佩戴日冕'):'神影:关卡:3')+'">'+(have?(equipped()?'卸下称号':'佩戴称号'):'前往挑战　›')+'</button></section>','旅人档案','echoPage')
+  render('称号册',['sun','funeral'].map((id,i)=>{
+   const have=S.titles?.[id],on=have&&S.titles.worn===id,t=i?'终丧':'日冕'
+   return '<section class="titleCase '+id+'Case"><small>诸神残响　/　'+t+'王座</small>'+badge(id)+'<p>'+(i?'守钟人将指针拨快一格。<br>「你的时间到了。」':'「太阳也会困吗？」<br>夏音璃把最后一盏灯，挂在了海平线上。')+'</p><strong>'+(have?'已获得 · '+(on?'佩戴中':'未佩戴'):'未获得 · 击败'+t+'难度的'+(i?'万世终丧':'无量大日'))+'</strong><button class=echoStart data-go="'+(have?(on?'卸下称号':'佩戴'+t):'神影:关卡:'+(i?9:3))+'">'+(have?(on?'卸下称号':'佩戴称号'):'前往挑战　›')+'</button></section>'
+  }).join(''),'领航员档案','echoPage')
  }
  return {badge,equipped,reward,show}
 })()

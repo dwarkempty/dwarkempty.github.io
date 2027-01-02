@@ -1,0 +1,89 @@
+#game>.guideGate55{position:absolute;top:9.5%;left:19.5%;height:8.3cqw;padding:0 1.45cqw;background:linear-gradient(130deg,#281b43ef,#131936f5);color:#ffefbf;border:1px solid #f6ce84a3;display:flex;align-items:center;gap:.65cqw;border-radius:5cqw;font:700 3.12cqw system-ui;z-index:2;box-shadow:0 .4cqw 1cqw #0d0a2344}
+.guideGate55 i{width:5.45cqw;aspect-ratio:1;background:url(harbor-icons.webp) 100% 100%/400% 200%;image-rendering:auto}
+.pilotPose55{display:block;width:100%;aspect-ratio:1;background:transparent url(pilot55.webp) var(--px) var(--py)/200% 200% no-repeat;image-rendering:auto;transform-origin:50% 97%;filter:drop-shadow(0 .5cqw 1cqw #080d29a8)}
+.greeter .pilotPose55{pointer-events:none}
+.hostLight .pilotPose55{position:absolute;left:0;bottom:0;width:100%}
+.hostPreview .switch55{position:absolute;bottom:1cqw;left:1.8cqw;padding:1.2cqw 2cqw;display:flex;align-items:center;background:#161933ed;border:1px solid #ffe1a1ad;color:#fff1bf;border-radius:5cqw;gap:.6cqw;font:700 3.1cqw system-ui}
+@keyframes cheer55{0%,100%{translate:0 0}35%,70%{translate:0 -2cqw}55%{translate:0 -.25cqw}}
+@keyframes nod55{0%,100%{rotate:0deg}45%{rotate:4deg}75%{rotate:-1deg}}
+@keyframes wave55{0%{translate:-2cqw 0;rotate:-5deg}65%{rotate:3deg}100%{translate:0 0;rotate:0deg}}
+html:not(.calm) .pilotPose55{animation:wave55 .46s ease-out}
+html:not(.calm) .mood3{animation:cheer55 .75s ease-in-out}
+html:not(.calm) .mood2{animation:nod55 .8s ease-in-out}
+html:not(.calm) .greeter .pilotPose55{animation:softSway 5.6s ease-in-out infinite}
+html:not(.calm) .greeter .mood3{animation:cheer55 3.8s ease-in-out infinite}
+#game .page.book55{padding:0 4cqw 6cqw;background:radial-gradient(ellipse at 100% 7%,#3236607a,transparent 50%),linear-gradient(160deg,#17213e,#0a1026);color:#f5edda;font:500 3.55cqw/1.62 system-ui}
+#game .book55 .top{height:12cqw;margin:0 -4cqw;padding:0 3cqw;background:#0c142cee}
+.book55 .wallet{display:none}
+#game .book55 button{cursor:pointer}
+#game .book55 p{font:500 3.5cqw/1.65 system-ui;color:#d6e2fb;margin:1.2cqw 0}
+#game .book55 h3{font:700 4.25cqw/1.35 serif;color:#ffe5a4;margin:4cqw 0 1.2cqw}
+.book55 .bookNav55,.filters55,.recipes55{display:flex;gap:1.3cqw;margin:2.6cqw 0}
+#game .book55 :is(.bookNav55,.filters55,.recipes55,.synergy55) button{flex:1;white-space:nowrap;min-height:8.7cqw;border-radius:1.8cqw;padding:1.5cqw .7cqw;color:#d7e2ff;border:1px solid #839cd753;background:#233258;font:650 3.38cqw/1.4 system-ui}
+#game .book55 .bookNav55 button{font-size:3.68cqw}
+#game .book55 .bookNav55 .review55{color:#acffe9;background:#15394b;border-color:#7cebd865}
+#game .book55 :is(.bookNav55,.filters55,.recipes55) .on{color:#47241b;background:linear-gradient(110deg,#fff2c0,#ffb654);border-color:#fff2cc}
+.atlas55,.plan55,.synergy55,.ability55,.book55 details{border:1px solid #92afe84f;background:#1c2949;border-radius:2.8cqw;overflow:hidden;padding:3cqw 3.4cqw;margin:2cqw 0}
+.atlas55,.plan55{background:linear-gradient(100deg,#0b142ee6,#192244a6 64%,#49367340),url(coast6.webp) center/cover;border-color:#f1d59880;text-shadow:0 1px 4px #0f0e24}
+.atlas55{display:flex;align-items:center;justify-content:space-between;padding:0 0 0 4cqw}
+.atlas55 .pilotPose55{width:32cqw;align-self:flex-end;margin:1.2cqw 0 -.5cqw}
+#game .book55 .atlas55 strong,.book55 .plan55 h2{display:block;font:800 6cqw/1.4 serif;letter-spacing:.24cqw;color:#ffdf9c;margin:1cqw 0}
+#game .book55 small{font:550 3cqw/1.45 system-ui;color:#b5c9ec;margin:0}
+#game .book55 .atlas55 small,.book55 .plan55 small{color:#aff3ff}
+#game .book55 .atlas55 p{color:#fff;font-size:3.3cqw;white-space:nowrap}
+#game .book55 .filters55 button{font-size:3.05cqw;min-height:7.7cqw}
+.roster55{display:grid;grid-template-columns:1fr 1fr;gap:1.9cqw}
+#game .book55 .roster55 button{display:flex;align-items:center;justify-content:flex-start;gap:1.6cqw;padding:2.1cqw 1.4cqw;text-align:left;color:#fff2d2;background:linear-gradient(135deg,#293a63,#1a2444);border:1px solid #8296d655;border-radius:2.3cqw}
+#game .book55 .roster55 .known55{border-color:#ffdb8373}
+#game .book55 .roster55 .face{width:14.7cqw;flex:none;margin:0;border-radius:2cqw}
+#game .book55 .roster55 small{display:block;font-size:2.55cqw;color:#abbce0;white-space:nowrap}
+#game .book55 .roster55 b{display:block;line-height:1.35;font-size:3.75cqw}
+#game .book55 .roster55 div span{font:550 2.96cqw/1.3 system-ui;color:#bce4ff}
+.book55 .missing55 .face{filter:grayscale(.48) brightness(.72)}
+.book55 .hero55{gap:4cqw;justify-content:flex-start;padding:3cqw}
+#game .book55 .hero55 .face{width:22cqw;flex:none;border:1px solid #ffe0ad;margin:0}
+#game .book55 .hero55 strong{font-size:5.4cqw}
+#game .book55 .synergy55 h3{margin:0}
+#game .book55 .synergy55>div:not(.row55){display:flex;flex-wrap:wrap;gap:2cqw}
+#game .book55 .synergy55>div:not(.row55) button{flex:0 1 auto;padding:1cqw 2.5cqw;min-height:7.5cqw;margin-top:1cqw;color:#ffe6aa;background:#433653}
+.ability55>div{display:flex;align-items:center;gap:2cqw;margin-bottom:1cqw}
+.ability55 em{padding:.4cqw 1.7cqw;border-radius:1cqw;background:#15506b;color:#bff8ff;font:650 3.1cqw system-ui}
+.ability55 b,.book55 summary,.book55 h4{color:#ffe5ad;font:700 3.9cqw/1.6 system-ui}
+.book55 summary{cursor:pointer}
+.book55 h4{margin:2cqw 0 0}
+.recipes55{display:grid;grid-template-columns:repeat(3,1fr)}
+.plan55{background:linear-gradient(#101831b5,#101932e8),url(coast4.webp) center/cover}
+.row55{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:2cqw -1.2cqw 0;text-align:center;gap:1cqw}
+#game .book55 .row55 button{display:grid;width:100%;justify-items:center;gap:.4cqw;padding:.65cqw 0;font:600 3.1cqw system-ui;background:none;color:#fff2d3;white-space:nowrap}
+#game .book55 .row55 .face{width:14.4cqw;border-radius:2cqw;margin:0}
+#game .book55 .row55 .missing55{color:#b1bfd7}
+#game .book55 .row55 .missing55 .face:after{content:'未结识';position:absolute;bottom:0;left:0;right:0;background:#070e22ec;font:600 2.7cqw/1.6 system-ui;color:white}
+#game .book55 .go55{display:block;width:100%;min-height:11cqw;background:linear-gradient(115deg,#fff0b4,#ffb755);color:#412319;font:700 4.1cqw system-ui;border:1px solid #ffedbb;border-radius:2cqw;margin:3cqw 0 1cqw}
+#game .book55 p.foot55{text-align:center;color:#b7c7e9;font-size:3.15cqw}
+.tutorial55{position:fixed;inset:0;margin:auto;width:min(100vw,56dvh);max-width:none;max-height:none;height:100dvh;padding:0;border:0;background:transparent;overflow:hidden;color:white;container-type:inline-size}
+.tutorial55::backdrop{background:transparent}
+.spot55{position:absolute;box-shadow:0 0 2cqw #ffda71,0 0 0 200vmax #060c21bb;border:2px solid #ffe894;border-radius:3cqw;pointer-events:none}
+.lesson55{position:absolute;bottom:6%;left:4%;width:92%;filter:drop-shadow(0 1cqw 3cqw #060620ac);text-align:left}
+.north55 .lesson55{top:6%;bottom:auto}
+.lesson55>:is(.pilotPose55,.bust){display:block;width:40cqw;height:auto;aspect-ratio:1;margin:0 0 -1cqw 3cqw;position:relative;image-rendering:auto}
+.lesson55 section{position:relative;background:linear-gradient(130deg,#293e6a,#111934 84%);border:1px solid #d9be7b;border-radius:3.1cqw;padding:3.5cqw 4cqw}
+.lessonCap55,.lessonFoot55{display:flex;align-items:center;gap:2cqw}
+.lessonCap55 strong{font:700 4.45cqw serif;color:#ffe5a1}
+.lessonCap55 small{font:600 3.1cqw system-ui;color:#a3c3fc}
+.lesson55 button{font:600 3.5cqw system-ui;padding:1.3cqw 2cqw;background:transparent;color:#c3d9ff;border:0;border-radius:2cqw;cursor:pointer}
+.lessonCap55 button{margin-left:auto;border:1px solid #a8bada66}
+.lesson55 h2{font:700 4.3cqw/1.5 system-ui;margin:2.2cqw 0 .8cqw;color:#fff5dc}
+.lesson55 p{font:500 3.9cqw/1.65 system-ui;margin:0 0 2cqw;color:#ecf4ff}
+.lessonFoot55{justify-content:flex-end}
+.lessonFoot55 button:last-child{background:linear-gradient(120deg,#ffeeb4,#ffb252);color:#41211b;padding:2.1cqw 5cqw}
+.portDesk .pDay .pGift:first-child{color:#ffe19b;font-weight:750}
+@media(min-aspect-ratio:52/100){.lesson55>:is(.bust,.pilotPose55){width:33cqw}.lesson55{bottom:3%}.north55 .lesson55{top:3%}}
+@media(prefers-reduced-motion:reduce){.pilotPose55{animation:none!important}}
+#game>.sunGate .echoSigil55{width:4.6cqw;height:4.6cqw;color:#ffe3a5;margin-right:.85cqw;vertical-align:-.8cqw;filter:drop-shadow(0 0 .6cqw #ffac35)}
+#game>.siteReturn{left:1.9%;padding-inline:1.75cqw;font-size:3.15cqw}
+#game>.guideGate55{left:17.2%;padding-inline:1.1cqw;font-size:3.2cqw}
+.tutorial55.first55 .lesson55{bottom:2.3%}
+.tutorial55.first55 .lesson55 .pilotPose55{width:min(30cqw,15dvh);margin-left:auto;margin-right:4cqw}
+#game .book55 .row55 .face{position:relative}
+#game .hostGallery .hostOption:first-child span{font-size:2.42cqw}
+

@@ -1,27 +1,7 @@
 const face=j=>newFace(j)
-const glyph={
-城:'........rgg....../........rr....b../...b....g.....g../...g...grg...bcb./..bcb.grwrg..bcb./.bbbbbgggggbbbbb./..wvw.wgggw.wvw../..wdw.wwvww.wdw../..wvw.wwdww.wvw../..ggggwvdvwgggg../..wwwvwwwwwvwww../..wdwwwgggwwwdw../..wvwvgdddg v wvw../..vvvvgdddg vvvv../.ggggggdd dgggggg.',
-包:'......ggggg....../.....ghhhhgg...../.....g....hg...../...ggggggggggg.../..gyyywwyyyyyhg../..gyyyyyyyyyyhg../.ggygggggggggygg./.gygrrrrrrrrhgyg./.ghgrwwrrrhhhg hg./.ghgggggwggggghg./.ghrrrhgwghrrrhg./.ghrrrhggghrrrhg./.gghrrrrrrrrrhgg./..ggggggggggggg../...hhhhhhhhhhh...',
-盾:'........w......../......ggwgg....../...gggyyyyyggg.../.gggybbbbbbbyggg./.gybbccwcbbbbbyg./.gybccgwgbbbbbyg./.gybcggwggbbbbyg./.gycggwwwggbbbyg./..gybbgwgbbbbyg../..gybbgwgbbbbyg../...gybbgbbbbyg.../....gybbbbbyg..../.....gybbbyg...../......gyyyg....../........g........',
-卷:'.....ggggggggggg./....gywwwwwwwwyg./...gwyyyyyyyyggh./...gwwwwwwwwyg.../...gwvvvvvvwyg.../...gwwwwwwwwyg.../...gwvvvvwwyyg.../...gwwwwwrrryg.../...gwvvvrryrrg.../...gwwwyrryrrg.../.gggggggyrrryg.../gywwwwwyrgrgyg.../gyyyyyyyrgryhg.../.ghhhhhhhhhhg....',
-箱:'..ggggggggggggg../.gyyyyyyyyyyyyyg./gyggrrrrrrrrrggyg/gygrrwwrrrrrrrgyg/ghgrrrrrrrrrrrghg/ggggggggggggggggg/hhhhhgyyy yghhhhhh/gyggggywyygggggyg/gygrrgyddygrrrgyg/ghgrrgyddygrrrghg/ghgrrhgggghrrrghg/ghgrrrrrrrrrrrghg/ggggggggggggggggg/.hhhhhhhhhhhhhhh.',
-信:'..ggggggggggggg../.gwwwwwwwwwwwwwg./.gywwwwwwwwwwwyg./.gwywwwwwwwwwywg./.gwwyywwwwwyywwg./.gwwwwyrrrywwwwg./.gwwwwrrwrrwwwwg./.gwwwyrrrrrywwwg./.gwwywwrrrwwywwg./.gyywwwwwwwwwyyg./.gyyyyyyyyyyyyyg./..hhhhhhhhhhhhh..',
-礼:'....rrr...rrr..../...rwrrr.rrwrr.../...rr..rrr..rr.../....rrrrrrrrr..../.ggggggrrrgggggg./.gywwwyr rrywwyyg./.gyyyyyrrryyyyyg./..hhhhhr rrhhhhh../..gyyyyrrryyyyg../..gyyyyrrryyyyg../..gyyyyrrryyyyg../..gyyyyrrryyyyg../..ghhhhrrrhhhhg../..ggggggggggggg..'
-}
-const harborGlyphs=Object.create(null)
 function art(k,n=0){
- if(harborGlyphs[k])return harborGlyphs[k]
  if(k==='人')return face(n)
- if(!glyph[k])return icon(k,n)
- const lines=glyph[k].replaceAll(' ','').split('/'),C={g:'#ffb747',w:'#fff9de',r:'#ff5068',h:'#a24a3c',v:'#a899d8',b:'#4275df',c:'#61e7ff',y:'#ffe395',d:'#372453'}
- const paths=new Map([['#221530','']])
- lines.forEach((line,y)=>[...line].forEach((s,x)=>{
-  if(!C[s])return
-  paths.set('#221530',paths.get('#221530')+'M'+x+' '+y+'h3v3h-3Z')
-  paths.set(C[s],(paths.get(C[s])||'')+'M'+(x+1)+' '+(y+1)+'h1v1h-1Z')
- }))
- const data=[...paths].map(([fill,d])=>'<path fill="'+fill+'" d="'+d+'"/>').join('')
- return harborGlyphs[k]='<svg aria-hidden="true" class="glyph" viewBox="0 0 19 '+(lines.length+2)+'" shape-rendering="crispEdges">'+data+'</svg>'
+ return harborEmblem(k)||icon(k,n)
 }
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function atmosphere(){

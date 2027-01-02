@@ -45,7 +45,7 @@ const seaNovel=(()=>{
  const btn=(v,t,c='')=>`<button type="button" class="${c}" data-v="${v}">${t}</button>`
  const escape=t=>String(t).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
  const clean=t=>Array.from(String(t||'').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,10).join('')
- const sub=t=>escape(t.replaceAll('〔玩家名〕',()=>who())), who=()=>state.name||'旅人'
+ const sub=t=>escape(t.replaceAll('〔玩家名〕',()=>who())), who=()=>state.name||'领航员'
  let root,state,place,frames,at,timer,auto=false,focus,failed=false
  function load(){
   let d
@@ -151,7 +151,7 @@ const seaNovel=(()=>{
    <div class="vnDesk">
     <div class="vnBook"><div class="vnLead">第一篇章　·　海风吹来的地方</div>
      <h1>${book.title}</h1><div class="vnSub">${label(chapter)}　 ───　${progress.read.filter(Boolean).length} / 07 节</div>
-     <label>我的名字 <input autocomplete="off" maxlength="10" placeholder="旅人" value="${escape(state.name)}"></label>
+     <label>我的名字 <input autocomplete="off" maxlength="10" placeholder="领航员" value="${escape(state.name)}"></label>
      ${btn('resume',resume+'　›','vnGold')}
     </div>
     <div class="vnIndex"><div class="vnBooks">${seaBook.map((b,j)=>btn('chapter:'+(j+1),'<small>'+label(j+1)+'</small>'+b.title,chapter===j+1?'vnHere':'')).join('')}</div><div class="vnTools">${btn('album','插画　'+progress.cg.filter(Boolean).length+'/7')}${btn('cast','人物')}${btn('slots','读档')}</div>

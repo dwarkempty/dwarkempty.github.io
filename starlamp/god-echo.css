@@ -5,7 +5,7 @@
 #game>.lanes047 .dot:after{top:10%;right:10%}
 #game>.portTag{max-width:28%;line-height:1.25}
 #game>.sunGate{background:radial-gradient(ellipse at 80% 0,#87502060,transparent 70%),linear-gradient(135deg,#512533,#201425);border-color:#fcd280;color:#ffe8ac;box-shadow:0 0 2cqw #ffac4c82,inset 0 0 0 .55cqw #682a15}
-#game>.sunGate:before{content:'☀';font-size:4cqw;line-height:1;color:#ffc14f;vertical-align:middle}
+#game>.sunGate:before{display:none}
 #game>.sunGate:after{border-top-color:#ffc764}
 #alphaNotice .echoCover{object-position:center 38%}
 #game .echoPage{background:radial-gradient(ellipse at top right,#612d1d77,transparent 45%),linear-gradient(175deg,#191422,#0c1224 83%);padding:0 4cqw 4cqw;color:#fff0d6;font:500 3.55cqw/1.5 system-ui}

@@ -130,7 +130,7 @@ function voyagerUI(n){
  if(n==='赏图'||n==='画廊'||n==='收起字'||n==='上幅'||n==='下幅'||n==='画档'||n.startsWith('画卷')){
   if(n==='画廊'){
    if(document.querySelector('.library'))albumTo='名册'
-   else if(document.querySelector('.box'))albumTo='旅人档案'
+   else if(document.querySelector('.box'))albumTo='领航员档案'
    return album()
   }
   if(n==='画档')return detail(showIds[imagePos],'画廊')

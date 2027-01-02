@@ -12,7 +12,7 @@ const lookoutLine={
 }
 const lookoutId=()=>S.lookout??(S.navXia?17:0)
 const hostHero=id=>id===100?0:id
-const hostTitle=id=>id===100?'领航员 · 星盘':shortHero(id)
+const hostTitle=id=>id===0?'夏音璃·领航员':id===100?'领航员 · 星盘':shortHero(id)
 const localAsset=file=>typeof offlineFiles==='undefined'?file:offlineFiles[file]
 const bust=(id,cls='')=>`<img class="bust ${cls}" decoding=async draggable=false src="${localAsset(inDress(id)?dresses[id].id+'-host.webp':'lookout'+id+'.webp')}" alt="${hostTitle(id)}">`
 const treasureIcon=i=>`<i aria-hidden=true class=treasureIcon style="--tx:${i%4*100/3}%;--ty:${Math.floor(i/4)*100/3}%"></i>`
@@ -74,7 +74,7 @@ function saveTown(){
 }
 function hostButton(){
  const id=lookoutId()
- return `<button class="navigator greeter" data-go=引路 aria-label="${hostTitle(id)} · 看板切换">${bust(id)}<span>${uiIcon('swap')}换人</span></button>`
+ return `<button class="navigator greeter" data-go=引路 aria-label="${hostTitle(id)} · 看板切换">${id===0&&!inDress(0)&&S.pose55?pilot55.pose(S.pose55):bust(id)}<span>${uiIcon('swap')}换人</span></button>`
 }
 function initLookout(){
  if(!Object.hasOwn(lookoutLine,lookoutId()))S.lookout=0
@@ -114,9 +114,9 @@ function finishLayer(){
  if(active?.isConnected)active.focus({preventScroll:true})
  layer._done?.()
 }
-let hostSelection=0
+let hostSelection=0,hostMood55=0
 function openLookout(start=lookoutId()){
- hostSelection=start
+ hostSelection=start;hostMood55=S.pose55||0
  const ids=[0,17,100,...crewIds.filter(j=>j!==0&&j!==17)]
  const layer=layerOpen('pickHost','看板切换',`<div class="hostDeck uiSheet">
  <div class=uiTitle><div><small>暮星港　/　主城</small><strong>看板切换</strong></div>${uiKey('dismiss','关闭','close')}</div>
@@ -133,17 +133,18 @@ function paintHost(){
  const lead=box.querySelector('.hostPreview')
  lead.style.setProperty('--tint',tints[element[j]])
  const next=S.stage>storyMax?['主线航图','查看航图']:S.team.length<5?['编队','去编队']:['出征','继续出征']
- lead.innerHTML=`<div class=hostLight>${bust(id)}</div><div class=hostChat><strong>${hostTitle(id)}</strong><span>${lookoutLine[id]}</span><button data-go="ui:guide:${next[0]}">${next[1]} ›</button></div>`
+ lead.innerHTML=`<div class=hostLight>${id===0&&!inDress(0)&&hostMood55?pilot55.pose(hostMood55):bust(id)}${id===0&&!inDress(0)?uiCmd('pose55',uiIcon('swap')+' '+pilot55.moods[hostMood55],'switch55'):''}</div><div class=hostChat><strong>${hostTitle(id)}</strong><span>${lookoutLine[id]}</span><button data-go="ui:guide:${next[0]}">${next[1]} ›</button></div>`
  for(const b of box.querySelectorAll('.hostOption')){
   const val=+b.dataset.go.split(':')[2]
   b.classList.toggle('chosen',val===id);b.classList.toggle('currentHost',val===lookoutId())
   b.setAttribute('aria-pressed',val===id)
  }
- box.querySelector('.lightBtn').textContent=id===lookoutId()?'当前看板 · 返回':'设为看板'
+ box.querySelector('.lightBtn').textContent=id===lookoutId()&&(id!==0||hostMood55===(S.pose55||0))?'当前看板 · 返回':'设为看板'
 }
 function setLookout(id){
  if(!Object.hasOwn(lookoutLine,id))return
  const same=lookoutId()===id
+ if(id===0)S.pose55=hostMood55
  S.lookout=id;S.navXia=id===17;saveTown()
  const nav=game.querySelector('.navigator')
  nav.outerHTML=hostButton()
@@ -256,6 +257,7 @@ function lookoutRoute(n){
  switch(cmd){
  case 'dismiss':case 'hostBack':finishLayer();break
  case 'host':hostSelection=id;paintHost();break
+ case 'pose55':hostMood55=(hostMood55+1)%pilot55.moods.length;paintHost();break
  case 'hostSave':setLookout(hostSelection);break
  case 'guide':finishLayer();go(x);break
  case 'assign':openLookout(current);break

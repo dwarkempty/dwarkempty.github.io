@@ -1,7 +1,7 @@
 let war=null,patrolBattle=null,previousWar=null,formationTo='出征'
 // Battle image IDs use a different index from the permanent character IDs.
 const v6Sprite={8:0,9:1,53:2,54:3,55:4}
-const sprite=i=>i>=110&&i<119?'<span class="actor handArt51" style="--handX:'+((i-110)%3*50)+'%;--handY:'+Math.floor((i-110)/3)*50+'%" aria-hidden="true"></span>':i===101?'<span class="actor sunAvatar" aria-hidden=true></span>':pixelUnit(i)||legacySprite(i)
+const sprite=i=>i===102?'<span class="actor bell53" aria-hidden=true></span>':i>=120&&i<=127?shadeArt(i-120):i>=110&&i<119?'<span class="actor handArt51" style="--handX:'+((i-110)%3*50)+'%;--handY:'+Math.floor((i-110)/3)*50+'%" aria-hidden="true"></span>':i===101?'<span class="actor sunAvatar" aria-hidden=true></span>':pixelUnit(i)||legacySprite(i)
 const legacySprite=i=>v6Sprite[i]!=null?`<span class="actor ${i>=38?'guest':'skin'+i} v6Unit" aria-hidden=true style="--x:${v6Sprite[i]*25}%;--y:50%"></span>`:i>=64?shoalSprite(i-64):i>=38?`<span class="actor guest" aria-hidden=true style="--x:${(i-38)%5*25}%;--y:${Math.floor((i-38)/5)*100/3}%"></span>`:i>=16?seaSprite(i-16):`<span class="actor skin${i}" style="--x:${i%4*100/3}%;--y:${Math.floor(i/4)*100/3}%" aria-hidden=true></span>`
 function tactics(j){
  const h=S.heroes[j],i=heroIcon(j),k=kits[i],v=heroSheet(j),sk=signature(j)
@@ -83,7 +83,7 @@ function mountWar(w){
   const x=u.divine?16.5:u.escort?40.5:u.front?36:13, count=row.length
   const y=u.divine?52:u.escort?[0,32,55,78][u.index]:60+(row.indexOf(u)-(count-1)/2)*[0,0,31,25,19,15][count]
   return `<div class="fighter ${u.escort?'sunGuard':''} ${count>=4?'compact':''} ${u.side?'opponent':''} ${u.chief?'chief':''}" style="left:${u.side?100-x:x}%;top:${y}%;--hue:${tints[u.e]};--lag:-${u.index*.32}s">
-  <div class=unitCard><small>${u.side?u.name:shortHero(u.j)}</small><div class=hpLine><div></div></div><div class=armorLine></div></div>
+  <div class=unitCard><small>${u.side?u.name:shortHero(u.j)}</small><div class=hpLine><div></div></div><div class=armorLine></div>${!u.side&&w.mode==='divine'&&w.n>=7&&w.n<=9?'<span class=years53></span>':''}</div>
   <div class=motion>${sprite(u.img)}</div><span class=affects></span><div class=bursts></div><button class=examine data-go=验人${u.id} aria-label="查看${u.name}的战斗数值"></button></div>`
  }).join('')
  w.visibleStates=null;w.units=Array.from(zone.querySelectorAll('.fighter'))
@@ -106,13 +106,13 @@ function showVitals(w,states){
   w.roster.forEach((u,i)=>{
    if(u.side!==side)return
    const s=states[i],el=w.units[i]
-   if(!u.escort){health+=s.life;hp+=u.hp}if(s.life)count++
+   if(!u.escort){health+=s.life;hp+=s.hp||u.hp}if(s.life)count++
    const old=prev?.[i]
    if(old&&old.life===s.life&&old.shield===s.shield&&old.freeze===s.freeze&&old.burn===s.burn&&old.haste===s.haste&&old.status===s.status)return
    el.classList.toggle('fainted',!s.life)
    el.classList.toggle('iced',!!s.freeze)
-   el.querySelector('.hpLine div').style.width=100*s.life/(s.skin?.hp||u.hp)+'%'
-   el.querySelector('.armorLine').style.width=Math.min(100,100*s.shield/(s.skin?.hp||u.hp))+'%'
+   el.querySelector('.hpLine div').style.width=100*s.life/(s.skin?.hp||s.hp||u.hp)+'%'
+   el.querySelector('.armorLine').style.width=Math.min(100,100*s.shield/(s.skin?.hp||s.hp||u.hp))+'%'
    el.querySelector('.affects').textContent=[s.burn?'燃':'',s.freeze?'冻':'',s.haste?'速':'',s.shield?'盾':''].join('').slice(0,2)+(s.status?' '+s.status.split(' · ')[0]:'')
    el.classList.toggle('raging',!!s.status?.includes('蓄势'))
    el.classList.toggle('aimed',!!s.status?.includes('航标'))
@@ -122,7 +122,7 @@ function showVitals(w,states){
  const vitals=w.zone.querySelector('.vitals')
  if(!vitals.childElementCount)vitals.innerHTML='<span><b></b></span><span><b></b></span>'
  w.zone.querySelectorAll('.barFight b').forEach((el,i)=>{
-  const value=i&&w.mode==='divine'&&w.n<=3?'无量大日 · '+Math.ceil(totals[i].pct)+'%':(i?'雾潮':'暮星港')+'  '+totals[i].count+'人 · '+Math.ceil(totals[i].pct)+'%'
+  const value=i&&w.mode==='divine'&&(w.n<=3||w.n>=7&&w.n<=9)?(w.n<=3?'无量大日 · ':'万世终丧 · ')+Math.ceil(totals[i].pct)+'%':(i?'雾潮':'暮星港')+'  '+totals[i].count+'人 · '+Math.ceil(totals[i].pct)+'%'
   if(el.textContent!==value)el.textContent=value
   vitals.children[i].firstElementChild.style.width=totals[i].pct+'%'
  })
@@ -250,7 +250,7 @@ function runWar(w){
    if(w.idx>=w.events.length)return endWar()
    w.elapsed-=w.duration
    w.action=w.events[w.idx++];w.hit=false
-   w.duration=['sunrise','sunset','judgement','eclipse'].includes(w.action.category)||/于是，便有了光|一切所得，皆有所归|九重日冕/.test(w.action.ability)?(w.reduced?620:2150)*Math.min(2,S.pace):w.action.category==='ult'&&!w.reduced&&!w.patrol?1450:w.action.special?980:680
+   w.duration=['procession','void53','victory53','keeper53','hidden53','sunrise','sunset','judgement','eclipse'].includes(w.action.category)||/于是，便有了光|一切所得，皆有所归|九重日冕/.test(w.action.ability)?(w.reduced?620:2150)*Math.min(2,S.pace):w.action.category==='ult'&&!w.reduced&&!w.patrol?1450:w.action.special?980:680
    beginAction(w,w.action)
   }
   for(const {anim,from} of w.animations)anim.currentTime=Math.max(0,w.elapsed-from*w.duration)

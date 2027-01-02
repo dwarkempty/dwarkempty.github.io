@@ -15,7 +15,7 @@ const goodsList=[
  ['gold',7,'巡游、冒险与试炼','强化星痕与升级','星痕工坊'],
  ['gem',11,'星灯宝库 · 模拟内购','按 1:1 兑换星芒','星芒兑换'],
  ['glow',11,'任务、签到、星穹塔或星晶兑换','唤星一次消耗 160 星芒','唤星塔'],
- ['tickets',15,'主线首通、星穹塔每十层首通、悬赏和星灯宝库','唤星塔结识旅伴','唤星塔'],
+ ['tickets',15,'七日登录、主线首通、星穹塔每十层首通、悬赏和星灯宝库','唤星塔结识旅伴','唤星塔'],
  ['bells',12,'星灯宝库','仅供守钟人限定池使用','池2'],
  ['stone',9,'巡游每 10 分钟 1 颗、星镜与塔','在 20、40、60、80 级突破','旅伴'],
  ['shards',8,'唤星、远航与试炼','星痕调谐、兑换本体及星砂','材料'],
@@ -52,7 +52,7 @@ function hold(pick){
  document.querySelector('.packGrid').scrollTop=y
 }
 
-// 试算使用固定于角色成长进度的镜像靶，避免换装后靶值跟随波动。
+// 试算使用固定于旅伴成长进度的镜像靶，避免换装后靶值跟随波动。
 function sampleFoe(j){
  const h=S.heroes[j],atk=Math.floor(heroBase(j)*4*(1+.035*(h.level-1)))
  return {atk,def:Math.round(atk*.65),guard:10,pierce:10,anti:8,dodge:6,hit:102,crit:18,critDmg:150}

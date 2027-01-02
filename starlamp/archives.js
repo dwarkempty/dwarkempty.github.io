@@ -5,13 +5,13 @@ const archives=(()=>{
  const slotKey=i=>key+'.archive.'+i
  const title=i=>i==='undo'?'读取前备份':'手动存档 '+i
  const validSlot=i=>['1','2','3','undo'].includes(i)
- const snapshot=()=>({game:'starlamp',edition:'public',format:1,version:'0.5.2',saved:Date.now(),data:JSON.parse(JSON.stringify(S)),story:JSON.parse(localStorage.getItem(historyKey())||'null')})
+ const snapshot=()=>({game:'starlamp',edition:'public',format:1,version:'0.5.5',saved:Date.now(),data:JSON.parse(JSON.stringify(S)),story:JSON.parse(localStorage.getItem(historyKey())||'null')})
  const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
  const read=i=>JSON.parse(localStorage.getItem(slotKey(i))||'null')
  const cmd=(name,label,cls='')=>'<button data-go="存档:'+name+'" class="'+cls+'">'+label+'</button>'
  const check=v=>{if(!v)throw Error('invalid')}
  function verify(a){
-  check(a?.game==='starlamp'&&a.edition==='public'&&a.format===1&&a.version==='0.5.2'&&Number.isSafeInteger(a.saved)&&a.saved>0&&a.saved<=8640000000000000)
+  check(a?.game==='starlamp'&&a.edition==='public'&&a.format===1&&['0.5.2','0.5.3','0.5.4','0.5.5'].includes(a.version)&&Number.isSafeInteger(a.saved)&&a.saved>0&&a.saved<=8640000000000000)
   const o=a.data,arr=Array.isArray,num=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi
   function inspect(x,d){
    check(d<24)
@@ -46,13 +46,19 @@ const archives=(()=>{
    for(const m of r.marks)if(m)check(num(m.set,0,3)&&num(m.lv,0,25)&&num(m.main,0,14)&&arr(m.sub)&&m.sub.every(v=>arr(v)&&num(v[0],0,11)&&num(v[1],1,8)))
   }
   if(o.profile)check(['name','bio'].every(k=>o.profile[k]==null||typeof o.profile[k]==='string'))
+  if(o.portEvents.login55!=null)check(arr(o.portEvents.login55)&&o.portEvents.login55.every(i=>num(i,0,6)&&o.portEvents.login.includes(i)))
+  if(o.echo53){
+   const d=o.echo53
+   check(d.scores&&d.squads&&d.wins&&typeof d.bless==='boolean')
+   for(const ids of [...Object.values(d.squads),...Object.values(d.wins).map(v=>v.team)])check(arr(ids)&&ids.length<=5&&ids.every(j=>crewIds.includes(j)&&o.heroes[j].own))
+  }
   if(o.echo50)check(o.echo50.scores&&o.echo50.squads&&o.echo50.wins&&Object.values(o.echo50.wins).every(v=>arr(v.team)&&v.team.every(j=>crewIds.includes(j))))
   if(a.story!=null)check(a.story.version===2&&arr(a.story.books))
   return a
  }
  function summary(a){
   const s=a.data
-  return '<div class=saveSummary><b>'+pEsc(s.profile?.name||'夏音璃')+' · 主线 '+(s.stage>storyMax?'已通关':sectorCode(s.stage))+'</b><small>'+new Date(a.saved).toLocaleString('zh-CN',{hour12:false})+'　·　唤星 '+fmt(s.total)+' 次</small><div>'+s.team.map(j=>face(j)).join('')+'</div></div>'
+  return '<div class=saveSummary><b>'+pEsc(s.profile?.name||'领航员')+' · 主线 '+(s.stage>storyMax?'已通关':sectorCode(s.stage))+'</b><small>'+new Date(a.saved).toLocaleString('zh-CN',{hour12:false})+'　·　唤星 '+fmt(s.total)+' 次</small><div>'+s.team.map(j=>face(j)).join('')+'</div></div>'
  }
  function menu(){
   let cards=''
@@ -64,7 +70,7 @@ const archives=(()=>{
     (broken?'<p>该存档无法读取。</p>':a?summary(a):'<p>空存档</p>')+
     (broken||a?'<div class=sBtns>'+(!broken?cmd('读:'+i,'读取')+cmd('导:'+i,'导出'):'')+cmd('删:'+i,'删除','danger')+'</div>':'')+'</section>'
   }
-  render('存档管理','<div class=saveIntro><b>当前进度 · 自动保存</b><small>手动保存包含养成、队伍、称号、任务和剧情进度。更换浏览器或设备前，请导出文件。</small><div class=sBtns>'+cmd('导:current','导出当前进度','saveGold')+cmd('入','导入文件')+'</div></div>'+cards+'<div class=sFoot>'+cmd('清','删除当前进度','danger')+'<small>仅清除当前自动存档与剧情。手动存档、已下载的文件和声音设置会保留。</small></div>','旅人档案','savePage')
+  render('存档管理','<div class=saveIntro><b>当前进度 · 自动保存</b><small>手动保存包含养成、队伍、称号、任务和剧情进度。更换浏览器或设备前，请导出文件。</small><div class=sBtns>'+cmd('导:current','导出当前进度','saveGold')+cmd('入','导入文件')+'</div></div>'+cards+'<div class=sFoot>'+cmd('清','删除当前进度','danger')+'<small>仅清除当前自动存档与剧情。手动存档、已下载的文件和声音设置会保留。</small></div>','领航员档案','savePage')
  }
  function ask(text,detail,ok,apply){
   const d=document.createElement('dialog')
@@ -81,7 +87,7 @@ const archives=(()=>{
   verify(a)
   const url=URL.createObjectURL(new Blob([JSON.stringify(a)],{type:'application/json'}))
   const link=document.createElement('a')
-  link.href=url;link.download='星灯纪行-0.5.2-'+new Date(a.saved).toISOString().replace(/[:.]/g,'-')+'.json'
+  link.href=url;link.download='星灯纪行-0.5.5-'+new Date(a.saved).toISOString().replace(/[:.]/g,'-')+'.json'
   document.body.append(link);link.click();link.remove()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
@@ -106,7 +112,7 @@ const archives=(()=>{
   input.onchange=async()=>{
    const file=input.files[0];if(!file)return
    try{check(file.size<=1500000);const a=JSON.parse(await file.text());restore(a)}
-   catch{msg('导入失败，请选择 0.5.2 正式版存档')}
+   catch{msg('导入失败，请选择 0.5.2 至 0.5.5 正式版存档')}
   }
   input.click()
  }

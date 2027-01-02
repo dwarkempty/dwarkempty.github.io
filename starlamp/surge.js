@@ -9,7 +9,7 @@ function installSurge(){
   const [role,name,desc,ult,,talent,effect,weapon]=surgeBook[j],i=heroIcon(j)
   const kit=kits[i],data=travellerData[j]
   crewBook[j][7]=data.skills[1][1]; crewBook[j][8]=data.skills[2][1]
-  if(orb(j).rank===undefined)throw Error('角色星轨缺失')
+  if(orb(j).rank===undefined)throw Error('旅伴星轨缺失')
   
   kit.splice(0,5,name,role,desc,talent,effect)
   sigNames[i]=ult

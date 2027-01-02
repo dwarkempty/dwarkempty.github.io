@@ -2,19 +2,36 @@
 const harborSound=(()=>{
  const key='starport.audio.1',prefs={music:46,effects:62,mute:false}
  try{Object.assign(prefs,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+ const modes={auto:'自动',lite:'流畅',full:'华丽',off:'关闭'}
+ if(!Object.hasOwn(modes,prefs.fx))prefs.fx='auto'
  const systemMotion=matchMedia('(prefers-reduced-motion: reduce)')
  const reduced=()=>!!prefs.lowMotion||systemMotion.matches
+ function visual(){
+  const low=reduced()||prefs.fx==='off'
+  return {mode:prefs.fx,camera:!low&&prefs.camera!==false,shake:!low&&prefs.shake!==false,
+   level:low?0:prefs.fx==='lite'||prefs.fx==='auto'&&(phoneMode||navigator.hardwareConcurrency<=4)?1:2}
+ }
  function motion(){
   document.documentElement.classList.toggle('calm',reduced())
+  if(typeof patrolBattle!=='undefined'&&patrolBattle)impact56.configure(patrolBattle)
   if(typeof war!=='undefined'&&war){
-   war.reduced=reduced()
-   if(war.reduced)for(const {anim} of war.animations?.splice(0)||[])anim.cancel()
+   impact56.configure(war)
   }
   const button=document.querySelector('.motionKey')
   if(button){
    button.disabled=systemMotion.matches
    button.textContent='精简动效　'+(systemMotion.matches?'随系统开启':prefs.lowMotion?'已开启':'已关闭')
    button.setAttribute('aria-pressed',String(reduced()))
+   const box=button.closest('dialog'), v=visual()
+   for(const el of box.querySelectorAll('[data-fx]')){
+    el.disabled=reduced()
+    el.setAttribute('aria-pressed',String(el.dataset.fx===prefs.fx))
+   }
+   for(const el of box.querySelectorAll('[data-lens]')){
+    el.disabled=!v.level
+    el.setAttribute('aria-pressed',String(v[el.dataset.lens]))
+   }
+   box.querySelector('.fxInfo56').textContent=reduced()?'精简动效已启用，保留战斗数值和状态。':({off:'仅保留战斗数值、状态和剧情提示。',lite:'减少粒子与光效，适合长时间战斗。',full:'完整光效、法阵与终结技特写。',auto:'按设备和帧率调整，四倍速自动减负。'})[v.mode]
   }
  }
  let ac,master,bus,music,noise,current='',last=0
@@ -161,6 +178,8 @@ const harborSound=(()=>{
    case 'start':rush(480,.72,.39);tone(156,50,.6,.19);break
    case 'cast':sample('gust',.52,1.8);tone(260,860,.28,.058);break
    case 'slash':sample('blade',.32,1.55);rush(2100,.13,.15);break
+   case 'fracture':rush(4100,.21,.28);tone(1550,580,.16,.07);tone(1960,980,.12,.055,.048);tone(136,43,.28,.23);break
+   case 'smash':rush(670,.23,.36);tone(162,36,.29,.27);sample('blade',.25,.88);break
    case 'crit':sample('blade',.34,1.12);tone(210,39,.38,.3);rush(680,.28,.5);break
    case 'hit':tone(165,48,.18,.23);rush(1100,.17,.29);break
    case 'flame':rush(430,.59,.61);tone(110,36,.38,.18);break
@@ -211,9 +230,10 @@ const harborSound=(()=>{
  function settings(){
   const dialog=document.createElement('dialog')
   dialog.className='soundPanel'
-  dialog.setAttribute('aria-label','声音设置')
+  dialog.setAttribute('aria-label','声音与战斗设置')
   dialog.innerHTML='<form method="dialog"><div><strong>声音与动效</strong><button aria-label="关闭">×</button></div><p>♫　'+(titles[current]||'浏览器未启用声音')+'</p>'+
    ['music','effects'].map((k,i)=>'<label>'+(i?'游戏音效':'背景音乐')+'<output>'+prefs[k]+'%</output><input type="range" min="0" max="100" name="'+k+'" value="'+prefs[k]+'"></label>').join('')+
+   '<section class="fxPanel56"><h3>战斗特效</h3><section class="fxModes56">'+Object.entries(modes).map(([id,name])=>'<button type=button data-fx="'+id+'">'+name+'</button>').join('')+'</section><small class=fxInfo56></small><section class=fxLens56><button type=button data-lens=camera>动态镜头</button><button type=button data-lens=shake>震屏</button></section></section>'+
    '<button type=button class=motionKey></button><button type=button class=mute></button><button>完成</button></form>'
   const mute=dialog.querySelector('.mute')
   function update(){
@@ -229,6 +249,11 @@ const harborSound=(()=>{
   }
   dialog.onchange=e=>{if(e.target.name==='effects')cue('select')}
   dialog.querySelector('.motionKey').onclick=()=>{prefs.lowMotion=!prefs.lowMotion;motion();update();cue('select')}
+  for(const el of dialog.querySelectorAll('[data-fx],[data-lens]'))el.onclick=()=>{
+   if(el.dataset.fx)prefs.fx=el.dataset.fx
+   else prefs[el.dataset.lens]=prefs[el.dataset.lens]===false
+   motion();update();cue('select')
+  }
   mute.onclick=()=>{prefs.mute=!prefs.mute;update();cue('select')}
   dialog.onclose=()=>dialog.remove()
   document.body.append(dialog);motion();update();dialog.showModal()
@@ -278,5 +303,5 @@ const harborSound=(()=>{
    else {ac.resume().catch(()=>{});switchTrack(revision)}
   })
  }
- return {init,sync,settings,cue,reduced,environmental,clearRoom,button:()=>'<button class=soundKey aria-label="声音设置" data-go=声音设置>'+(prefs.mute?'静音':'♫')+'</button>'}
+ return {init,sync,settings,cue,reduced,visual,environmental,clearRoom,button:()=>'<button class=soundKey aria-label="声音与战斗设置" data-go=声音设置>'+(prefs.mute?'静音':'♫')+'</button>'}
 })()

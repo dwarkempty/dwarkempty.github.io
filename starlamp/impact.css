@@ -1,0 +1,57 @@
+/* 伤害浮字和操作区不随战场镜头抖动。 */
+.warPage .stage56,.stage56 .actors,.paint56,.digits56{position:absolute;inset:0}
+.stage56{pointer-events:none;z-index:1;isolation:isolate}
+.stage56 .fighter,.stage56 .examine{pointer-events:auto}
+.stage56 .actors{pointer-events:none}
+.paint56{display:block;width:100%;height:100%;pointer-events:none;z-index:6}
+.warPage .warzone:before{transform:translateX(var(--pan56,0)) scale(var(--zoom56,1))}
+.warPage .warzone .barFight,.warPage .warzone .vitals{position:relative;z-index:8}
+.warPage .warzone .notice{z-index:8;pointer-events:none}
+.warPage .warzone .notice>div{padding:0 4cqw;border-radius:.45cqw;margin:auto;line-height:7.8cqw;font-weight:700;background:linear-gradient(95deg,transparent,#0d1135ae 20%,#0d1135ae 80%,transparent)}
+.warPage .warzone .notice>div:before,.warPage .warzone .notice>div:after{content:"";display:block;flex:none;width:1.15cqw;height:1.15cqw;transform:rotate(45deg);background:var(--tone56,#ffe6aa);box-shadow:0 0 1cqw var(--magic)}
+.warPage .warzone .notice>div:has(.tile):before{display:none}
+.warPage .warzone .echoForecast,.warPage .warzone .solarRead{z-index:7;pointer-events:none}
+.warPage .warzone .surgePanel{z-index:10;top:10%;border-block:1px solid var(--tone56);background:linear-gradient(100deg,#0a123500,#121942f5 57%,#090e2b 86%,#0e1430aa);padding-right:9cqw}
+.warPage .surgePanel .burstWords b{font-size:6.4cqw;letter-spacing:.06em;text-shadow:0 0 2cqw var(--flare),0 .55cqw .5cqw #030829}
+.warPage .surgePanel .burstWords small{letter-spacing:.1em;color:var(--tone56)}
+.warPage .surgePanel .burstWords:after{content:"";width:100%;height:.45cqw;background:linear-gradient(90deg,transparent,var(--tone56) 85%,#fff);transform:skewX(-36deg)}
+.warPage .surgePanel .heroSweep{mask-image:linear-gradient(95deg,#000 0 60%,transparent 94%)}
+.warPage .warzone[data-effects="0"] :is(.weather,.paint56,.impactStar,.haloWard,.surgePanel,.flight){display:none}
+.warPage .warzone[data-effects="0"] :is(.actor,.motion,.hpLine div,.vitals b){animation:none!important;transition:none!important}
+.warPage .warzone[data-effects="1"] .weather{display:none}
+.warPage .warzone[data-effects="1"] .fighter .actor{animation-duration:2.3s}
+.warPage .warzone[data-effects="1"] .fighter:not(.activeF) .actor{animation:none}
+.warPage .warzone .digits56{z-index:9;pointer-events:none;overflow:hidden}
+.warPage .warzone .digits56 .hit56{position:absolute;translate:-50% -50%;bottom:auto;line-height:1.16;text-align:center;width:25cqw;font-variant-numeric:tabular-nums;filter:none}
+.warPage .warzone .digits56 .hit56 b{font-weight:850;-webkit-text-stroke:.95cqw #101029;text-shadow:0 .42cqw .36cqw #07071c;paint-order:stroke fill;letter-spacing:-.08cqw}
+.warPage .warzone .digits56 .hit56 .critical{color:#fff8ad;font-size:4.15cqw;filter:none;text-shadow:0 .32cqw 0 #c7511b,0 0 1cqw #512733}
+.warPage .warzone .digits56 .hit56 .normal{font-size:3.8cqw}
+.warPage .warzone .digits56 .hit56 em{display:block;font:800 italic 2.85cqw/1.25 system-ui;letter-spacing:.13cqw;color:#a6faff;text-shadow:0 1px 2px #121430;-webkit-text-stroke:.68cqw #11122e;paint-order:stroke fill}
+.warPage .warzone .digits56 .hit56 .proc{display:block;max-width:24cqw;overflow:hidden;text-overflow:ellipsis;margin:auto;padding:.3cqw}
+.warPage .warzone .digits56 .hit56 em+ .proc:has(+b){display:none}
+.warPage .warzone .digits56 .hit56.long56 b{font-size:3.25cqw}
+.warPage .warzone .digits56 .hit56.long56 .critical{font-size:3.5cqw}
+.warPage .warzone .digits56 .hit56 .barrier{color:#97efff}
+.warPage .warzone .digits56 .hit56 .healing{color:#94ffcb}
+.warPage .warzone.finish56 .notice>div{color:#fff2b9}
+.warPage .warControls .soundKey{position:relative;font-size:3.65cqw}
+.warPage .warControls .soundKey:after{content:'设置';display:block;color:#ebdcbb;font:600 2.2cqw/1 system-ui;align-self:start}
+.soundPanel{padding:18px 20px;max-height:92dvh;overflow-y:auto;border-color:#bba57d;background:radial-gradient(ellipse at 100% 0,#373561,transparent 60%),linear-gradient(155deg,#1b2648,#0c142b);box-shadow:0 12px 36px #06061c66}
+.soundPanel form{margin:0}
+.soundPanel p{font-size:13px;margin:6px 0 12px}
+.soundPanel label{margin:4px 0;font-size:14px}
+.soundPanel input[type=range]{height:27px;margin:1px 0 4px}
+.soundPanel .fxPanel56{padding:11px 0 13px;margin:9px 0 0;border-top:1px solid #e9d4a438}
+.soundPanel .fxPanel56 h3{color:#fff0cd;font-size:16px;letter-spacing:.05em;margin:0 0 10px}
+.soundPanel .fxModes56,.soundPanel .fxLens56{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.soundPanel .fxPanel56 button{float:none;padding:8px 0;min-height:40px;border:1px solid #91ace54d;border-radius:10px;font:600 14px/1.25 system-ui;color:#c5daff;background:#202f51;white-space:nowrap}
+.soundPanel .fxModes56 [aria-pressed=true]{border-color:#ffecb1;background:linear-gradient(145deg,#fff0bd,#f4b354);color:#3f2130}
+.soundPanel .fxInfo56{display:block;margin:8px 0 11px;color:#bccfee;font:500 12px/1.45 system-ui}
+.soundPanel .fxLens56{grid-template-columns:repeat(2,1fr)}
+.soundPanel .fxLens56 button:before{content:"";display:inline-block;vertical-align:middle;width:8px;height:8px;border-radius:50%;margin:0 6px 3px 0;background:#7684a2}
+.soundPanel .fxLens56 button[aria-pressed=true]{color:#bbf9f5;border-color:#62d6cb99;background:#17404e}
+.soundPanel .fxLens56 button[aria-pressed=true]:before{background:#80fff3;box-shadow:0 0 6px #40cfcd}
+.soundPanel .fxPanel56 button:disabled{opacity:.45}
+.soundPanel .motionKey{font-size:14px}
+@media(max-height:610px){.soundPanel{padding:12px 16px}.soundPanel .fxPanel56 button,.soundPanel form>button{min-height:35px}.soundPanel input[type=range]{height:23px}}
+

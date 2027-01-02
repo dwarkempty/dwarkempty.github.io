@@ -1,0 +1,35 @@
+/* Two painted keyframes per costume. Return to the outfit's normal idle tile on recovery. */
+#game .warzone .fighter .actor.harborUnit.pose57{
+ background:transparent url(actions57.webp) var(--col57) var(--row57)/600% 800% no-repeat;
+ image-rendering:auto;animation:none!important
+}
+#game .book55 .try57{display:flex;align-items:center;justify-content:center;gap:1.3cqw;width:100%;padding:2.35cqw 0;background:linear-gradient(115deg,#254267,#293966 56%,#422956);border:1px solid #ebcc878a;border-radius:2.25cqw;font:700 3.85cqw/1.5 system-ui;color:#ffe8af;margin:2.4cqw 0}
+#game .book55 .try57 small{color:#d5e7ff;font-size:3.12cqw}
+.play57{color:#fff4bf;font-size:2.8cqw}
+.show57{box-sizing:border-box;margin:auto;width:min(96vw,54dvh);max-width:none;max-height:96dvh;padding:0;background:#0c122d;border:1px solid #e6c582;border-radius:14px;overflow:auto;color:#fff8e1;container-type:inline-size;box-shadow:0 15px 50px #0009}
+.show57::backdrop{background:#040817e0}
+#game .show57 .theater57{background:radial-gradient(ellipse at 80% 100%,#272948,#101935);padding:0;overflow:hidden}
+.cast57,.choices57,.playback57{display:flex;align-items:center;gap:2cqw;padding:3cqw}
+.cast57>div{flex:1;min-width:0}
+.cast57 .face{width:12cqw;flex:none;margin:0;border:1px solid #f8e6bc}
+.cast57 strong,.cast57 small{display:block;line-height:1.45;white-space:nowrap}
+.cast57 strong{font:700 4.65cqw/1.4 serif}
+.cast57 small{color:#accee3;font:550 3cqw/1.35 system-ui}
+#game .show57 button{border:1px solid #c8d5fa42;border-radius:2.3cqw;background:#243256;color:#e2edff;font:650 3.9cqw/1.45 system-ui;padding:2.4cqw .8cqw;min-height:11cqw;cursor:pointer}
+#game .show57 button:disabled{opacity:.5}
+#game .show57 .cast57 button{padding:0;min-width:9.6cqw;min-height:10cqw;color:#ffe3a7;background:none;border:0;font:500 7.5cqw/1 system-ui}
+#game .show57 .studio57{height:89cqw;position:relative;isolation:isolate;overflow:hidden;border-block:1px solid #d1b47780;background:#141a34}
+#game .studio57:before{background:linear-gradient(#0b112abb,transparent 50%,#0b1026ae),var(--view,url(terrace.webp)) center/cover;image-rendering:auto}
+#game .studio57 .fighter{width:30cqw;pointer-events:none}
+#game .studio57 .fighter.opponent{width:25cqw}
+#game .studio57 .skill57{position:absolute;top:3cqw;width:100%;display:grid;justify-items:center;color:var(--tone56,#ffdd9e);text-shadow:0 1px 5px #000;z-index:4}
+.skill57 small{font:600 3.3cqw/1.5 system-ui;letter-spacing:.6em;text-indent:.6em}
+.skill57 b{font:750 5.9cqw/1.5 serif;letter-spacing:.16em;color:#fff5d8}
+.skill57 b:before,.skill57 b:after{content:'✧';font-size:3cqw;color:var(--tone56,#ffd890);vertical-align:middle;padding-inline:2cqw}
+.trail57{position:absolute;inset:auto 4cqw 3cqw;height:.73cqw;background:#02061f80;z-index:4;border-radius:1cqw}
+.trail57 i{display:block;height:100%;background:linear-gradient(90deg,var(--tone56,#ffa879),#fffadd);box-shadow:0 0 1.5cqw var(--tone56,#ffdd81);transform-origin:left;transform:scaleX(0)}
+.choices57 button,.playback57 button{flex:1}
+#game .choices57 [aria-pressed=true]{color:#43211e;background:linear-gradient(120deg,#fff1bb,#feb953);border-color:#fff4cb}
+.playback57{padding-block:0}
+#game .playback57 button{background:#151f3b;color:#cce8ff;font-size:3.5cqw}
+#game .theater57 .tip57{margin:2.7cqw 3cqw 3.6cqw;text-align:center;color:#bfcbe3;font:500 3.12cqw/1.5 system-ui}

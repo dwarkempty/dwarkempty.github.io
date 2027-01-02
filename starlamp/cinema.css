@@ -1,0 +1,26 @@
+#game .warzone .fighter .actor.harborUnit.hurt58{
+ background:transparent url(hurt58.webp) var(--hurtX) var(--hurtY)/600% 400% no-repeat;
+ image-rendering:auto;animation:none!important
+}
+#game .warzone .fighter.fainted.fall58 .actor{opacity:1;filter:none}
+#game .warzone.rolling58 .stage56{z-index:14;pointer-events:none;transform:none}
+#game .warzone.rolling58 .stage56 .actors{opacity:.32;pointer-events:none}
+#game .warzone.rolling58 .stage56 :is(.fighter,.examine){pointer-events:none}
+#game .warzone.rolling58 .notice,#game .warzone.rolling58 .skill57{visibility:hidden}
+#game .gateLine button[data-go="神影:演示"]{border-color:#f9e6afaa;color:#ffe9b3;background:linear-gradient(118deg,#563553,#262541);padding-inline:1.5cqw}
+#game .echoPage .gateLine{gap:.96cqw}
+#game .echoPage .gateLine>span{font-size:2.9cqw}
+#game .show57 .choices57 button{white-space:nowrap;min-width:0}
+#game .show57 .studio57 .fighter.divinity58{width:36cqw}
+#game .show57 .cast57 .actor{flex:0 0 11.5cqw}
+#game .show57 .trail57{z-index:16}
+#game .show57 .cast57 .sunAvatar,#game .show57 .cast57 .bell53{border:1px solid #fbd38b}
+#game .show57 .studio57 .fighter.hurtDemo58{width:34cqw}
+#game .show57 .studio57 .fighter.hurtDemo58 .actor{image-rendering:auto}
+#game .studio57 .fighter .actor.bell53{background-size:cover}
+#game .show57 .divineTabs58 button{font-size:3.4cqw}
+#game .book55 .try57 small{font-size:3.03cqw}
+#game .show57 .studio57.rolling58{background:#08071b}
+#game .show57 .studio57.rolling58:before{opacity:.09}
+#game .show57 .studio57 .skill57 b{max-width:98%;font-size:5.25cqw}
+

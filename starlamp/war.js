@@ -53,7 +53,7 @@ function playWar(){
  const title=w.mode==='divine'?echoes.label(w.n):w.mode==='supply'?portEvents.label(w.n):w.mode==='hunt'?'巡航悬赏 · 第 '+w.n+' 场':w.mode==='night'?nightTitle(w.n):w.mode==='sea'?seaTitle(w.n):w.mode==='tide'?tideTitle(w.n):w.mode==='story'?sectorCode(w.n)+'　'+sectorTitle(w.n):'星穹塔 · '+w.n+' 层'
  render(title,`<div class="warzone ${w.mode==='sea'?'seaField':''} ${battleField(w.mode,w.n)}">
  <div class=barFight><b>暮星港</b><span class=roundNow>第 1 / 15 回合</span><b>雾潮</b></div>
- <div class=vitals></div>${w.mode==='divine'?'<div class=echoForecast></div><div class=solarRead></div>':''}<div class=notice>✦　战斗开始　✦</div><div class=actors></div></div>
+ <div class=vitals></div>${w.mode==='divine'?'<div class=echoForecast></div><div class=solarRead></div>':''}<div class=notice>✦　战斗开始　✦</div><div class=stage56><div class=actors></div><canvas class=paint56 aria-hidden=true></canvas></div></div>
  <div class=warControls>${harborSound.button()}${back('战停','暂停') }${back('战速','×'+S.pace+' 倍速')}${autoSwitch(w)}${back('战跳','跳至结算')}</div>
  <div class=warPulse></div><div class=warNotes></div>
  <div class=warTip>点选旅伴或敌人查看属性与状态　·　自动暂停</div>`,w.mode==='divine'?'诸神残响':w.mode==='supply'?'资源副本':w.mode==='hunt'?'悬赏':w.mode==='night'?'夜航':w.mode==='sea'?'远航':w.mode==='tide'?'潮汐航路':w.mode==='story'?'航'+w.n:'星穹塔','warPage')
@@ -77,7 +77,7 @@ function mountWar(w){
   w.scenery??=battleField('hunt',w.n)
   zone.className='warzone '+w.scenery
  }
- if(!w.patrol&&zone.classList.contains('coastField')&&typeof coastWeather==='function')coastWeather(zone)
+ if(!w.patrol&&harborSound.visual().level===2&&zone.classList.contains('coastField')&&typeof coastWeather==='function')coastWeather(zone)
  zone.querySelector('.actors').innerHTML=w.roster.map(u=>{
   const row=w.roster.filter(x=>x.side===u.side&&x.front===u.front)
   const x=u.divine?16.5:u.escort?40.5:u.front?36:13, count=row.length
@@ -88,7 +88,8 @@ function mountWar(w){
  }).join('')
  w.visibleStates=null;w.units=Array.from(zone.querySelectorAll('.fighter'))
  w.zone=zone;w.duration=w.patrol&&w.wave>1?330:500;w.elapsed=0;w.action=null
- w.animations=[];w.reduced=harborSound.reduced()
+ w.animations=[];w.reduced=!harborSound.visual().level
+ impact56.mount(w)
  showVitals(w,w.start)
  if(w.patrol&&w.wave>1){
   for(const el of zone.querySelectorAll('.opponent'))
@@ -151,8 +152,11 @@ function beginAction(w,e){
  const ids=new Set(e.marks.map(m=>m.id))
  const targets=w.units.filter((_,i)=>w.roster[i].side!==actor.side&&ids.has(w.roster[i].id))
  const moving=me.querySelector('.motion')
- if(actor.divine&&echoes.cast(w,e))return
- if(typeof chargeAura==='function')chargeAura(w,me,actor,e)
+ impact56.reset(w)
+ if(actor.divine&&!(w.fx&&!w.reduced&&theater58.divine(actor,e))&&(!w.reduced||['procession','void53','victory53','keeper53','hidden53','sunrise','sunset','judgement','eclipse'].includes(e.category))&&echoes.cast(w,e))return
+ if(w.reduced)return
+ if(impact56.begin(w,e,actor,index))return
+ if(!w.patrol&&typeof chargeAura==='function')chargeAura(w,me,actor,e)
  burstFrame(w,actor,e)
  if(e.special){
   harborSound.cue('cast',actor.side?.3:-.3)
@@ -176,6 +180,8 @@ function impact(w,e){
  const kinds=e.marks.map(m=>m.kind)
  const critical=kinds.includes('critical')
  let sound=critical?'crit':e.marks.some(m=>m.s==='冰封')?'frost':kinds.includes('fire')?'flame':kinds.includes('healing')?'heal':kinds.includes('normal')?'hit':kinds.includes('barrier')?'shield':'turn'
+ if(w.fx?.scene?.broken)sound='fracture'
+ else if(w.fx?.scene?.heavy&&sound!=='heal'&&sound!=='shield')sound='smash'
  harborSound.cue(sound,e.actor.startsWith('a')?.32:-.32)
  showVitals(w,e.states)
  let total=0,healed=0
@@ -193,8 +199,16 @@ function impact(w,e){
    parts.set(label,{kind:m.kind,value:(prev?.value||0)+value})
   }
   const text=compactMarks(parts)
+  if(w.fx?.scene){
+   impact56.contact(w,i,hit,text)
+   return
+  }
+  if(w.reduced){
+   box.innerHTML='<div class=popups>'+text+'</div>'
+   return
+  }
   box.innerHTML=`<div class="${hit?'impactStar':'haloWard'}"></div><div class=popups>${text}</div>`
-  if(typeof strikeAura==='function')strikeAura(w,target,marks,hit)
+  if(!w.patrol&&typeof strikeAura==='function')strikeAura(w,target,marks,hit)
   surgeImpact(w,target,marks,e)
   const flash=box.firstElementChild
   warMotion(w,flash,[{transform:'scale(.3)',opacity:1},{transform:'scale(1.25)',opacity:.85,offset:.32},{transform:'scale(1.55)',opacity:0}],.39,.86)
@@ -226,11 +240,18 @@ function runWar(w){
  function frame(now){
   if(w.paused)return
   if(w.patrol?patrolBattle!==w||!w.patrol.isConnected||w.patrol.closest('[hidden]'):w!==war)return
-  w.elapsed+=Math.min(90,Math.max(0,now-last))*(w.patrol?1.5:S.pace)
+  const dt=Math.min(90,Math.max(0,now-last))
   last=now
+  const speed=w.patrol?1.5:S.pace
+  const held=Math.min(dt,w.stop56||0)
+  w.stop56=(w.stop56||0)-held
+  w.elapsed+=(dt-held)*speed
+  // When a mobile frame runs late, still display contact before advancing.
+  if(w.action&&!w.hit&&w.elapsed>w.duration*.65)w.elapsed=w.duration*.65
   if(w.action&&!w.hit&&w.elapsed>=w.duration*.39){
    w.hit=true
    impact(w,w.action)
+   impact56.freeze(w,speed)
   }
   if(w.elapsed>=w.duration){
    for(const {anim} of w.animations)anim.cancel()
@@ -251,9 +272,12 @@ function runWar(w){
    w.elapsed-=w.duration
    w.action=w.events[w.idx++];w.hit=false
    w.duration=['procession','void53','victory53','keeper53','hidden53','sunrise','sunset','judgement','eclipse'].includes(w.action.category)||/于是，便有了光|一切所得，皆有所归|九重日冕/.test(w.action.ability)?(w.reduced?620:2150)*Math.min(2,S.pace):w.action.category==='ult'&&!w.reduced&&!w.patrol?1450:w.action.special?980:680
+   if(w.fx&&!w.reduced&&theater58.divine(w.roster.find(u=>u.id===w.action.actor),w.action))w.duration=1550
    beginAction(w,w.action)
   }
-  for(const {anim,from} of w.animations)anim.currentTime=Math.max(0,w.elapsed-from*w.duration)
+  if(impact56.tick(w,now,dt)){
+   for(const {anim,from} of w.animations)anim.currentTime=Math.max(0,w.elapsed-from*w.duration)
+  }
   w.frame=requestAnimationFrame(frame)
  }
  w.frame=requestAnimationFrame(frame)
@@ -266,6 +290,7 @@ function endWar(){
  if(w.stream){Object.assign(w,finishCombat(w.stream));delete w.stream}
  if(!w.replay&&w.mode==='divine')echoes.record(w)
  else if(!w.replay){w.loot=settleWar(w.mode,w.n,w.won,w.roster);if(w.loot){portEvents.victory(w.roster);logKills(w.roster);workOrders();S.night.dayWins++}}
+ impact56.dispose(w)
  delete w.zone;delete w.units;delete w.animations
  previousWar=w
  draw()
@@ -309,7 +334,7 @@ function warUI(n){
    return
   }
   if(n==='战跳')return endWar()
-  cancelAnimationFrame(war.frame);war=null
+  cancelAnimationFrame(war.frame);impact56.dispose(war);war=null
  }
  if(n==='纪事')return chronicle()
  if(n==='夜阵'){formationTo='夜航';return collection(true)}

@@ -64,9 +64,10 @@ function burstFrame(w,actor,e){
   {opacity:1,transform:'translateX(0)',offset:.19},
   {opacity:1,transform:'translateX(1.2%)',offset:.74},
   {opacity:0,transform:'translateX(20%)'}
- ],0,.73)
- warMotion(w,panel.querySelector('.heroSweep'),[{transform:'translateX(-5%) scale(1.075)'},{transform:'translateX(4%) scale(1.01)'}],0,.7)
- warMotion(w,panel.querySelector('.flareStreak'),[{transform:'translateX(-10%) skewX(-30deg)'},{transform:'translateX(510%) skewX(-30deg)'}],.08,.55)
+ ],0,.45)
+ warMotion(w,panel.querySelector('.heroSweep'),[{transform:'translateX(-5%) scale(1.075)'},{transform:'translateX(4%) scale(1.01)'}],0,.45)
+ warMotion(w,panel.querySelector('.flareStreak'),[{transform:'translateX(-10%) skewX(-30deg)'},{transform:'translateX(510%) skewX(-30deg)'}],.05,.38)
+ if(w.fx)return
  const nova=sigilNode(w.zone,'seaNova')
  warMotion(w,nova,[{opacity:0,transform:'scale(.18)'},{opacity:.8,transform:'scale(.62)',offset:.24},{opacity:0,transform:'scale(1.5)'}],.32,.9)
 }

@@ -285,7 +285,7 @@ const echoes=(()=>{
    <div>${f?'霜月':'炎阳'}系　·　免疫冰封</div>
    ${button('关卡:'+(base+3),throne+'　›')}</div><span class=echoLens>${uiIcon('expand')}</span></div>
    ${board}
-   <div class=gateLine><span>${count} / 3 祝福 · 可直接挑战</span>${button('祝福',d.bless?'祝福已启用':'祝福已关闭')}${button('规则','规则')}</div>
+   <div class=gateLine><span>${count} / 3 祝福 · 可直接挑战</span>${button('演示','神罚演示')}${button('祝福',d.bless?'祝福已启用':'祝福已关闭')}${button('规则','规则')}</div>
    <div class=echoTabs>${(f?funeral.levels:levels).map((v,i)=>'<button aria-pressed="'+(selected===base+i+1)+'" data-go="神影:关卡:'+(base+i+1)+'">'+v[0]+'</button>').join('')}</div>
    <div class=echoLine><b>${chap}</b><span>${r?.best?'最快 '+r.best+' 轮':r?'最佳削血 '+short(r.damage):'尚未挑战'}</span></div>
    <section class="echoPanel stageCard"><div>${lineup}</div><div><b>${g?g.name:throne}</b><p>${g?g.tip+' 突破后，'+g.effect+'。':f?'生命 '+short(u.hp)+' · 四幕共 15 轮。初始寿命 '+(12-u.d*2)+'～'+(16-u.d*2)+' 轮，第十三声丧钟宣告无存。':'大日 '+short(u.hp)+' · 每只手 '+short(foes[0].hp)+'。独立计血，抗性相同。每幕神性至少 30 点。'}</p></div></section>
@@ -312,6 +312,7 @@ const echoes=(()=>{
   }
   if(!n?.startsWith('神影:'))return false
   const [,cmd,str]=n.split(':'),i=+str,d=data()
+  if(cmd==='演示'){rehearsal57.god(second(selected)?'funeral':'sun');return true}
   if(cmd==='关卡'&&valid(i)){selected=i;page()}
   if(cmd==='祝福'){d.bless=!d.bless;saveTown();page()}
   if(cmd==='编队'){

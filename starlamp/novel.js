@@ -1,6 +1,6 @@
 // 故事进度与养成存档分开。以原稿事件下标定位，回溯时只保留此前的选择。
 const seaNovel=(()=>{
- const key='starport.novel.1', chars=Object.assign({},...seaBook.map(t=>t.cast))
+ const key=cloud59.storyKey, chars=Object.assign({},...seaBook.map(t=>t.cast))
  const portraits=Object.keys(seaLayers)
  const initialFaces=()=>Object.fromEntries(portraits.map(k=>[k,0]))
  let book,parts,chapter,progress

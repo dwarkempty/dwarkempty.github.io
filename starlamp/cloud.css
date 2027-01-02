@@ -1,0 +1,35 @@
+#game .profilePage .profileSpace .link59{color:#b1f8ff;background:#0f2346dd;border:1px solid #72d7faab;white-space:nowrap}
+#game .savePage .link59{color:#c6f8ff;background:linear-gradient(108deg,#18476a,#292454);width:100%;border:1px solid #a2e6fb66;border-radius:2.3cqw;font:700 4cqw/1.4 system-ui;padding:2.7cqw;margin-top:3cqw;justify-content:center}
+#game .account59{font:500 3.65cqw/1.56 system-ui;color:#e5edff;background:linear-gradient(165deg,#182745,#0c142c)}
+#game .account59 .top{padding:0 4cqw;margin:0 -4cqw;height:13cqw}
+.sky59{border:1px solid #e5c38380;background:linear-gradient(95deg,#0b1431ee,#13264cb8 48%,#22265730),url(coast6.webp) center 38%/cover;border-radius:3cqw;padding:4cqw;margin:3cqw 0;color:#fff1c8;text-shadow:0 2px 4px #0b1434}
+#game .sky59 h2{font:700 6.4cqw/1.35 serif;color:#ffe5ac;overflow-wrap:anywhere;margin:1cqw 0}
+#game .sky59 small{color:#b8f7ff;font-size:3.2cqw}
+#game .account59 p{font:500 3.45cqw/1.6 system-ui;margin:.9cqw 0}
+.tabs59,.pair59{display:flex;gap:2cqw}
+#game .account59 :is([data-cloud],.gold59,.local59){width:100%;min-height:10.8cqw;color:#e6f1ff;background:#25365a;border:1px solid #99b9e444;border-radius:2cqw;font:700 3.9cqw/1.45 system-ui;margin:1cqw 0;cursor:pointer}
+#game .account59 .active59{background:#1b4865;color:#acefff;border-color:#71e7ff}
+#game .account59 .gold59{color:#38211f;border-color:#ffe5ac;background:linear-gradient(120deg,#ffedb6,#ffb355);box-shadow:inset 0 -.65cqw 0 #a962303d}
+#game .account59 .local59{background:none;border:0;color:#bcd6f7;font-size:3.5cqw}
+#game .account59 .tip59{color:#b9cae3;font-size:3.25cqw;margin:2cqw 0}
+#game .account59 button:disabled{opacity:.52}
+.auth59,.card59{padding:3.7cqw;background:linear-gradient(135deg,#223458,#192645);border:1px solid #9fb6dc40;border-radius:2.8cqw;margin:2.5cqw 0}
+#game .auth59 label{display:block;color:#d1e5ff;font-weight:650;font-size:3.5cqw}
+#game .auth59 input{display:block;width:100%;margin:1.1cqw 0 3.4cqw;padding:2.8cqw;background:#0b1630d9;color:#fff6e4;border:1px solid #8095bd66;border-radius:1.65cqw;font:500 max(16px,3.7cqw)/1.4 system-ui}
+#game .auth59 input:focus{outline:1px solid #72e6ff}
+#game .auth59 input::placeholder{color:#899fc1;font-size:3.35cqw}
+.state59:not(:empty){color:#9df7e1;background:#123649;border-radius:1.8cqw;padding:2.4cqw 3cqw;margin:2.5cqw 0;font-size:3.5cqw}
+.state59.err59:not(:empty){background:#42263b;color:#ffd0b4}
+#game .card59 header{position:static;display:flex;gap:1cqw;justify-content:space-between;align-items:center;background:none;padding:0;box-shadow:none;min-height:0;height:auto;border:0}
+#game .card59 header b,.card59>b{color:#ffdd9c;font-size:4cqw;white-space:nowrap}
+#game .card59 header small{font:500 2.85cqw/1.5 system-ui;text-align:right}
+#game .card59 p{font-size:3.28cqw;color:#cbdef8}
+.crew59{display:flex;gap:1.8cqw;margin:2cqw 0}
+#game .crew59 .face{width:12cqw;margin:0;border-radius:1.65cqw;border:1px solid #edcc99a1}
+#game .account59 summary{font-size:3.65cqw;color:#ffdf9e;margin-top:2.4cqw;cursor:pointer}
+.changed59 button{width:100%;padding:12px;background:#ffe5aa;color:#26162d;border-radius:10px}
+
+.recent59{display:flex;flex-wrap:wrap;gap:1.2cqw}
+#game .account59 .recent59 button{width:auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;min-height:7.2cqw;margin:0;padding:1cqw 2cqw;font-size:3.05cqw;background:#132449;border-radius:4cqw;color:#a7eaea}
+#game .account59 .sky59 h2{text-align:left;font-size:5.6cqw}
+

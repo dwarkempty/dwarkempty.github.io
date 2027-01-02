@@ -34,6 +34,7 @@ const pilot55=(()=>{
   }).join('')
   const links=plans.map(([title,,form,ids],i)=>ids.includes(j)?cmd('阵容:'+i,title+'　›'):'').join('')
   frame('<div class="atlas55 hero55">'+face(j)+'<div><small>'+v.tier+' · '+v.element+'系 · '+v.growth+'成长</small><strong>'+names[j]+'</strong><p>'+v.role+'　·　'+(own(j)?'Lv. '+S.heroes[j].level+'　'+r+' 轨':'未结识')+'</p></div></div>'+
+   cmd('演示:'+j,'<span class=play57>▶</span> 技能演示　<small>普攻 · 战技 · 终结技 · 受击</small>　›','try57')+
    '<section class=synergy55><h3>搭配要点</h3><p>'+terms(v.combo.replaceAll('领航员','夏音璃·领航员'))+'</p><div>'+links+'</div></section>'+
    '<h3>技能详解</h3><p>战斗自动选技。终结技从第 2 轮起可用，满足条件时优先于战技。点带下划线的词查看解释。</p>'+ability+
    '<details><summary>原配星器 · '+relics[heroIcon(j)][0]+'</summary><p>精炼 1　'+terms(starBook[j][1].replace('#',starValue(j,1)))+'</p><p>专属联动　'+terms(starBook[j][2])+'</p></details>'+
@@ -125,7 +126,8 @@ const pilot55=(()=>{
  function route(n){
   if(n!=='攻略'&&!n?.startsWith('攻略:'))return false
   const [,op,id]=n.split(':'),j=+id
-  if(op==='重温')start()
+  if(op==='演示'&&crewIds.includes(j))rehearsal57.open(j)
+  else if(op==='重温')start()
   else if(op==='试排'){
    const [,,form,ids]=plans[chosen]
    formationTo='攻略';openFleet()

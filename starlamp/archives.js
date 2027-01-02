@@ -1,17 +1,18 @@
 // Manual snapshots are independent from the running save. Restores reload the
 // normal startup path, including the visual novel reader.
 const archives=(()=>{
- const historyKey=()=>'starport.novel.1'
+ const historyKey=()=>cloud59.storyKey
  const slotKey=i=>key+'.archive.'+i
  const title=i=>i==='undo'?'读取前备份':'手动存档 '+i
  const validSlot=i=>['1','2','3','undo'].includes(i)
- const snapshot=()=>({game:'starlamp',edition:'public',format:1,version:'0.5.5',saved:Date.now(),data:JSON.parse(JSON.stringify(S)),story:JSON.parse(localStorage.getItem(historyKey())||'null')})
+ const snapshot=()=>({game:'starlamp',edition:'public',format:1,version:'0.6.0',saved:Date.now(),data:JSON.parse(JSON.stringify(S)),story:JSON.parse(localStorage.getItem(historyKey())||'null')})
  const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
  const read=i=>JSON.parse(localStorage.getItem(slotKey(i))||'null')
  const cmd=(name,label,cls='')=>'<button data-go="存档:'+name+'" class="'+cls+'">'+label+'</button>'
  const check=v=>{if(!v)throw Error('invalid')}
- function verify(a){
-  check(a?.game==='starlamp'&&a.edition==='public'&&a.format===1&&['0.5.2','0.5.3','0.5.4','0.5.5'].includes(a.version)&&Number.isSafeInteger(a.saved)&&a.saved>0&&a.saved<=8640000000000000)
+ function verify(a,owner=cloud59.owner){
+  check(a?.game==='starlamp'&&a.edition==='public'&&a.format===1&&['0.5.2','0.5.3','0.5.4','0.5.5','0.5.6','0.5.7','0.5.8','0.5.9','0.6.0'].includes(a.version)&&Number.isSafeInteger(a.saved)&&a.saved>0&&a.saved<=8640000000000000)
+  if(a.edition==='public'&&(a.data?.trial53||Object.hasOwn(a.data||{},'tester59')&&a.data.tester59!==owner))throw Error('trial')
   const o=a.data,arr=Array.isArray,num=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi
   function inspect(x,d){
    check(d<24)
@@ -70,7 +71,7 @@ const archives=(()=>{
     (broken?'<p>该存档无法读取。</p>':a?summary(a):'<p>空存档</p>')+
     (broken||a?'<div class=sBtns>'+(!broken?cmd('读:'+i,'读取')+cmd('导:'+i,'导出'):'')+cmd('删:'+i,'删除','danger')+'</div>':'')+'</section>'
   }
-  render('存档管理','<div class=saveIntro><b>当前进度 · 自动保存</b><small>手动保存包含养成、队伍、称号、任务和剧情进度。更换浏览器或设备前，请导出文件。</small><div class=sBtns>'+cmd('导:current','导出当前进度','saveGold')+cmd('入','导入文件')+'</div></div>'+cards+'<div class=sFoot>'+cmd('清','删除当前进度','danger')+'<small>仅清除当前自动存档与剧情。手动存档、已下载的文件和声音设置会保留。</small></div>','领航员档案','savePage')
+  render('存档管理',cloud59.link()+'<div class=saveIntro><b>当前进度 · 自动保存</b><small>手动保存包含养成、队伍、称号、任务和剧情进度。更换浏览器或设备前，请导出文件。</small><div class=sBtns>'+cmd('导:current','导出当前进度','saveGold')+cmd('入','导入文件')+'</div></div>'+cards+'<div class=sFoot>'+cmd('清','删除当前进度','danger')+'<small>仅清除当前自动存档与剧情。手动存档、已下载的文件和声音设置会保留。</small></div>','领航员档案','savePage')
  }
  function ask(text,detail,ok,apply){
   const d=document.createElement('dialog')
@@ -87,14 +88,14 @@ const archives=(()=>{
   verify(a)
   const url=URL.createObjectURL(new Blob([JSON.stringify(a)],{type:'application/json'}))
   const link=document.createElement('a')
-  link.href=url;link.download='星灯纪行-0.5.5-'+new Date(a.saved).toISOString().replace(/[:.]/g,'-')+'.json'
+  link.href=url;link.download='星灯纪行-0.6.0-'+new Date(a.saved).toISOString().replace(/[:.]/g,'-')+'.json'
   document.body.append(link);link.click();link.remove()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function restore(a){
   verify(a)
   ask('读取此存档？',summary(a)+'<p>当前进度将存入「读取前备份」，替换上一次备份。读取后自动回到主城。</p>','确认读取',()=>{
-   const old=snapshot()
+   cloud59.suspend();const old=snapshot()
    put(slotKey('undo'),old)
    try{
     if(a.story)put(historyKey(),a.story);else localStorage.removeItem(historyKey())
@@ -112,7 +113,7 @@ const archives=(()=>{
   input.onchange=async()=>{
    const file=input.files[0];if(!file)return
    try{check(file.size<=1500000);const a=JSON.parse(await file.text());restore(a)}
-   catch{msg('导入失败，请选择 0.5.2 至 0.5.5 正式版存档')}
+   catch{msg('导入失败，请选择 0.5.2 至 0.6.0 正式版存档')}
   }
   input.click()
  }
@@ -123,7 +124,7 @@ const archives=(()=>{
   try{
    if(op==='入')pick()
    if(op==='清')ask('删除当前进度？','<p>当前养成、称号、任务和剧情进度会清空，随后从启航十连重新开始。请先保存或导出需要保留的进度。</p>','确认删除',()=>{
-    localStorage.removeItem(historyKey());localStorage.setItem(key,'null');location.reload()
+    cloud59.suspend();localStorage.removeItem(historyKey());localStorage.setItem(key,'null');location.reload()
    })
    if(op==='导'&&(validSlot(i)||i==='current'))exportFile(i==='current'?snapshot():read(i))
    if(validSlot(i)){
@@ -138,6 +139,6 @@ const archives=(()=>{
   }catch{msg('操作失败，请检查存档和存储空间')}
   return true
  }
- return {route}
+ return {route,snapshot,summary,verify,ask,exportFile}
 })()
 

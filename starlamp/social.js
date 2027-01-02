@@ -1,7 +1,10 @@
 // 星海相逢。好友与消息存在服务端，不写进游客或账号的存档。
 const social60=(()=>{
  const rpc=cloud59.social,esc=x=>pEsc(String(x??''))
- const avatar=j=>face(crewIds.includes(j)?j:0)
+ const validCrew=j=>Number.isInteger(j)&&crewIds.includes(j)
+ const avatar=(j,skin)=>{j=validCrew(j)?j:0;const k=crewIds.indexOf(j),style=dresses[j]?.id===skin&&skin?dressFace(j):'--pic:url(avatars.webp);--fx:'+(k%5*25)+'%;--fy:'+(Math.floor(k/5)*25)+'%;--zoom:500%;background-position:var(--fx) var(--fy);background-size:500% 500%;background-repeat:no-repeat';return '<span aria-hidden="true" class="face newFace" style="'+style+'"></span>'}
+ const titleBadge=id=>['sun','funeral'].includes(id)?honours.badge(id):''
+ const titleInline=id=>['sun','funeral'].includes(id)?'<span class="chatTitle61 '+id+'">'+(id==='sun'?'✦ 晚安，太阳':'✧ 今日，死期未至')+'</span>':''
  const icon='<svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true"><path d="M4 6h24v16H15l-7 6v-6H4Z" stroke="#ffe6a1" stroke-width="2" stroke-linejoin="round" fill="#275b91"/><path d="m15 7 2.1 5.1L23 14l-5.9 1.9L15 21l-2-5.1L7 14l6-1.9Z" fill="#fff4b8"/><path d="M25 1v8m-4-4h8" stroke="#bdfcff" stroke-width="2"/></svg>'
  let data=null,channel=0,page='friends',list=[],search=0,epoch=0,notice=false,working=false,opened=false
  let lastRead=0,pending=false,latest=0,clock=0,stage=0
@@ -50,7 +53,7 @@ const social60=(()=>{
    '<div class=empty60>'+icon+'<strong>'+(guest?cloud59.lab?'满练试玩版仅支持单机':'登录后开启好友与聊天':'正在连接暮星港')+'</strong><p>'+(why||'')+'</p></div>'+
    (cloud59.lab?'':'<button class="join60 gold60" data-go="账号与云存档">账号与云存档　›</button>')+
    (!guest?btn('reload','重新连接','join60'):'')+
-   '<p class=privacy60>进入频道会展示云端昵称、头像、等级和 UID。世界消息保留 7 天，好友私聊保留 30 天。</p>')
+   '<p class=privacy60>进入频道会展示云端昵称、头像、等级、UID 及游戏内领航员档案。世界消息保留 7 天，好友私聊保留 30 天。</p>')
  }
  async function open(initial='friends',peer=0){
   home.seq++;home.data=null;home.rows.clear()
@@ -73,14 +76,14 @@ const social60=(()=>{
   const tab=(id,title,n=0)=>btn('tab:'+id,title+(n?'<i>'+Math.min(n,99)+'</i>':''),page===id||page==='dm'&&id==='friends'?'chosen60':'')
   return '<div class=tabs60>'+tab('world','世界')+tab('friends','好友',unread)+tab('requests','申请',count('in'))+tab('blocked','屏蔽')+'</div>'
  }
- const me=()=>'<div class=me60>'+avatar(data.portrait)+'<div><b>'+esc(data.name)+'</b><small>UID '+data.me+'</small></div>'+btn('copy','复制 UID')+btn('refresh','刷新')+'</div>'
+ const me=()=>'<div class=me60>'+avatar(data.portrait,data.skin)+'<div><b>'+esc(data.name)+'</b><small>UID '+data.me+'</small></div>'+btn('copy','复制 UID')+btn('refresh','刷新')+'</div>'
  const chat=()=>page==='world'||page==='dm'
  function show(next,id=0){
   if(working)return
   if($('.send60 input'))drafts.set(channel,$('.send60 input').value)
   page=next;channel=Number(id);search=0;list=[];latest=0;lastRead=0;pending=false;epoch++;clock=0
   const p=find(channel)
-  const header=page==='dm'?'<div class=me60>'+btn('tab:friends','‹','back60')+avatar(p?.portrait)+'<div><b>'+esc(p?.nick)+'</b><small>私聊 · UID '+channel+'</small></div>'+btn('more:'+channel,'管理')+'</div>':me()
+  const header=page==='dm'?'<div class=me60>'+btn('tab:friends','‹','back60')+avatar(p?.portrait,p?.skin)+'<div><b>'+esc(p?.nick)+'</b><small>私聊 · UID '+channel+'</small></div>'+btn('more:'+channel,'管理')+'</div>':me()
   const searchBar='<form class=search60><input aria-label="好友 UID" inputmode=numeric maxlength=12 autocomplete=off placeholder="输入领航员 UID"><button class=gold60>查找好友</button></form>'
   const talk='<div class=room60><span>'+(channel?'好友私聊　·　保留 30 天':'世界频道　·　保留 7 天')+'</span><small>最近 60 条</small></div>'+
    '<div class=feed60 role=log aria-label="聊天记录">'+hint('正在接收消息…')+'</div>'+
@@ -105,7 +108,7 @@ const social60=(()=>{
   if(u.state==='blocked')actions=btn('unblock:'+n,'解除屏蔽')
   if(u.state==='friend')actions=btn('dm:'+n,'私聊'+(u.unread?' · '+u.unread:''),'gold60')
   if(!compact&&u.state!=='blocked')actions+=btn('more:'+n,'⋯','more60')
-  return '<article class=person60>'+avatar(u.portrait)+'<div><b>'+esc(u.nick)+'</b><small>UID '+n+'</small><small class="'+(u.online?'on60':'')+'">Lv. '+u.lvl+'　'+online+'</small></div>'+actions+'</article>'
+  return '<article class=person60>'+avatar(u.portrait,u.skin)+'<div><b>'+esc(u.nick)+'</b>'+titleInline(u.title)+'<small>UID '+n+'</small><small class="'+(u.online?'on60':'')+'">Lv. '+u.lvl+'　'+online+'</small></div>'+actions+'</article>'
  }
  function people(){
   const el=$('.roster60')
@@ -152,8 +155,8 @@ const social60=(()=>{
   latest=list.at(-1)?.id||0
   const rows=list.map(m=>{
    const mine=m.sender===data.me,time=new Date(m.sent).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
-   const who=mine?avatar(m.portrait):btn('profile:'+m.sender+':'+m.id,avatar(m.portrait),'faceBtn60')
-   return '<div class="line60 '+(mine?'mine60':'')+'">'+who+'<div><small>'+esc(m.nick)+' · '+esc(time)+'</small><p dir=auto>'+esc(m.body)+'</p></div></div>'
+   const who=mine?avatar(m.portrait,m.skin):btn('profile:'+m.sender+':'+m.id,avatar(m.portrait,m.skin),'faceBtn60')
+   return '<div class="line60 '+(mine?'mine60':'')+'">'+who+'<div><small>'+ (mine?esc(m.nick):btn('profile:'+m.sender+':'+m.id,esc(m.nick),'chatName61'))+titleInline(m.title)+' · '+esc(time)+'</small><p dir=auto>'+esc(m.body)+'</p></div></div>'
   }).join('')
   el.innerHTML=rows||hint(channel?'还没有私信，给好友写句话吧。':'还没有消息，来聊聊今天的航程吧。')
   if(pinned)el.scrollTop=el.scrollHeight
@@ -222,23 +225,36 @@ const social60=(()=>{
   finally{if(turn===epoch)working=false}
  }
 
- function manage(id,mid=0){
-  const u=find(id)
-  if(!u)return
-  const modal=document.createElement('dialog')
-  modal.className='menu60 moneyDialog'
-  modal.innerHTML='<h3>领航员名片</h3>'+userCard(u,true)+'<section>'+(
-   u.state==='friend'?btn('remove:'+id,'解除好友','danger60'):'')+btn('block:'+id,'屏蔽')+
-   (mid?btn('report:0:'+mid,'举报消息'):'')+'</section>'+btn('close','返回','join60')
-  modal.onkeydown=e=>e.stopPropagation()
-  modal.onclick=e=>{
-   const b=e.target.closest('button')
-   if(!b)return
-   e.stopPropagation();modal.close()
-   dispatch(...b.dataset.social.split(':'))
-  }
-  modal.onclose=()=>modal.remove()
-  game.append(modal);modal.showModal()
+ function publicProfile(u,mid,action){
+  if(!u||game.querySelector('.publicProfile61[open]'))return
+  const x=u.profile&&typeof u.profile==='object'?u.profile:null,j=validCrew(x?.bg)?x.bg:validCrew(u.portrait)?u.portrait:0
+  const safeNum=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:null
+  const progress=safeNum(x?.stage,999),owned=safeNum(x?.owned,crewIds.length),floor=safeNum(x?.floor,99999),vipLevel=safeNum(x?.vip,10)
+  const display=Array.isArray(x?.display)?x.display.filter(k=>validCrew(k?.id)).slice(0,3):[]
+  const box=document.createElement('dialog')
+  box.className='publicProfile61';box.setAttribute('aria-label','领航员档案（只读）')
+  const size=()=>{const r=game.getBoundingClientRect();box.style.width=r.width+'px';box.style.height=r.height+'px'}
+  size()
+  const buttons=u.state==='friend'?btn('dm:'+u.id,'私聊','gold60')+btn('remove:'+u.id,'解除好友','danger60'):u.state==='sent'?btn('cancel:'+u.id,'撤回申请'):u.state==='in'?btn('accept:'+u.id,'同意申请','gold60')+btn('decline:'+u.id,'拒绝'):u.state==='blocked'?btn('unblock:'+u.id,'解除屏蔽'):btn('apply:'+u.id,'加好友','gold60')
+  box.innerHTML='<section class="profilePage remotePage61"><div class=profileArt style="'+crewArt(j)+'"></div><div class=profileTop>'+btn('close',uiIcon('back')+' 返回')+'<strong>领航员档案</strong><span>只读</span></div>'+
+   '<div class=profileSpace></div><div class=profileBody><div class=identity><div class=playerIcon>'+avatar(u.portrait,u.skin)+'</div><div><div class=nickname>'+esc(u.nick)+'</div><div class=badges><b>Lv. '+esc(u.lvl)+'</b>'+(vipLevel===null?'':'<span>VIP '+vipLevel+'</span>')+'</div><small>UID '+Number(u.id)+' · '+(u.online?'在线':'离线')+'</small></div></div>'+
+   '<div class=honourLink><span>称号</span>'+(titleBadge(u.title)||'未佩戴')+'</div><div class=bio>'+esc(x?x.bio||'还没有填写签名':'完整档案暂不可用，请稍后重试。')+'</div>'+
+   '<div class=journey>'+[['主线航程',progress===null?'—':progress>storyMax?'通关':sectorCode(progress)],['结识旅伴',owned===null?'—':owned+' / '+crewIds.length],['星穹塔',floor===null?'—':floor+' 层']].map(([label,value])=>'<div><strong>'+esc(value)+'</strong><small>'+label+'</small></div>').join('')+'</div>'+
+   '<div class=displayHead><b>✦　旅伴展示</b></div><div class=displayCards>'+[0,1,2].map(i=>{const a=display[i];return a?'<div class="shownCard '+band(a.id)+'">'+avatar(a.id,a.skin)+tagQ(a.id)+'<strong>'+esc(shortHero(a.id))+'</strong><small>'+(safeNum(a.level,999)===null?'':'Lv. '+a.level)+'</small></div>':'<div class=emptyShow aria-label="未展示">—</div>'}).join('')+'</div>'+
+   '<div class=remoteActions61>'+buttons+(u.state==='blocked'?'':btn('block:'+u.id,'屏蔽'))+(mid?btn('report:0:'+mid,'举报消息'):'')+'</div></div></section>'
+  const resize=()=>size();window.addEventListener('resize',resize)
+  box.onkeydown=e=>e.stopPropagation()
+  box.onclick=e=>{const b=e.target.closest('button[data-social]');if(!b)return;e.stopPropagation();const [op,arg,extra]=b.dataset.social.split(':');box.close();if(op!=='close')action(op,+arg,+extra||0)}
+  box.onclose=()=>{window.removeEventListener('resize',resize);box.remove()}
+  game.append(box);box.showModal()
+ }
+ function manage(id,mid=0){publicProfile(find(id),mid,(op,arg,extra)=>dispatch(op,arg,extra))}
+ async function openRosterProfile(id){
+  if(working)return
+  const turn=++epoch;working=true;pending=false;say('正在读取领航员档案…')
+  try{const r=await rpc('find',id);if(turn!==epoch||!root())return;data=r;say('');manage(id)}
+  catch(e){if(turn===epoch)say(fail(e),true)}
+  finally{if(turn===epoch)working=false}
  }
  async function dispatch(op,arg,extra){
   if(working)return
@@ -253,7 +269,7 @@ const social60=(()=>{
   if(op==='dm')return show('dm',id)
   if(op==='refresh')return refresh(true)
   if(op==='reload')return open()
-  if(op==='more')return manage(id)
+  if(op==='more')return openRosterProfile(id)
   if(op==='profile')return mutate('find',id,mid)
   if(op==='block'||op==='remove'||op==='report'){
    const label={block:'屏蔽这位领航员',remove:'解除好友关系',report:'举报这条消息'}[op]
@@ -284,6 +300,12 @@ const social60=(()=>{
    '<div class=townChatFoot61><small>世界 7 天 · 私聊 30 天</small>'+hBtn('manage','好友管理 / 举报')+'</div></div></section>'
  }
  function homeStatus(text=''){home.status=text;paintHome()}
+ function homeAuthor(m,compact=false){
+  const mine=m.sender===home.data?.me,attrs='data-home-chat="profile" data-peer="'+Number(m.sender)+'" data-mid="'+Number(m.id)+'"'
+  const portrait=avatar(m.portrait,m.skin)
+  return compact?'<button type=button class=townChatPreviewAuthor61 '+attrs+' '+(mine?'disabled':'')+'>'+portrait+'<b>'+esc(m.nick)+'</b>'+titleInline(m.title)+'</button>':
+   '<button type=button class=townChatFace61 '+attrs+' '+(mine?'disabled':'')+' aria-label="查看 '+esc(m.nick)+' 的档案">'+portrait+'</button>'
+ }
  function paintHome(){
   const el=homeRoot();if(!el)return
   const q=s=>el.querySelector(s),registered=!!cloud59.owner&&!cloud59.lab,ready=!!home.data
@@ -296,7 +318,7 @@ const social60=(()=>{
   for(const mode of ['world','friends'])q('[data-home-chat='+mode+']').setAttribute('aria-pressed',String(home.mode===mode))
   const world=homeRows(0).slice(-2),peers=homePeople().filter(p=>p.state==='friend'),active=peers.find(p=>p.id===home.peer)
   const preview=q('.townChatPreview61')
-  const previewHTML=!registered?'登录并绑定存档后，可在这里直接聊天。':!ready?(home.status|| (joined()?'正在连接通讯台…':'展开并开启通讯台，查看世界消息。')):!world.length?'世界频道暂无消息 · 点击展开聊天':world.map(m=>'<div><b>'+esc(m.nick)+'：</b><span>'+esc(m.body)+'</span></div>').join('')
+  const previewHTML=!registered?'登录并绑定存档后，可在这里直接聊天。':!ready?(home.status|| (joined()?'正在连接通讯台…':'展开并开启通讯台，查看世界消息。')):!world.length?'世界频道暂无消息 · 点击展开聊天':world.map(m=>'<div>'+homeAuthor(m, true)+'<span class=previewBody61>：'+esc(m.body)+'</span></div>').join('')
   const safePreview=(!registered||!ready||!world.length)?'<div>'+esc(previewHTML)+'</div>':previewHTML
   if(preview.innerHTML!==safePreview)preview.innerHTML=safePreview
   q('.townChatPanel61').hidden=!home.expanded
@@ -305,7 +327,7 @@ const social60=(()=>{
   const canChat=registered&&ready&&(home.mode==='world'||!!active)
   let options=''
   if(!registered)options='<p>'+esc(cloud59.lab?'满练试玩版仅支持单机。':'登录并绑定存档后才能聊天，游客进度不会丢失。')+'</p>'+(!cloud59.lab?hBtn('login','账号与云存档'):'')
-  else if(!ready)options=joined()?hBtn('connect','重新连接'):'<p>开启后会展示你的云端昵称、头像、等级及 UID。</p>'+hBtn('connect','开启通讯台')
+  else if(!ready)options=joined()?hBtn('connect','重新连接'):'<p>开启后会展示你的云端昵称、头像、等级、UID 及游戏内领航员档案。</p>'+hBtn('connect','开启通讯台')
   else if(home.mode==='friends')options='<label>选择好友 <select aria-label="私聊好友"><option value="0">请选择会话</option>'+peers.map(p=>'<option value="'+Number(p.id)+'" '+(p.id===home.peer?'selected':'')+'>'+esc(p.nick)+(p.unread?' · '+Number(p.unread)+' 条未读':'')+'</option>').join('')+'</select></label>'+(peers.length?'':'<p>还没有好友，先去好友管理结识领航员。</p>')
   if(choices.dataset.content!==options){choices.dataset.content=options;choices.innerHTML=options}
   q('.townChatStatus61').textContent=home.status
@@ -315,7 +337,7 @@ const social60=(()=>{
   const rows=homeRows().slice(-60)
   const html=canChat?rows.map(m=>{
    const mine=m.sender===home.data.me,time=new Date(m.sent).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
-   return '<div class="townChatLine61 '+(mine?'mine61':'')+'"><button type=button class=townChatAuthor61 data-home-chat="profile" data-peer="'+Number(m.sender)+'" data-mid="'+Number(m.id)+'" '+(mine?'disabled':'')+'>'+esc(m.nick)+' <small>'+esc(time)+'</small></button><p dir=auto>'+esc(m.body)+'</p></div>'
+   return '<div class="townChatLine61 '+(mine?'mine61':'')+'">'+homeAuthor(m)+'<div class=townChatBubble61><div class=townChatMeta61><button type=button class=townChatAuthor61 data-home-chat="profile" data-peer="'+Number(m.sender)+'" data-mid="'+Number(m.id)+'" '+(mine?'disabled':'')+'>'+esc(m.nick)+'</button>'+titleInline(m.title)+'<small>'+esc(time)+'</small></div><p dir=auto>'+esc(m.body)+'</p></div></div>'
   }).join('')||'<p class=townChatHint61>还没有消息，打个招呼吧。</p>':'<p class=townChatHint61>'+esc(home.mode==='friends'&&ready?'选择一位好友，开始私聊。':'连接后即可查看消息。')+'</p>'
   if(feed.dataset.content!==html){const pinned=!feed.dataset.content||feed.scrollHeight-feed.scrollTop-feed.clientHeight<50;feed.dataset.content=html;feed.innerHTML=html;if(pinned||home.sending)feed.scrollTop=feed.scrollHeight}
   const channel=String(home.peer)
@@ -327,7 +349,7 @@ const social60=(()=>{
   home.rows.set(id,[...map.values()].filter(m=>Date.parse(m.sent)>cutoff).sort((a,b)=>a.id-b.id).slice(-60))
  }
  async function homePoll(forceJoin=false){
-  if(!homeVisible()||home.busy||home.sending||!cloud59.owner||cloud59.lab||!forceJoin&&!joined())return
+  if(!homeVisible()||home.busy||home.sending||homeProfileBusy||!cloud59.owner||cloud59.lab||!forceJoin&&!joined())return
   if(!navigator.onLine){homeStatus('网络已断开，恢复后自动连接。');return}
   const turn=home.seq;home.busy=true
   try{
@@ -387,12 +409,34 @@ const social60=(()=>{
   }catch(e){if(turn===home.seq)home.status=fail(e)+' 草稿已保留，请核对后重试。'}
   finally{home.sending=false;paintHome();homePoll()}
  }
+ let homeProfileBusy=false
  async function homeProfile(id,mid){
-  // Use the original profile, block and report flow with the selected message ID.
-  const mode=home.mode,peer=home.peer;closeHome()
-  await open(mode==='friends'&&peer?'dm':'world',peer)
-  if(root()&&data&&find(id))manage(id,mid)
-  else if(root()&&data)mutate('find',id,mid)
+  if(homeProfileBusy||!home.data||!homeVisible()||id===home.data.me)return
+  homeProfileBusy=true;const turn=++home.seq;homeStatus('正在读取领航员档案…')
+  try{
+   const r=await rpc('find',id)
+   if(turn!==home.seq||!homeVisible())return
+   if(!r?.people?.some(p=>p.id===id))throw Error('unknown_user')
+   home.data=r;homeStatus('')
+   publicProfile(r.people.find(p=>p.id===id),mid,homeProfileAction)
+  }catch(e){if(turn===home.seq){homeStatus(fail(e));if(!home.expanded)emit(fail(e))}}
+  finally{homeProfileBusy=false}
+ }
+ async function homeProfileAction(op,id,mid){
+  if(op==='dm'){homeMode('friends',id);return}
+  const apply=async()=>{
+   const turn=++home.seq;homeStatus('正在处理…')
+   try{const r=await rpc(op,id,'',mid);if(turn!==home.seq)return;home.data=r
+    if(op==='block'||op==='remove'){home.rows.clear();home.drafts.delete(id);if(home.peer===id)homeMode('world')}
+    homeStatus('操作已完成。');dot(homeCount()>0)
+   }catch(e){if(turn===home.seq){homeStatus(fail(e));if(!home.expanded)emit(fail(e))}}
+   finally{homePoll()}
+  }
+  if(['block','remove','report'].includes(op)){
+   const label={block:'屏蔽这位领航员',remove:'解除好友关系',report:'举报这条消息'}[op]
+   const body=op==='block'?'双方将解除好友关系，无法继续私聊或看到对方的世界消息。':op==='report'?'管理员将能查看这条消息。':'双方将不能继续私聊。'
+   archives.ask(label+'？','<p>'+body+'</p>','确认',apply)
+  }else await apply()
  }
  function mountHome(){
   const el=homeRoot();if(!el)return
@@ -429,7 +473,7 @@ const social60=(()=>{
   const ping=async()=>{
    if(document.hidden||war||working||pending||!opened&&!joined())return
    if(root()){
-    if(!data||!$('.tabs60')||game.querySelector('.menu60'))return
+    if(!data||!$('.tabs60')||game.querySelector('.menu60,.publicProfile61[open]'))return
     if(chat()){if(++clock%7===0){refresh(false)}else messages()}
     else if(++clock%3===0)refresh(false)
    }else if(homeVisible()){homePoll()}else if(++stage%8===1){

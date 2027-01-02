@@ -80,3 +80,37 @@
 .townChatFoot61 small{font:500 2.8cqw system-ui;color:#b5c8e6;margin:0}
 @media(max-width:360px){#game>.townChat61{left:17%;right:17%;top:18%}#game>.townChat61.expanded61{left:2%;right:2%;top:15%;bottom:10.5%}.townChatHead61{gap:.5cqw}#game .townChat61 button{padding-inline:1cqw}.townChatSend61 input,.townChatPeers61 select{font-size:16px}}
 #game>.townChat61.offline61 .townChatHead61>span:first-child::after{content:' · 离线';color:#ffb6a6;font-size:2.5cqw}
+
+/* v0.6.1-fix · 头像、昵称、称号与只读档案，保持聊天原位。 */
+#game .townChat61 .townChatFace61,#game .townChat61 .townChatPreviewAuthor61{background:none;border:0;padding:0;min-height:0;opacity:1}
+.townChatFace61{flex:none;width:9cqw;align-self:flex-start}
+#game .townChatFace61 .face{display:block;width:100%;aspect-ratio:1;margin:0;border:1px solid #e6ce8b;border-radius:50%}
+.townChatLine61{display:flex;gap:1.7cqw;align-items:flex-start}
+.townChatLine61.mine61{flex-direction:row-reverse}
+.townChatBubble61{min-width:0;max-width:calc(100% - 11cqw)}
+.townChatMeta61{display:flex;align-items:center;gap:.8cqw;flex-wrap:wrap}
+.mine61 .townChatMeta61{justify-content:flex-end}
+#game .townChat61 .townChatAuthor61:disabled{opacity:1}
+#game .townChat61 .townChatPreviewAuthor61{display:flex;align-items:center;gap:.5cqw;min-width:0;max-width:65%;flex:none;font-size:2.65cqw}
+#game .townChatPreviewAuthor61 .face{width:3.4cqw;aspect-ratio:1;flex:none;margin:0;border-radius:50%;border:1px solid #ead39b}
+.townChatPreview61>div{align-items:center;gap:.3cqw}
+.townChatPreviewAuthor61 b{max-width:100%;min-width:0;flex:initial}
+.townChatPreview61 .chatTitle61{max-width:40%;overflow:hidden;text-overflow:ellipsis;font-size:2.05cqw;padding:0 .4cqw}
+.chatTitle61{display:inline-block;max-width:100%;font:650 2.45cqw/1.4 system-ui;color:#ffe2a2;background:#35291d;border:1px solid #cfaa67;border-radius:1.5cqw;padding:.1cqw .6cqw;vertical-align:middle;white-space:nowrap}
+.chatTitle61.funeral{color:#e6c8ff;background:#38244c;border-color:#bd8cd9}
+#game .social60 .chatName61{background:none;border:0;padding:0;min-height:0;color:#ffe0ab;font:inherit;white-space:normal}
+#game .publicProfile61{position:fixed;inset:0;margin:auto;max-width:100vw;max-height:100dvh;border:0;padding:0;background:#08152e;color:#f1f4ff;overflow:hidden}
+.publicProfile61::backdrop{background:#060d24cb}
+.remotePage61 .profileTop>span{color:#ffdf9f;font-size:3.1cqw}
+.remotePage61 .profileSpace{min-height:31cqw}
+.remotePage61 .profileBody{flex:none}
+.remotePage61 .identity small{font-size:3.1cqw;color:#c8d9ee}
+.remotePage61 .honourLink{margin-top:3cqw;display:flex;justify-content:space-between;align-items:center;padding:1.6cqw 3cqw;border-radius:2cqw;background:#151e35ad;color:#ffe1a8}
+.remotePage61 .emptyShow{font-size:5cqw;color:#aebed5}
+.remoteActions61{display:flex;flex-wrap:wrap;gap:1.4cqw;margin-top:3cqw}
+#game .remoteActions61 button{flex:1;min-height:9cqw;border:1px solid #8da6d669;border-radius:2cqw;background:#25395c;color:#dceaff;font:650 3.25cqw system-ui;padding:1.4cqw 2cqw}
+#game .remoteActions61 .gold60{background:linear-gradient(130deg,#fff0b2,#ffb957);color:#4a2315}
+#game .remoteActions61 .danger60{background:#48293c;color:#ffbeb5}
+
+.remotePage61 .identity>.playerIcon{flex:none;width:17cqw}
+#game .townChat61 :is(.townChatFace61,.townChatPreviewAuthor61):disabled{opacity:1}
